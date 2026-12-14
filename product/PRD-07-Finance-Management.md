@@ -64,5 +64,6 @@ PRD-02 governs access, account deactivation and record retention. PRD-03 supplie
 
 - **Damaged or wrong items.** Refund the full amount paid for that item, including customisation.
 - **Payment.** Prepaid only. No cash on delivery.
+- **Refund destination.** A refund goes back to how it was paid: money to the payment method used, gift coupon value to the coupon.
 - **Delivery.** Free, so there is no delivery charge to refund.
-- **Tax.** 18% GST, included in shown prices.
+- **Tax.** 18% GST, included in shown prices. It is worked out on the amount after discounts. Points and gift coupons are ways of paying and do not reduce it. The GST amount is rounded to the nearest rupee.

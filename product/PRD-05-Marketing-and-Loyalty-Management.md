@@ -58,7 +58,7 @@ PRD-02 governs permissions. Membership is a shopper account state. It grants no 
 - [ ] On 1 January, spend starts again from zero and every member returns to Silver. Unexpired points and history stay.
 - [ ] Verify progress immediately below and at a threshold. Crossing it activates the corresponding benefits. Recalculate after a qualifying refund under decision B.
 - [ ] At Diwali, on a date the manager sets, each Platinum member receives a ₹15,000 coupon, with a message to the Mail Outbox. A member who reaches Platinum later receives it as soon as they qualify. One per member per year.
-- [ ] The coupon is valid at HandloomHaat until 31 December, or for 30 days from issue if that is later. It cannot be applied to a discounted item. It can be used across orders until spent, earns no points on the amount it pays, and has no cash value.
+- [ ] The coupon is valid at HandloomHaat until 31 December, or for 30 days from issue if that is later. It cannot be applied to a discounted item. It can be used across orders until spent, earns no points on the amount it pays, and has no cash value. A refund of an amount it paid goes back to the coupon (PRD-07). On an item without a discount, it can also pay stitching and custom colour charges.
 - [ ] Mark a product member-only. Guests and non-members cannot see or buy it, including through search, a direct link or a coupon. Members of any tier can see it. Offers can be limited to a tier.
 - [ ] Verify membership restrictions never block an otherwise public craft passport or a customer's purchased passport.
 

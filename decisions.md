@@ -350,3 +350,88 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 | Coupon validity | Until 31 December, with at least 30 days. |
 | Coupon and discounts | Never both on the same item. |
 | Settings, loyalty ownership and visitor sessions | Accepted as proposed. |
+
+## 14 Dec 2026: architecture draft
+
+### Claude's suggestions, not yet decided
+
+- Supabase for the database, file storage and the one-minute timer; Vercel for the app. Vercel's free plan runs scheduled jobs only once a day.
+- Better Auth, set up twice so shopper and internal accounts stay separate.
+- Order pages also advance due shipping steps, in case the timer is late.
+- Architecture choices are listed in section 16 of `engineering/Architecture.md`.
+
+## 15 Dec 2026: architecture review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Blouse stitching | Keep ₹799 or 10%, whichever is higher. No separate flat price for the evaluation. |
+| Demo data | 100 products, 10 weavers and historical data to show in the demo. |
+| Chats | Keep them. |
+| Checkout attempts | Every order has one. |
+| GST | Keep the rate as a setting. |
+| Saved AI text | Add tables for the weave story and review summary. |
+| Build priority | Bulk upload is priority 0. Custom colour ordering is priority 1 for now. Marking work ready and shipping are both priority 1. The stylist comes after wishlist and reviews. |
+| Architecture scope | Limited to the agreed PRDs. |
+| Refunds | Always to the payment method used; coupon value goes back to the coupon. |
+
+## 15 Dec 2026: architecture confirmed
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Architecture | `engineering/Architecture.md` and its recommendations are final. |
+| Stack | Supabase and Better Auth accepted. |
+| Email reuse | An email with an active or deactivated account cannot register again. The user is told the account exists and its state. Replaces the new-empty-account rule in PRD-02. |
+| Colour preview | An AI call when the product does not exist in that colour. |
+| Gift coupon | Can pay stitching and colour charges on items without a discount. |
+| Refunded coupon value | Keeps its original expiry. |
+| Documents | Architecture documents live in `engineering/`. |
+| Commits | I make them. |
+
+### Claude's choices filling gaps, for my review
+
+- The AI colour preview shares the 20-a-day AI limit. Replaced in part below: previews are not saved or reused.
+- Sign-in and password reset messages still hide whether an account exists; only registration says so.
+
+## 15 Dec 2026: reactivation and previews
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Reactivation | Out of scope for now, as too complex for this build. Replaces the earlier choice that the AI Customer Support Agent does it. |
+| Colour previews | Not saved. |
+| Preview disclaimer | Say that AI renders are only to give an idea and may not be accurate. |
+
+### Claude's choices filling gaps, for my review
+
+- A preview is generated only when the shopper presses the button, since each one uses the daily limit.
+
+## 15 Dec 2026: sign-up and deactivation messages
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Deactivation message | Say that the same email cannot be used to register again. |
+| Existing email at sign-up | Say the email exists and cannot be used again. No attempt tracking or email check for now. Replaces showing whether the account is active or deactivated. |
+
+## 15 Dec 2026: design and coding practices review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| One place for each fact | Keep each piece of information in one document and remove repeats. |
+| Commits | Claude commits nothing. |
+| Gift wrapping | No price. Record the choice. |
+| GST | Worked out after discounts, not reduced by points or coupons, rounded to the nearest rupee. |
+| Test-driven development | Not used for this build. |
+
+### Claude's choices filling gaps, for my review
+
+- The gift message and hidden-price choice are stored too, since PRD-01 [102] asks for them.
+- GST is calculated on the order total and then shared across lines.

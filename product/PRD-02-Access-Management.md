@@ -36,7 +36,7 @@ Shopper accounts and internal (staff and AI) accounts are completely separate. T
 - [ ] Internal users have no self-service password reset. A staff member asks the Access Administrator, who triggers a single-use set-password link to the Mail Outbox without seeing it or the password.
 - [ ] Find an account by name or identifier, edit its details and verify that its roles remain unchanged.
 - [ ] Deactivate an account. Sign-in fails and the next action in an existing session is denied. Previous orders and work records remain intact.
-- [ ] Reactivate the account and verify that only its current permissions apply. Deactivation does not delete the account.
+- [ ] Reactivate a staff account and verify that only its current permissions apply. Deactivation does not delete the account.
 
 ### J02 · Configure roles and permissions
 
@@ -88,7 +88,7 @@ Shopper accounts and internal (staff and AI) accounts are completely separate. T
 These are common safeguards chosen for this product. They are not a copy of Amazon's rules, which Amazon does not publish in full.
 
 - [ ] Passwords need at least 8 characters. Common passwords are refused. Passwords are stored only as salted hashes.
-- [ ] After 10 failed attempts in a row, sign-in for that account pauses for 15 minutes. Error messages do not reveal whether an account exists.
+- [ ] After 10 failed attempts in a row, sign-in for that account pauses for 15 minutes. Sign-in and password reset messages do not reveal whether an account exists. Registration does (J09).
 - [ ] Customer password reset links and staff set-password links work once and expire after 30 minutes. Changing a password ends other sessions.
 - [ ] Customers stay signed in for up to 30 days. Staff sessions end after 30 minutes without activity and after 8 hours at most.
 - [ ] Changing a password or deleting an account asks for the current password again.
@@ -97,11 +97,12 @@ These are common safeguards chosen for this product. They are not a copy of Amaz
 
 - [ ] Only customers can delete their account, and only with no active orders (not yet delivered or cancelled, or with an open return or refund).
 - [ ] In this build, deletion deactivates the account. Sign-in and existing sessions stop working, and no data is moved or erased at that point.
-- [ ] Before confirming, tell the customer that the account will be deactivated and that all their data will be deleted after the regulatory period of 8 years.
+- [ ] Before confirming, tell the customer that the account will be deactivated, that they cannot register again with the same email, and that all their data will be deleted after the regulatory period of 8 years.
 - [ ] Each deactivated account records its erase-after date, 8 years later (a setting).
 - [ ] Reviews and ratings stay on the product, shown as "Former customer". Review photos are hidden.
 - [ ] Orders, invoices and payments of deactivated accounts stay in sales and finance records.
-- [ ] Registering again with the same email creates a new, empty account.
+- [ ] An email that already has a customer account, active or deactivated, cannot be registered again. Say that the email already exists and cannot be used again.
+- **Out of scope for this build**: reactivating a deactivated customer account.
 - [ ] Staff accounts can be deactivated, never deleted.
 
 ### J10 · Change store settings

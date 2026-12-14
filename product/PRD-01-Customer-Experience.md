@@ -77,7 +77,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 - [ ] [50,51] Eligible items accept a palette shade or colour-picker choice, and every shade is treated as available. Custom colour adds 25% of the product price and 15 days to delivery. Show both before adding to cart. Ineligible items cannot carry a custom colour into the cart. **Later**: producer approval and unavailable-colour handling.
 - [ ] [52] Upload a reference image with a known dominant shade. Verify the extracted shade can be selected or changed.
-- [ ] [53] Change the shade and verify the preview reflects the new colour while retaining the chosen product and pattern.
+- [ ] [53] Change the shade and verify the preview reflects the new colour while retaining the chosen product and pattern. If the product does not come in that colour, AI generates the preview, for signed-in customers. It says it is an AI render to give an idea of the colour and may not be accurate. Previews are not saved.
 
 ### J09 · Configure blouse stitching
 

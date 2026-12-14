@@ -16,7 +16,8 @@ This is Evaluation 1 of the LEAP AI Residency. It must be built from scratch wit
 - `documents/27 HandloomHaat_ Evaluation 1 brief.docx`: what is required.
 - `PLAN.md`: build order, daily schedule, demo script.
 - `documents/Product Vision.pdf`: long-term direction. Not all of it is in this build.
-- `product/`: PRD-01 to PRD-08, written by me; later NFRs, architecture, design, brand and style guide. `PLAN.md` says `docs/`; use `product/`.
+- `product/`: PRD-01 to PRD-08, written by me.
+- `engineering/`: `Architecture.md` (structure), `Low-Level-Design.md` (how to build each part; read the relevant sections before coding) and `Coding-Practices.md` (how to work; follow it for every component); later NFRs, brand and style guide. `PLAN.md` says `docs/`; use these two folders.
 - `decisions.md`: my decisions, kept apart from your suggestions.
 - `prompts/`: early prompts, kept as evidence.
 - `logs/`: exported Claude Code sessions.
@@ -44,7 +45,7 @@ Core:
 HandloomHaat specifics:
 
 - Every product has name, weave, state of origin, fabric, weaver, price and image.
-- Seed at least 25 products across at least 6 weaves, including Kanjeevaram silk.
+- Load at least 100 products (the brief asks for 25) across at least 6 weaves, including Kanjeevaram silk, with 10 fictional weavers and sample history for the demo.
 - Blouse stitching costs ₹799 or 10% of the saree price, whichever is higher (my decision; the brief says ₹799 flat). It requires measurements, which are saved with the order.
 - Custom colour adds 25% of the product price and 15 days.
 - Custom colour and stitching are built to order. Delivery is 5 days, plus 7 for stitching, plus 15 for custom colour.
@@ -66,11 +67,11 @@ Extras, only after the core passes, one at a time:
 - Weaver pages, then wishlist, then 50-word AI weave stories.
 - If time permits: "Use my location" (fills city and pincode), and reviews and ratings with an AI "Customers say" summary at 3 or more reviews, labelled "AI-generated from customer reviews".
 
-## Stack (proposed)
+## Stack
 
-Next.js, TypeScript (strict), Tailwind CSS, PostgreSQL, Prisma, an authentication library, Vercel. Separate development and production databases.
+Next.js (App Router), TypeScript (strict), Tailwind CSS, PostgreSQL on Supabase (database, file storage and the one-minute timer), Prisma 7, Better Auth, Zod, Vitest, Playwright, Google Gemini, Vercel. Separate development and production databases. The browser never talks to Supabase; Supabase Auth and its Data API are not used.
 
-`product/architecture.md` confirms these choices. Update this section once it does.
+Confirmed on 15 Dec 2026. `engineering/Architecture.md` explains how they fit together.
 
 ## Architecture rules
 
@@ -94,7 +95,9 @@ Next.js, TypeScript (strict), Tailwind CSS, PostgreSQL, Prisma, an authenticatio
 - A unique checkout attempt ID prevents duplicate orders. A failed payment keeps the cart.
 - Wishlist and try-on require login. Try-on is for adults, 5 a day. Never save try-on photos, and send `store: false` on every Gemini request.
 - Cart, checkout and order history require login. There is no single "admin" role: staff pages and actions require the matching role (PRD-02), checked on the server. Human Customer Support views all orders and takes all complaints first; shipping is automatic. There is one Access Administrator. Wherever the brief or `PLAN.md` says "admin", it means these staff roles.
-- Deleting a customer account (only with no active orders) deactivates it. Tell the customer all data is deleted after 8 years. Reviews stay, shown as "Former customer".
+- A custom colour the product does not come in is previewed by AI (sign-in needed). Show that the render may not be accurate. Never save previews.
+- An email with a customer account, active or deactivated, cannot be registered again. Reactivating a customer account is out of scope for now.
+- Deleting a customer account (only with no active orders) deactivates it. Before confirming, tell the customer the email cannot be registered again and all data is deleted after 8 years. Reviews stay, shown as "Former customer".
 - Staff have no self-service password reset: the Access Administrator resets them, and a database engineer resets the administrator.
 - Shopper accounts and staff accounts are completely separate. A Mail Outbox login stands in for email and nothing else can read it.
 - A user cannot read another user's order, even by changing the ID in the URL.
@@ -128,7 +131,7 @@ Before a component is done:
 2. Check normal and failure paths, on mobile and desktop where applicable.
 3. Review the diff.
 4. Explain the server action and database change in plain language. I have to explain it in the demo.
-5. Record the evidence, then commit before starting the next component.
+5. Record the evidence. Never commit, stage or push: I make all commits. Wait for me before starting the next component.
 
 ## Secrets and content
 
