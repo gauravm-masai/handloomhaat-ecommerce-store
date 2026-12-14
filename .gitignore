@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+
+# Secrets: only the example file is committed
+.env
+.env.*
+!.env.example
+*.pem
+
+# Hosting
+.vercel/
+
+# Unredacted Claude Code exports. Redact, then move into logs/
+logs/raw/
+
+# Try-on test photos and results (may show real people)
+poc/try-on/input/
+poc/try-on/output/
+
+# Local Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Logs, OS and editor files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
