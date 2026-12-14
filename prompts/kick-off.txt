@@ -1,0 +1,5 @@
+I need to build an ecommerce story by vibe coding with Claude Code. Give me step by step instructions todo this.
+
+I have to build this as an assignment. The project brief is attached.
+
+Everything needs to be built custom but I would still like to build it like an actual store front with mocks for payment and delivery (still fully functional in terms of appearance to the user).

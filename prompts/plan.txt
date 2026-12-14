@@ -1,0 +1,1 @@
+Let's first create a plan. Plan should include setting up development environment, writing PRDs, defining NFRs, creating technical architecture, defining low level design and coding practices for Claude to follow, creating branding guide, creating styleguide for website, developing each component one at a time, testing, deployment, final documentation and demo rehearsal
