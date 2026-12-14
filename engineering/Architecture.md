@@ -149,7 +149,7 @@ erDiagram
 | Catalog | `category`, `collection`, `collection_product`, `weaver`, `portfolio_item`, `product`, `variant`, `product_image` |
 | Shopping and orders | `cart_line`, `wishlist_item`, `checkout_attempt`, `payment_attempt`, `orders`, `order_item`, `order_event`, `invoice`, `production_job`, `earning_entry` |
 | After the sale | `return_request`, `refund_request`, `refund_line`, `refund_attempt`, `exchange_link`, `ticket`, `ticket_message`, `ticket_attachment`, `support_rating`, `review`, `review_photo` |
-| Marketing | `content_page`, `placement`, `campaign`, `offer`, `offer_redemption`, `membership`, `points_entry`, `gift_coupon`, `coupon_entry` |
+| Marketing | `content_page`, `placement`, `campaign`, `offer`, `offer_product`, `offer_collection`, `offer_redemption`, `membership`, `points_entry`, `gift_coupon`, `coupon_entry` |
 | AI and reports | `ai_usage`, `chat_conversation`, `chat_message`, `weave_story`, `review_summary`, `funnel_event` |
 
 There are no stock or capacity tables. Ready items never run out and weavers have unlimited capacity.
@@ -359,7 +359,7 @@ Listing pages are paginated and images resized, so 100 or more products stay fas
 
 ## 14. Build order
 
-Deploy and verify each priority before moving on. Introduce tables with the first feature that uses them.
+Deploy and verify each priority before moving on. All tables are created in the first migration and changed later only if needed.
 
 | Priority | Deliverable |
 | --- | --- |

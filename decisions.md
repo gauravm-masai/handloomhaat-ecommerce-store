@@ -435,3 +435,32 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 
 - The gift message and hidden-price choice are stored too, since PRD-01 [102] asks for them.
 - GST is calculated on the order total and then shared across lines.
+
+## 15 Dec 2026: database tables
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Table creation | Create all tables in the first migration. Change them later only if absolutely needed. Replaces adding each table with its first feature. |
+
+### Claude's choices filling gaps, for my review
+
+- Columns added beyond the design, so they are not needed later: order and ticket numbers people can read; sign-in failure count and lock time; product craft, type, specifications and stitching options; weave, state, fabric and weaver name on each order item.
+- Sign-in columns are called `email` and `name`, as the sign-in library expects.
+- Row level security is on for every table, so Supabase's Data API stays closed even if switched on.
+- The database refuses changes to the audit log.
+
+## 15 Dec 2026: blouses
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Blouses | A blouse can be a product of its own, treated like a saree, with its own sizes, specifications and attributes. |
+| Blouse attributes | Neckline, sleeve style, back style, lining and closure. |
+| Offer coverage | Separate `offer_product` and `offer_collection` tables, so the database checks the links. |
+
+### Claude's choices filling gaps, for my review
+
+- Each size of a product can store its measurements, so the page can show what a size means.

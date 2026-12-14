@@ -1,0 +1,1455 @@
+// HandloomHaat database. This file is the source of truth for columns and keys.
+// Meaning and rules: engineering/Low-Level-Design.md section 3.
+// Rules Prisma cannot express (checks, partial indexes, row level security) are
+// written by hand at the end of the first migration.
+// Money is whole paise. Instants are UTC. Dates are IST calendar dates.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum CustomerStatus {
+  ACTIVE
+  DEACTIVATED
+
+  @@map("customer_status")
+}
+
+enum StaffStatus {
+  ACTIVE
+  DEACTIVATED
+
+  @@map("staff_status")
+}
+
+// Who performed an action.
+enum ActorKind {
+  CUSTOMER
+  STAFF
+  AI_AGENT
+  SYSTEM
+
+  @@map("actor_kind")
+}
+
+// What an internal account is. Only HUMAN and OUTBOX can sign in.
+enum StaffKind {
+  HUMAN
+  AI_AGENT
+  OUTBOX
+
+  @@map("staff_kind")
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+
+  @@map("product_status")
+}
+
+enum CheckoutPurpose {
+  PURCHASE
+  EXCHANGE
+
+  @@map("checkout_purpose")
+}
+
+enum CheckoutStatus {
+  OPEN
+  CONFIRMED
+  SUPERSEDED
+
+  @@map("checkout_status")
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+
+  @@map("payment_method")
+}
+
+enum SimulatedOutcome {
+  SUCCESS
+  FAILURE
+
+  @@map("simulated_outcome")
+}
+
+// Shipping state only. Payment, production, return and refund have their own.
+enum OrderStatus {
+  PLACED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+
+  @@map("order_status")
+}
+
+enum JobState {
+  ASSIGNED
+  READY
+
+  @@map("job_state")
+}
+
+enum ReturnRemedy {
+  REFUND
+  EXCHANGE
+
+  @@map("return_remedy")
+}
+
+enum ReturnStatus {
+  REQUESTED
+  PICKED_UP
+  RECEIVED
+  ACCEPTED
+  REJECTED
+  COMPLETED
+
+  @@map("return_status")
+}
+
+enum RefundStatus {
+  REQUESTED
+  PENDING_REVIEW
+  PROCESSING
+  COMPLETED
+  DECLINED
+
+  @@map("refund_status")
+}
+
+enum TicketCategory {
+  GENERAL
+  PRODUCT
+  DELIVERY
+  RETURN
+  PAYMENT
+  SAFETY
+  LEGAL
+
+  @@map("ticket_category")
+}
+
+enum TicketPriority {
+  NORMAL
+  HIGH
+
+  @@map("ticket_priority")
+}
+
+enum TicketStatus {
+  QUEUED
+  IN_PROGRESS
+  WAITING_CUSTOMER
+  RESOLVED
+  CLOSED
+
+  @@map("ticket_status")
+}
+
+enum TicketEntryKind {
+  MESSAGE
+  INTERNAL_NOTE
+  STATUS_CHANGE
+
+  @@map("ticket_entry_kind")
+}
+
+enum ContentType {
+  BANNER
+  FEATURED_COLLECTION
+  ARTICLE
+  LOOKBOOK
+
+  @@map("content_type")
+}
+
+enum Tier {
+  SILVER
+  GOLD
+  PLATINUM
+
+  @@map("tier")
+}
+
+enum Audience {
+  EVERYONE
+  SIGNED_IN
+  MEMBERS
+
+  @@map("audience")
+}
+
+enum OfferType {
+  FIXED
+  PERCENT
+
+  @@map("offer_type")
+}
+
+enum PointsKind {
+  EARN
+  REDEEM
+  RESTORE
+  REVERSE
+  ADJUST
+  EXPIRE
+
+  @@map("points_kind")
+}
+
+enum AiBucket {
+  SHARED
+  TRY_ON
+
+  @@map("ai_bucket")
+}
+
+enum AiUsageStatus {
+  RESERVED
+  SETTLED
+  RELEASED
+
+  @@map("ai_usage_status")
+}
+
+enum ChatFeature {
+  SUPPORT
+  STYLIST
+
+  @@map("chat_feature")
+}
+
+enum ChatRole {
+  CUSTOMER
+  ASSISTANT
+  TOOL
+
+  @@map("chat_role")
+}
+
+enum FunnelStep {
+  PRODUCT_VIEW
+  CART
+  CHECKOUT
+  CONFIRMATION
+  STYLIST
+  TRY_ON
+
+  @@map("funnel_step")
+}
+
+// ─────────────────────────── Shoppers ────────────────────────────
+
+// Also the shopper "user" table of the sign-in library.
+model Customer {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String         @unique // lower case; stays taken after deactivation
+  name              String
+  emailVerified     Boolean        @default(false) @map("email_verified")
+  image             String?
+  birthDate         DateTime       @map("birth_date") @db.Date
+  status            CustomerStatus @default(ACTIVE)
+  deactivatedAt     DateTime?      @map("deactivated_at") @db.Timestamptz(3)
+  eraseAfter        DateTime?      @map("erase_after") @db.Date
+  cartVersion       BigInt         @default(0) @map("cart_version")
+  marketingOptIn    Boolean        @default(false) @map("marketing_opt_in")
+  aiConsentAt       DateTime?      @map("ai_consent_at") @db.Timestamptz(3)
+  tryOnConsentAt    DateTime?      @map("try_on_consent_at") @db.Timestamptz(3)
+  failedSignInCount Int            @default(0) @map("failed_sign_in_count")
+  lockedUntil       DateTime?      @map("locked_until") @db.Timestamptz(3)
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions            CustomerSession[]
+  accounts            CustomerAccount[]
+  addresses           Address[]
+  measurementProfiles MeasurementProfile[]
+  cartLines           CartLine[]
+  wishlistItems       WishlistItem[]
+  checkoutAttempts    CheckoutAttempt[]
+  orders              Order[]
+  tickets             Ticket[]
+  supportRatings      SupportRating[]
+  reviews             Review[]
+  offerRedemptions    OfferRedemption[]
+  membership          Membership?
+  aiUsage             AiUsage[]
+  chatConversations   ChatConversation[]
+
+  @@map("customer")
+}
+
+model CustomerSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user Customer @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("customer_session")
+}
+
+model CustomerAccount {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String? // salted hash only
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user Customer @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("customer_account")
+}
+
+model CustomerVerification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("customer_verification")
+}
+
+model Address {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId    String   @map("customer_id") @db.Uuid
+  label         String
+  recipientName String   @map("recipient_name")
+  phone         String
+  line1         String
+  line2         String?
+  city          String
+  state         String
+  pincode       String
+  country       String   @default("IN")
+  version       Int      @default(1)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@map("address")
+}
+
+model MeasurementProfile {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId   String   @map("customer_id") @db.Uuid
+  label        String
+  measurements Json // whole quarter-inches, PRD-03 J07
+  version      Int      @default(1)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@map("measurement_profile")
+}
+
+// ─────────────────────── Internal accounts ───────────────────────
+
+// Also the internal "user" table of the sign-in library.
+model StaffUser {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String      @unique // lower case
+  name              String
+  emailVerified     Boolean     @default(false) @map("email_verified")
+  image             String?
+  kind              StaffKind   @default(HUMAN)
+  status            StaffStatus @default(ACTIVE)
+  weaverId          String?     @unique @map("weaver_id") @db.Uuid // optional login for one maker profile
+  failedSignInCount Int         @default(0) @map("failed_sign_in_count")
+  lockedUntil       DateTime?   @map("locked_until") @db.Timestamptz(3)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  weaver          Weaver?         @relation(fields: [weaverId], references: [id], onDelete: Restrict)
+  sessions        StaffSession[]
+  accounts        StaffAccount[]
+  roles           StaffRole[]
+  reviewedRefunds RefundRequest[]
+  ownedTickets    Ticket[]
+
+  @@map("staff_user")
+}
+
+model StaffSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("staff_session")
+}
+
+model StaffAccount {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String? // salted hash only
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("staff_account")
+}
+
+model StaffVerification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("staff_verification")
+}
+
+model Role {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String    @unique
+  name      String    @unique
+  isSystem  Boolean   @default(false) @map("is_system") // one of the default roles
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  permissions RolePermission[]
+  staff       StaffRole[]
+
+  @@map("role")
+}
+
+model Permission {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String @unique // for example product.publish
+  description String
+
+  roles RolePermission[]
+
+  @@map("permission")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permission")
+}
+
+model StaffRole {
+  staffUserId String   @map("staff_user_id") @db.Uuid
+  roleId      String   @map("role_id") @db.Uuid
+  assignedAt  DateTime @default(now()) @map("assigned_at") @db.Timestamptz(3)
+
+  staffUser StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([staffUserId, roleId])
+  @@index([roleId])
+  @@map("staff_role")
+}
+
+// ─────────────────────────── Platform ────────────────────────────
+
+model Setting {
+  key         String   @id
+  value       Json
+  revision    Int      @default(1)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("setting")
+}
+
+// Append only: the database refuses updates and deletes.
+model AuditLog {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorKind ActorKind @map("actor_kind")
+  actorId   String?   @map("actor_id") @db.Uuid
+  action    String
+  target    String
+  changes   Json // redacted before and after values
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([target, createdAt])
+  @@map("audit_log")
+}
+
+// Simulated email, read only by the Mail Outbox login.
+model MailMessage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventKey  String   @unique @map("event_key") // one message per event
+  recipient String
+  template  String
+  subject   String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("mail_message")
+}
+
+// ──────────────────────────── Catalog ────────────────────────────
+
+model Category {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug     String  @unique
+  name     String
+  parentId String? @map("parent_id") @db.Uuid
+  position Int     @default(0)
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([parentId])
+  @@map("category")
+}
+
+model Collection {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String  @unique
+  name        String
+  description String?
+  position    Int     @default(0)
+
+  products CollectionProduct[]
+  offers   OfferCollection[]
+
+  @@map("collection")
+}
+
+model CollectionProduct {
+  collectionId String @map("collection_id") @db.Uuid
+  productId    String @map("product_id") @db.Uuid
+  position     Int    @default(0)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+  @@index([productId])
+  @@map("collection_product")
+}
+
+model Weaver {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code         String   @unique
+  slug         String   @unique
+  name         String
+  location     String
+  state        String
+  specialities String[]
+  story        String
+  version      Int      @default(1)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  login          StaffUser?
+  portfolioItems PortfolioItem[]
+  products       Product[]
+  orderItems     OrderItem[]
+  productionJobs ProductionJob[]
+  earnings       EarningEntry[]
+
+  @@map("weaver")
+}
+
+model PortfolioItem {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  weaverId  String   @map("weaver_id") @db.Uuid
+  imageKey  String   @map("image_key")
+  altText   String   @map("alt_text")
+  caption   String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  weaver Weaver @relation(fields: [weaverId], references: [id], onDelete: Cascade)
+
+  @@index([weaverId, position])
+  @@map("portfolio_item")
+}
+
+// A draft needs only a name; publishing needs the rest (checked in the database).
+model Product {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                String        @unique
+  slug                String        @unique
+  name                String
+  status              ProductStatus @default(DRAFT)
+  categoryId          String?       @map("category_id") @db.Uuid
+  weaverId            String?       @map("weaver_id") @db.Uuid
+  productType         String?       @map("product_type") // tells try-on how to drape or fit it
+  description         String?
+  craft               String?
+  weave               String?
+  state               String?
+  region              String?
+  fabric              String?
+  occasion            String?
+  care                String?
+  technique           String?
+  materials           String?
+  specifications      String?
+  dimensions          String?
+  // Blouse attributes
+  neckline            String?
+  sleeveStyle         String?       @map("sleeve_style")
+  backStyle           String?       @map("back_style")
+  lining              String?
+  closure             String?
+  process             String?
+  memberOnly          Boolean       @default(false) @map("member_only")
+  stitchingAllowed    Boolean       @default(false) @map("stitching_allowed")
+  stitchingOptions    Json?         @map("stitching_options") // designs, necklines, sleeves, linings offered
+  customColourAllowed Boolean       @default(false) @map("custom_colour_allowed")
+  tryOnAllowed        Boolean       @default(false) @map("try_on_allowed")
+  version             Int           @default(1)
+  publishedAt         DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category      Category?           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  weaver        Weaver?             @relation(fields: [weaverId], references: [id], onDelete: Restrict)
+  variants      Variant[]
+  images        ProductImage[]
+  collections   CollectionProduct[]
+  wishlistItems WishlistItem[]
+  orderItems    OrderItem[]
+  reviews       Review[]
+  summaries     ReviewSummary[]
+  funnelEvents  FunnelEvent[]
+  offers        OfferProduct[]
+
+  @@index([status, weave, state, fabric, id])
+  @@index([weaverId, status])
+  @@index([categoryId])
+  @@map("product")
+}
+
+// The thing that is bought: one SKU with its price.
+model Variant {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  sku          String   @unique
+  colour       String   @default("") // empty when the product has no choice
+  size         String   @default("")
+  measurements Json? // what this size means, for example bust 36 inches
+  pricePaise   BigInt   @map("price_paise") // includes tax
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  images     ProductImage[]
+  cartLines  CartLine[]
+  orderItems OrderItem[]
+
+  @@unique([productId, colour, size])
+  @@index([productId, active, pricePaise])
+  @@map("variant")
+}
+
+model ProductImage {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  variantId String? @map("variant_id") @db.Uuid
+  objectKey String  @map("object_key")
+  altText   String  @map("alt_text")
+  position  Int     @default(0) // lowest is the cover
+  isTryOn   Boolean @default(false) @map("is_try_on")
+
+  product Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, objectKey])
+  @@index([productId, position])
+  @@index([variantId])
+  @@map("product_image")
+}
+
+// ────────────────────────── Cart and wishlist ────────────────────
+
+model CartLine {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId      String   @map("customer_id") @db.Uuid
+  variantId       String   @map("variant_id") @db.Uuid
+  configKey       String   @map("config_key") // same choices give the same key
+  configSnapshot  Json     @map("config_snapshot") // stitching, measurements, shade, instructions
+  quantity        Int
+  firstPricePaise BigInt   @map("first_price_paise") // to flag a later price change
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  variant  Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([customerId, variantId, configKey])
+  @@index([variantId])
+  @@map("cart_line")
+}
+
+model WishlistItem {
+  customerId String   @map("customer_id") @db.Uuid
+  productId  String   @map("product_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+  @@index([productId])
+  @@map("wishlist_item")
+}
+
+// ─────────────────────── Checkout and orders ─────────────────────
+
+model CheckoutAttempt {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId  String          @map("customer_id") @db.Uuid
+  purpose     CheckoutPurpose @default(PURCHASE)
+  status      CheckoutStatus  @default(OPEN)
+  cartVersion BigInt          @map("cart_version")
+  quoteJson   Json            @map("quote_json")
+  quoteHash   String          @map("quote_hash")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customer     Customer         @relation(fields: [customerId], references: [id])
+  payments     PaymentAttempt[]
+  order        Order?
+  exchangeLink ExchangeLink[]
+
+  @@index([customerId, createdAt])
+  @@map("checkout_attempt")
+}
+
+model PaymentAttempt {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  checkoutAttemptId String           @map("checkout_attempt_id") @db.Uuid
+  reference         String           @unique
+  method            PaymentMethod
+  amountPaise       BigInt           @map("amount_paise")
+  outcome           SimulatedOutcome
+  occurredAt        DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  checkoutAttempt CheckoutAttempt @relation(fields: [checkoutAttemptId], references: [id], onDelete: Restrict)
+
+  @@index([checkoutAttemptId])
+  @@map("payment_attempt")
+}
+
+model Order {
+  id                   String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNumber          Int         @unique @default(autoincrement()) @map("order_number") // shown to people
+  customerId           String      @map("customer_id") @db.Uuid
+  checkoutAttemptId    String      @unique @map("checkout_attempt_id") @db.Uuid // one order per attempt
+  purchasedCartVersion BigInt?     @map("purchased_cart_version") // empty for exchanges
+  status               OrderStatus @default(PLACED)
+  confirmedAt          DateTime    @default(now()) @map("confirmed_at") @db.Timestamptz(3)
+  addressSnapshot      Json        @map("address_snapshot") // delivery and billing
+  policySnapshot       Json        @map("policy_snapshot") // rates, waits and terms used
+  giftWrap             Boolean     @default(false) @map("gift_wrap")
+  giftMessage          String?     @map("gift_message")
+  hidePrices           Boolean     @default(false) @map("hide_prices")
+  promisedDate         DateTime    @map("promised_date") @db.Date
+  nextDueAt            DateTime?   @map("next_due_at") @db.Timestamptz(3) // next automatic shipping step
+  totalPaise           BigInt      @map("total_paise")
+
+  customer         Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  checkoutAttempt  CheckoutAttempt   @relation(fields: [checkoutAttemptId], references: [id], onDelete: Restrict)
+  items            OrderItem[]
+  events           OrderEvent[]
+  invoice          Invoice?
+  refundRequests   RefundRequest[]
+  exchangeLinks    ExchangeLink[]
+  tickets          Ticket[]
+  offerRedemptions OfferRedemption[]
+  couponEntries    CouponEntry[]
+
+  @@unique([customerId, purchasedCartVersion]) // each cart version is bought once
+  @@index([customerId, confirmedAt(sort: Desc), id])
+  @@index([status, nextDueAt])
+  @@index([confirmedAt])
+  @@map("orders")
+}
+
+// A frozen copy of what was bought. Later product edits never change it.
+model OrderItem {
+  id                  String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId             String  @map("order_id") @db.Uuid
+  lineNumber          Int     @map("line_number")
+  productId           String  @map("product_id") @db.Uuid
+  sourceVariantId     String  @map("source_variant_id") @db.Uuid
+  weaverId            String  @map("weaver_id") @db.Uuid
+  productName         String  @map("product_name")
+  weaverName          String  @map("weaver_name")
+  weave               String
+  state               String
+  fabric              String
+  productSnapshot     Json    @map("product_snapshot") // category, colour, size, image and passport details
+  configSnapshot      Json    @map("config_snapshot") // stitching, measurements, shade, instructions
+  customised          Boolean @default(false)
+  quantity            Int
+  cancelledQuantity   Int     @default(0) @map("cancelled_quantity")
+  unitPricePaise      BigInt  @map("unit_price_paise")
+  // Line totals for the whole quantity:
+  stitchingPaise      BigInt  @default(0) @map("stitching_paise")
+  colourPaise         BigInt  @default(0) @map("colour_paise")
+  discountPaise       BigInt  @default(0) @map("discount_paise")
+  pointsPaise         BigInt  @default(0) @map("points_paise")
+  couponPaise         BigInt  @default(0) @map("coupon_paise")
+  taxPaise            BigInt  @default(0) @map("tax_paise") // included in the price, not added
+  paidPaise           BigInt  @default(0) @map("paid_paise") // through the payment simulator
+  exchangeCreditPaise BigInt  @default(0) @map("exchange_credit_paise")
+  unitAllocations     Json    @map("unit_allocations") // the same amounts for each unit
+
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sourceVariant  Variant         @relation(fields: [sourceVariantId], references: [id], onDelete: Restrict)
+  weaver         Weaver          @relation(fields: [weaverId], references: [id], onDelete: Restrict)
+  productionJob  ProductionJob?
+  earnings       EarningEntry[]
+  returnRequests ReturnRequest[]
+  refundLines    RefundLine[]
+  exchangeLinks  ExchangeLink[]
+  review         Review?
+  pointsEntries  PointsEntry[]
+
+  @@unique([orderId, lineNumber])
+  @@index([productId])
+  @@index([sourceVariantId])
+  @@index([weaverId])
+  @@map("order_item")
+}
+
+model OrderEvent {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId    String    @map("order_id") @db.Uuid
+  eventKey   String    @unique @map("event_key")
+  type       String
+  actorKind  ActorKind @map("actor_kind")
+  actorId    String?   @map("actor_id") @db.Uuid
+  data       Json?
+  occurredAt DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, occurredAt])
+  @@map("order_event")
+}
+
+model Invoice {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String   @unique @map("order_id") @db.Uuid
+  invoiceNumber String   @unique @map("invoice_number")
+  snapshot      Json // billing details, priced lines and terms
+  taxPaise      BigInt   @map("tax_paise")
+  totalPaise    BigInt   @map("total_paise")
+  issuedAt      DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@map("invoice")
+}
+
+model ProductionJob {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderItemId   String     @unique @map("order_item_id") @db.Uuid
+  weaverId      String     @map("weaver_id") @db.Uuid
+  dueDate       DateTime   @map("due_date") @db.Date
+  state         JobState   @default(ASSIGNED)
+  makerResponse String?    @map("maker_response")
+  readyAt       DateTime?  @map("ready_at") @db.Timestamptz(3)
+  readyByKind   ActorKind? @map("ready_by_kind")
+  readyById     String?    @map("ready_by_id") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  weaver    Weaver    @relation(fields: [weaverId], references: [id], onDelete: Restrict)
+
+  @@index([weaverId, state, dueDate])
+  @@map("production_job")
+}
+
+// Illustrative amounts only; no transfer happens.
+model EarningEntry {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  weaverId    String    @map("weaver_id") @db.Uuid
+  orderItemId String?   @map("order_item_id") @db.Uuid
+  eventKey    String    @unique @map("event_key")
+  amountPaise BigInt    @map("amount_paise")
+  entryDate   DateTime  @map("entry_date") @db.Date
+  paidAt      DateTime? @map("paid_at") @db.Timestamptz(3)
+
+  weaver    Weaver     @relation(fields: [weaverId], references: [id], onDelete: Restrict)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([weaverId, entryDate])
+  @@index([orderItemId])
+  @@map("earning_entry")
+}
+
+// ───────────────────────── After the sale ────────────────────────
+
+model ReturnRequest {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderItemId  String       @map("order_item_id") @db.Uuid
+  requestKey   String       @unique @map("request_key")
+  unitOrdinals Int[]        @map("unit_ordinals") // which units of the line, from 1
+  reason       String
+  remedy       ReturnRemedy
+  status       ReturnStatus @default(REQUESTED)
+  nextDueAt    DateTime?    @map("next_due_at") @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  orderItem      OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  refundRequests RefundRequest[]
+  exchangeLinks  ExchangeLink[]
+
+  @@index([orderItemId])
+  @@index([status, nextDueAt])
+  @@map("return_request")
+}
+
+model RefundRequest {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId          String       @map("order_id") @db.Uuid
+  returnRequestId  String?      @map("return_request_id") @db.Uuid
+  businessKey      String       @unique @map("business_key") // a retry reuses the request
+  supportReference String?      @map("support_reference")
+  status           RefundStatus @default(REQUESTED)
+  amountPaise      BigInt       @map("amount_paise")
+  reason           String
+  reviewerId       String?      @map("reviewer_id") @db.Uuid // the Human Finance Manager
+  reviewNote       String?      @map("review_note")
+  reviewedAt       DateTime?    @map("reviewed_at") @db.Timestamptz(3)
+  version          Int          @default(1)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order         Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  returnRequest ReturnRequest?  @relation(fields: [returnRequestId], references: [id], onDelete: Restrict)
+  reviewer      StaffUser?      @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  lines         RefundLine[]
+  attempts      RefundAttempt[]
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@index([returnRequestId])
+  @@index([reviewerId])
+  @@map("refund_request")
+}
+
+// Shares reserved by source: money, gift coupon and points.
+model RefundLine {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  refundRequestId String @map("refund_request_id") @db.Uuid
+  orderItemId     String @map("order_item_id") @db.Uuid
+  unitOrdinals    Int[]  @map("unit_ordinals")
+  moneyPaise      BigInt @default(0) @map("money_paise")
+  couponPaise     BigInt @default(0) @map("coupon_paise")
+  pointsPaise     BigInt @default(0) @map("points_paise")
+
+  refundRequest RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Restrict)
+  orderItem     OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([refundRequestId, orderItemId])
+  @@index([orderItemId])
+  @@map("refund_line")
+}
+
+model RefundAttempt {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  refundRequestId String           @map("refund_request_id") @db.Uuid
+  reference       String           @unique
+  outcome         SimulatedOutcome
+  occurredAt      DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  refundRequest RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Restrict)
+
+  @@index([refundRequestId])
+  @@map("refund_attempt")
+}
+
+model ExchangeLink {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  originalOrderItemId String   @map("original_order_item_id") @db.Uuid
+  returnRequestId     String?  @map("return_request_id") @db.Uuid
+  checkoutAttemptId   String?  @map("checkout_attempt_id") @db.Uuid
+  replacementOrderId  String?  @map("replacement_order_id") @db.Uuid // empty until the replacement is confirmed
+  requestKey          String   @unique @map("request_key")
+  unitOrdinals        Int[]    @map("unit_ordinals")
+  creditPaise         BigInt   @map("credit_paise")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  originalOrderItem OrderItem        @relation(fields: [originalOrderItemId], references: [id], onDelete: Restrict)
+  returnRequest     ReturnRequest?   @relation(fields: [returnRequestId], references: [id], onDelete: Restrict)
+  checkoutAttempt   CheckoutAttempt? @relation(fields: [checkoutAttemptId], references: [id], onDelete: Restrict)
+  replacementOrder  Order?           @relation(fields: [replacementOrderId], references: [id], onDelete: Restrict)
+
+  @@index([originalOrderItemId])
+  @@index([returnRequestId])
+  @@index([checkoutAttemptId])
+  @@index([replacementOrderId])
+  @@map("exchange_link")
+}
+
+// ──────────────────────────── Support ────────────────────────────
+
+model Ticket {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketNumber      Int            @unique @default(autoincrement()) @map("ticket_number")
+  customerId        String         @map("customer_id") @db.Uuid
+  orderId           String?        @map("order_id") @db.Uuid
+  conversationId    String?        @map("conversation_id") @db.Uuid
+  requestKey        String         @map("request_key") // a repeated submission returns the same ticket
+  category          TicketCategory @default(GENERAL)
+  priority          TicketPriority @default(NORMAL)
+  status            TicketStatus   @default(QUEUED)
+  subject           String
+  ownerId           String?        @map("owner_id") @db.Uuid
+  humanAssisted     Boolean        @default(false) @map("human_assisted")
+  resolutionSummary String?        @map("resolution_summary")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt        DateTime?      @map("resolved_at") @db.Timestamptz(3)
+
+  customer     Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order        Order?             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  conversation ChatConversation?  @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  owner        StaffUser?         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  messages     TicketMessage[]
+  attachments  TicketAttachment[]
+  rating       SupportRating?
+
+  @@unique([customerId, requestKey])
+  @@index([status, priority, createdAt])
+  @@index([orderId])
+  @@index([conversationId])
+  @@index([ownerId])
+  @@map("ticket")
+}
+
+// Messages, private notes and status changes, in order.
+model TicketMessage {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId   String          @map("ticket_id") @db.Uuid
+  sequence   Int
+  kind       TicketEntryKind @default(MESSAGE)
+  authorKind ActorKind       @map("author_kind")
+  authorId   String?         @map("author_id") @db.Uuid
+  body       String
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@unique([ticketId, sequence])
+  @@map("ticket_message")
+}
+
+model TicketAttachment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId  String   @map("ticket_id") @db.Uuid
+  objectKey String   @unique @map("object_key") // private storage
+  fileName  String   @map("file_name")
+  mimeType  String   @map("mime_type")
+  sizeBytes Int      @map("size_bytes")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@map("ticket_attachment")
+}
+
+model SupportRating {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId   String   @unique @map("ticket_id") @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  score      Int
+  comment    String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket   Ticket   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@map("support_rating")
+}
+
+model Review {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderItemId String   @unique @map("order_item_id") @db.Uuid // only a purchase can be reviewed
+  customerId  String   @map("customer_id") @db.Uuid
+  productId   String   @map("product_id") @db.Uuid
+  rating      Int
+  body        String
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  orderItem OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  customer  Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  product   Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  photos    ReviewPhoto[]
+
+  @@index([productId, visible, createdAt])
+  @@index([customerId])
+  @@map("review")
+}
+
+model ReviewPhoto {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reviewId  String  @map("review_id") @db.Uuid
+  objectKey String  @unique @map("object_key") // private storage
+  hidden    Boolean @default(false)
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+  @@map("review_photo")
+}
+
+// ──────────────────────── Marketing and loyalty ──────────────────
+
+model ContentPage {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String      @unique
+  type        ContentType
+  title       String
+  draft       Json // editing this leaves the public version alone
+  published   Json?
+  publishedAt DateTime?   @map("published_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  placements Placement[]
+
+  @@map("content_page")
+}
+
+model Placement {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slot          String
+  position      Int     @default(0)
+  targetType    String  @map("target_type") // product, collection, weaver or page
+  targetRef     String  @map("target_ref")
+  contentPageId String? @map("content_page_id") @db.Uuid
+  campaignId    String? @map("campaign_id") @db.Uuid
+  active        Boolean @default(true)
+
+  contentPage ContentPage? @relation(fields: [contentPageId], references: [id], onDelete: Cascade)
+  campaign    Campaign?    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([slot, position])
+  @@index([contentPageId])
+  @@index([campaignId])
+  @@map("placement")
+}
+
+model Campaign {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  audience  Audience @default(EVERYONE)
+  minTier   Tier?    @map("min_tier")
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  paused    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  placements   Placement[]
+  offers       Offer[]
+  funnelEvents FunnelEvent[]
+
+  @@index([startsAt, endsAt])
+  @@map("campaign")
+}
+
+model Offer {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId       String?   @map("campaign_id") @db.Uuid
+  name             String
+  code             String? // empty for an automatic offer; stored upper case
+  type             OfferType
+  amountPaise      BigInt?   @map("amount_paise") // FIXED
+  percentBps       Int?      @map("percent_bps") // PERCENT, 1000 = 10%
+  maxDiscountPaise BigInt?   @map("max_discount_paise")
+  minSpendPaise    BigInt    @default(0) @map("min_spend_paise")
+  audience         Audience  @default(EVERYONE)
+  minTier          Tier?     @map("min_tier")
+  startsAt         DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt           DateTime  @map("ends_at") @db.Timestamptz(3)
+  totalLimit       Int?      @map("total_limit")
+  perCustomerLimit Int?      @map("per_customer_limit")
+  active           Boolean   @default(true)
+  ruleVersion      Int       @default(1) @map("rule_version")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  campaign    Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  redemptions OfferRedemption[]
+  products    OfferProduct[]
+  collections OfferCollection[]
+
+  @@index([campaignId])
+  @@index([startsAt, endsAt])
+  @@map("offer")
+}
+
+// Which products and collections an offer covers.
+model OfferProduct {
+  offerId   String @map("offer_id") @db.Uuid
+  productId String @map("product_id") @db.Uuid
+
+  offer   Offer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([offerId, productId])
+  @@index([productId])
+  @@map("offer_product")
+}
+
+model OfferCollection {
+  offerId      String @map("offer_id") @db.Uuid
+  collectionId String @map("collection_id") @db.Uuid
+
+  offer      Offer      @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Restrict)
+
+  @@id([offerId, collectionId])
+  @@index([collectionId])
+  @@map("offer_collection")
+}
+
+model OfferRedemption {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  offerId       String   @map("offer_id") @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
+  customerId    String   @map("customer_id") @db.Uuid
+  discountPaise BigInt   @map("discount_paise")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  offer    Offer    @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@unique([offerId, orderId])
+  @@index([orderId])
+  @@index([customerId, offerId])
+  @@map("offer_redemption")
+}
+
+// Tier and balances are calculated from the entries, never stored.
+model Membership {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String   @unique @map("customer_id") @db.Uuid
+  joinedAt   DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  customer    Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  entries     PointsEntry[]
+  giftCoupons GiftCoupon[]
+
+  @@map("membership")
+}
+
+model PointsEntry {
+  id                   String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  membershipId         String     @map("membership_id") @db.Uuid
+  eventKey             String     @unique @map("event_key") // an event counts once
+  kind                 PointsKind
+  points               Int // signed
+  qualifyingSpendPaise BigInt     @default(0) @map("qualifying_spend_paise") // signed, for tier progress
+  sourceLotId          String?    @map("source_lot_id") @db.Uuid // the earning this spends or reverses
+  expiresAt            DateTime?  @map("expires_at") @db.Timestamptz(3)
+  orderItemId          String?    @map("order_item_id") @db.Uuid
+  reason               String?
+  actorId              String?    @map("actor_id") @db.Uuid
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  membership Membership    @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  sourceLot  PointsEntry?  @relation("PointsLot", fields: [sourceLotId], references: [id], onDelete: Restrict)
+  uses       PointsEntry[] @relation("PointsLot")
+  orderItem  OrderItem?    @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([membershipId, expiresAt])
+  @@index([sourceLotId])
+  @@index([orderItemId])
+  @@map("points_entry")
+}
+
+model GiftCoupon {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  issueYear    Int      @map("issue_year")
+  valuePaise   BigInt   @map("value_paise")
+  expiresOn    DateTime @map("expires_on") @db.Date
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  membership Membership    @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  entries    CouponEntry[]
+
+  @@unique([membershipId, issueYear]) // one Diwali gift a year
+  @@map("gift_coupon")
+}
+
+model CouponEntry {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  giftCouponId String   @map("gift_coupon_id") @db.Uuid
+  eventKey     String   @unique @map("event_key")
+  amountPaise  BigInt   @map("amount_paise") // signed
+  orderId      String?  @map("order_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  giftCoupon GiftCoupon @relation(fields: [giftCouponId], references: [id], onDelete: Restrict)
+  order      Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([giftCouponId])
+  @@index([orderId])
+  @@map("coupon_entry")
+}
+
+// ───────────────────────────── AI and reports ────────────────────
+
+model AiUsage {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String        @map("customer_id") @db.Uuid
+  requestKey String        @map("request_key")
+  bucket     AiBucket
+  istDate    DateTime      @map("ist_date") @db.Date
+  status     AiUsageStatus @default(RESERVED)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@unique([customerId, requestKey])
+  @@index([customerId, istDate, bucket])
+  @@map("ai_usage")
+}
+
+model ChatConversation {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String      @map("customer_id") @db.Uuid
+  feature    ChatFeature
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customer Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  messages ChatMessage[]
+  tickets  Ticket[]
+
+  @@index([customerId, createdAt])
+  @@map("chat_conversation")
+}
+
+model ChatMessage {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  sequence       Int
+  role           ChatRole
+  content        String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+
+  @@unique([conversationId, sequence])
+  @@map("chat_message")
+}
+
+// Saved AI text. The source key is the weave and state it was written from.
+model WeaveStory {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceKey String   @map("source_key")
+  revision  Int      @default(1)
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([sourceKey, revision])
+  @@map("weave_story")
+}
+
+model ReviewSummary {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  revision  Int      @default(1)
+  body      String
+  tags      String[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, revision])
+  @@map("review_summary")
+}
+
+// Anonymous: a random visitor ID, never a customer.
+model FunnelEvent {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventKey   String     @unique @map("event_key")
+  visitorId  String     @map("visitor_id") @db.Uuid
+  step       FunnelStep
+  productId  String?    @map("product_id") @db.Uuid
+  campaignId String?    @map("campaign_id") @db.Uuid
+  occurredAt DateTime   @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  product  Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([step, occurredAt])
+  @@index([visitorId, occurredAt])
+  @@index([productId])
+  @@index([campaignId])
+  @@map("funnel_event")
+}

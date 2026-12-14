@@ -2,7 +2,7 @@
 
 Implementation proposal 1.0 · Based on confirmed Architecture.md v1.0 and the 15 December 2026 decisions
 
-Use this document with Coding-Practices.md. The owner's decisions and PRD acceptance criteria govern behaviour. Business rules are stated in the PRDs; this document points to them and describes how to build them. Names, indexes, payload shapes and algorithms below are implementation proposals. Build only the requested component. Add tables with their first use. The repository has no application scaffold yet, so the examples describe contracts to implement.
+Use this document with Coding-Practices.md. The owner's decisions and PRD acceptance criteria govern behaviour. Business rules are stated in the PRDs; this document points to them and describes how to build them. Names, indexes, payload shapes and algorithms below are implementation proposals. Build only the requested component. All tables are created in the first migration (`decisions.md`, 15 December 2026). The repository has no application scaffold yet, so the examples describe contracts to implement.
 
 ## 1. Delivery map
 
@@ -54,6 +54,8 @@ The simulator accepts only a method and simulated outcome for a positive amount.
 
 ## 3. Data dictionary and constraints
 
+Columns and keys are defined in `prisma/schema.prisma`, which wins where the field lists below differ.
+
 Use UUID primary keys, timestamptz for instants, date for calendar dates, integer quantities and bigint paise. Expose money as decimal integer strings at JSON boundaries. Use validated, versioned JSONB only for snapshots and structured configuration. Use foreign keys for live relationships. Unique constraints below imply indexes. Add explicit indexes on referencing fields used for joins. Restrict deletion of referenced commercial records.
 
 ### Identity and platform
@@ -99,7 +101,7 @@ Index orders by (customerId, confirmedAt DESC, id), orders and returns by (statu
 
 | Records | Key design |
 | --- | --- |
-| content_page, placement, campaign, offer, offer_redemption | Unique page slug, slot, audience, schedule, pause state, rule version, limits. Unique offer and order pair. Index campaign and effective dates |
+| content_page, placement, campaign, offer, offer_redemption | Unique page slug, slot, audience, schedule, pause state, rule version, limits. `offer_product` and `offer_collection` list what an offer covers. Unique offer and order pair. Index campaign and effective dates |
 | membership, points_entry | One membership per customer. Entries record signed change, kind, source lot, expiry, order item, qualifying spend delta and unique eventKey. Index member and expiry |
 | gift_coupon, coupon_entry | Unique membership and issue year for Diwali, original expiry and value. Append signed entries with unique references |
 | ticket, ticket_message, ticket_attachment, support_rating | Customer, conversation, optional order, priority, status, owner and timeline. Attachments reference private objects. One rating per eligible case |
