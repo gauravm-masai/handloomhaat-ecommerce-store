@@ -1,6 +1,6 @@
 # HandloomHaat | Access Management
 
-**PRD-02 · v0.2 · Draft for review · 14 December 2026**
+**PRD-02 · v1.0 · Final · 14 December 2026**
 
 ## 1. Purpose and scope
 
@@ -17,13 +17,13 @@ Shopper accounts and internal (staff and AI) accounts are completely separate. T
 | Customer | Manage own profile, cart, wishlist, orders and tickets | Shopper accounts only; never combined with staff roles. Guest access and member benefits follow PRD-01 and PRD-05. Neither is a separate role. |
 | Access Administrator | Manage accounts, roles, permissions and assignments | No business tasks, reports or customer order details. |
 | Catalog Manager | Manage products, variants, categories, collections, prices, customisation options and publishing | No promotions or loyalty rules. |
-| Artisan & Weaver Manager | Maintain all artisan records, evidence, product links and production updates | Can act for artisans without logins. |
+| Artisan & Weaver Manager | Maintain all artisan records, product links and production updates | Can act for artisans without logins. |
 | AI Customer Support Agent | Answer enquiries, manage routine cases, start packing and shipping for ready customised orders, raise refund requests and escalate exceptions | No human-only decisions or refund approvals. |
-| Human Customer Support Executive | View all orders, manage escalations, fulfilment exceptions and refund requests | Customer details are read-only. No refund approval. |
+| Human Customer Support Executive | View all orders, manage escalations, fulfilment exceptions and refund requests; change non-financial settings | Customer details are read-only. No refund approval. |
 | Marketing & Loyalty Manager | Manage content, campaigns, offers, rewards, membership and related analytics | Cannot change base product prices. |
 | AI Finance Agent | Verify simulated payments, issue invoices and prepare refund requests | Cannot process refunds. |
-| Human Finance Manager | Resolve payment disputes and process all refunds | Limited to the simulated finance workflows in PRD-07. |
-| Artisan / Weaver | Edit own profile and evidence and manage assigned production work | Optional login. No access to other artisans’ records. |
+| Human Finance Manager | Advise Customer Support on payment disputes process all refunds and change financial settings | Limited to the simulated finance workflows in PRD-07. |
+| Artisan / Weaver | Edit own profile and manage assigned production work | Optional login. No access to other artisans’ records. |
 | Business Owner | View business-wide dashboards, metrics and reports | Read-only. No operational or access-management privileges. |
 | Mail Outbox | Read simulated emails: order messages, password reset links and staff set-password links, campaign and loyalty messages | A stand-in for email, not a person. No other access, and no other account can open the outbox. |
 
@@ -33,6 +33,7 @@ Shopper accounts and internal (staff and AI) accounts are completely separate. T
 
 - [ ] Create a staff account with a name and email. A duplicate email points to the existing staff account without creating another.
 - [ ] A new staff member receives a single-use set-password link in the Mail Outbox. The Access Administrator never sees the link or the password.
+- [ ] Internal users have no self-service password reset. A staff member asks the Access Administrator, who triggers a single-use set-password link to the Mail Outbox without seeing it or the password.
 - [ ] Find an account by name or identifier, edit its details and verify that its roles remain unchanged.
 - [ ] Deactivate an account. Sign-in fails and the next action in an existing session is denied. Previous orders and work records remain intact.
 - [ ] Reactivate the account and verify that only its current permissions apply. Deactivation does not delete the account.
@@ -54,13 +55,15 @@ Shopper accounts and internal (staff and AI) accounts are completely separate. T
 
 - [ ] An Access Administrator can assign a catalog role to another employee but cannot edit a product, launch a campaign, approve a refund or open a sales dashboard.
 - [ ] Reject attempts to grant an administrator business access through a second role, a custom role or an edit to an existing role. Apply the same restriction when assigning administration to a business user.
-- [ ] Prevent an administrator from changing their own privileges or disabling the last active administrator. Explain the blocked action and preserve existing access.
+- [ ] There is one Access Administrator account. The role cannot be assigned to another account, and the administrator cannot change their own privileges or disable themselves. Explain the blocked action.
+- [ ] The application offers no password reset for the Access Administrator, and no link for it reaches the Mail Outbox. The administrator asks the backend database engineer, who also resolves other problems with this account.
 - [ ] The Mail Outbox role cannot be assigned, combined, edited or granted to a custom role. No administrator can change its account or password in the application.
+- **Out of scope for this build**: detailed Mail Outbox workflows and message retention. It is a simulation.
 - [ ] The first Access Administrator is created by the setup script with a strong, random password held only in an ignored environment file. It never appears in code, logs or the repository.
 
 ### J05 · Enforce access to the correct records
 
-- [ ] A guest selecting cart, wishlist or try-on is prompted to sign in. Guests can ask general questions but cannot create tickets. A signed-in customer cannot open another customer’s order or ticket.
+- [ ] A guest selecting cart, wishlist or any AI feature, including support chat, is prompted to sign in. Guests cannot create tickets. A signed-in customer cannot open another customer’s order or ticket.
 - [ ] A guest or signed-in customer who types a staff page address, or calls a staff action directly, is refused. No data is returned or changed.
 - [ ] A staff member who opens a page or action outside their roles by direct address is refused.
 - [ ] A Human Customer Support Executive can list all orders. When a customised order is ready, the AI Customer Support Agent starts packing and shipping without a manual step. The customer sees the new status.
@@ -86,25 +89,23 @@ These are common safeguards chosen for this product. They are not a copy of Amaz
 
 - [ ] Passwords need at least 8 characters. Common passwords are refused. Passwords are stored only as salted hashes.
 - [ ] After 10 failed attempts in a row, sign-in for that account pauses for 15 minutes. Error messages do not reveal whether an account exists.
-- [ ] Password reset and set-password links work once and expire after 30 minutes. Changing a password ends other sessions.
+- [ ] Customer password reset links and staff set-password links work once and expire after 30 minutes. Changing a password ends other sessions.
 - [ ] Customers stay signed in for up to 30 days. Staff sessions end after 30 minutes without activity and after 8 hours at most.
 - [ ] Changing a password or deleting an account asks for the current password again.
 
 ### J09 · Delete or deactivate an account
 
 - [ ] Only customers can delete their account, and only with no active orders (not yet delivered or cancelled, or with an open return or refund).
-- [ ] Deletion moves all of the customer's details (profile, addresses, measurements, cart, wishlist, orders and order items, tickets, membership, points history and coupon use) into archive tables, and removes them from the main tables, including orders. Passwords are not archived.
-- [ ] The move happens in one transaction. If any part fails, nothing changes and the account stays.
-- [ ] Reviews and ratings stay on the product, shown as "Former customer" with no link to the account. Review photos are removed.
-- [ ] Order, invoice and payment records are kept for 72 months from the due date of that financial year's GST annual return, longer if a tax dispute is open (CGST Act, section 36).
-- [ ] Other archived personal data and account logs are kept for one year after deletion, then erased (our reading of the DPDP Rules 2025, Rule 8).
-- [ ] Each archived record carries its erase-after date. A purge run erases expired records and leaves unexpired ones.
-- [ ] Archived records appear in no shopper or staff screen. Sales totals still include archived orders.
-- [ ] Before confirming, tell the customer that their records are archived rather than erased.
+- [ ] In this build, deletion deactivates the account. Sign-in and existing sessions stop working, and no data is moved or erased at that point.
+- [ ] Before confirming, tell the customer that the account will be deactivated and that all their data will be deleted after the regulatory period of 8 years.
+- [ ] Each deactivated account records its erase-after date, 8 years later (a setting).
+- [ ] Reviews and ratings stay on the product, shown as "Former customer". Review photos are hidden.
+- [ ] Orders, invoices and payments of deactivated accounts stay in sales and finance records.
 - [ ] Registering again with the same email creates a new, empty account.
 - [ ] Staff accounts can be deactivated, never deleted.
 
-## 4. Decisions for review
+### J10 · Change store settings
 
-- **Administrator separation.** The draft keeps administration on a dedicated account so multi-role assignment cannot override its restrictions. Other compatible business roles can be combined.
-- **Continuity.** The draft protects the last active administrator and requires a different administrator to change an administrator’s own privileges.
+- [ ] The Human Finance Manager changes financial settings: GST rate, stitching minimum and percentage, and custom colour percentage.
+- [ ] Human Customer Support changes all other settings: packing wait, shipping step time, delivery estimate days, daily AI and try-on limits, end-of-day shipping time and retention years.
+- [ ] Refuse other roles. A change applies to new orders only and is recorded with who made it and when.

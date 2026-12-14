@@ -267,3 +267,86 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 | Diwali gifts | Outside sales and order counts; value shown separately. |
 | Reporting period and sales measures | Accepted as proposed. |
 | Visitor funnel | Our own table, built last. Add GA4 later. |
+
+## 14 Dec 2026: consistency review of all PRDs
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Bulk upload | Products pass a sanity check and go live immediately. |
+| Complaints | All go to Human Support first; the Finance Manager informs Support. |
+| Account deletion | Deactivation only; tell the user data is deleted after 7 years. Replaces the archive tables. |
+| Try-on | Only the handloom; no stitching or blouse. |
+| AI provider | Gemini for everything. |
+| Premium AI | Signed-in users only, 20 messages a day. |
+| Delivery area | All locations. "Use my location" pre-fills editable address fields. |
+| Access Administrator | One only; a backend database engineer resolves problems. |
+| Build order | I give one item at a time. |
+| Small fixes and brief differences | Accepted. |
+
+### Claude's choices filling gaps, for my review
+
+- Passport evidence and passport details are optional and never block publishing.
+- Support chat is not a premium feature, so guests keep it.
+- The Access Administrator has no in-app password reset.
+- "Use my location" uses the free OpenStreetMap lookup.
+- Still open: one set of measurements per cart line.
+
+## 14 Dec 2026: evidence, AI access, resets and retention
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Craft evidence | Removed completely. |
+| Measurements | One set per cart line. Confirmed. |
+| AI access | Everything AI is premium. Guests are sent to log in to chat. |
+| Internal password reset | None self-service. Users go to the administrator; the administrator goes to the database engineer. |
+| Retention | 8 years. |
+
+### Claude's choices filling gaps, for my review
+
+- Support chat shares the 20-a-day limit with the stylist and image search. Confirmed.
+- The administrator resets a staff password by sending a set-password link to the Mail Outbox. Confirmed.
+- AI weave stories and review summaries stay visible to guests. Confirmed.
+- Complaint photos in support are unaffected by removing craft evidence.
+
+## 14 Dec 2026: second review findings
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Mixed orders | Add 10 minutes. |
+| Passport | Dimensions included. |
+| AI failure | Show that AI is not available. |
+| Mail Outbox detail | Out of scope; it is a simulation. |
+| Production due dates | 15 days standard, 30 days custom. |
+| Points | Rounded to the rupee, no redemption limit, expired points unavailable. |
+| Diwali gift | A ₹15,000 coupon valid until 31 December. Replaces the chosen gift. |
+| Exchanges | New orders, adjusted against the original amount. |
+| Shipping fallback | Automatic at end of day. |
+| Zero-value orders | Regular orders. |
+| Visitor session | Industry standard. |
+| Settings | Finance Manager for GST and financial items; Human Support for the rest. |
+| PRDs | Final. |
+
+### Claude's choices filling gaps, for my review
+
+- Adulthood is checked by date of birth at registration, not from a photo.
+- "Standard" due date of 15 days applies to stitching on a standard product.
+- Coupon rules: after discounts, usable across orders, earns no points, no cash value.
+- Loyalty thresholds and the Diwali date stay with the Marketing Manager.
+- A visitor session ends after 30 minutes of inactivity. End of day is 23:59 IST.
+
+## 14 Dec 2026: due dates and coupon
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Production due date | The promised delivery date. Replaces 15 and 30 days. |
+| Coupon validity | Until 31 December, with at least 30 days. |
+| Coupon and discounts | Never both on the same item. |
+| Settings, loyalty ownership and visitor sessions | Accepted as proposed. |

@@ -1,6 +1,6 @@
 # HandloomHaat | Catalog Management
 
-**PRD-03 · v0.2 · Draft for review · 14 December 2026**
+**PRD-03 · v1.0 · Final · 14 December 2026**
 
 ## 1. Purpose and scope
 
@@ -11,7 +11,7 @@ The Catalog Manager prepares products for sale, controls prices, and maintains t
 | Role | Responsibility |
 |---|---|
 | Catalog Manager | Manage categories, collections, product content, images, variants, base prices, personalisation options and publication. |
-| Artisan & Weaver Manager | Maintain maker records, authenticity evidence and product-to-maker links under PRD-04. The Catalog Manager checks these before publication. |
+| Artisan & Weaver Manager | Maintain maker records and product-to-maker links under PRD-04. The Catalog Manager checks these before publication. |
 | Marketing & Loyalty Manager | Manage promotions, campaign placement and member eligibility under PRD-05. These do not change catalog base prices. |
 
 PRD-02 governs combined permissions. PRD-01 governs customer interactions, including search, AI previews, reviews and checkout.
@@ -22,7 +22,7 @@ PRD-02 governs combined permissions. PRD-01 governs customer interactions, inclu
 | Products, images and variants | Catalog Manager, Artisan & Weaver Manager, Marketing | Catalog Manager | Catalog Manager |
 | Base prices | Catalog Manager, Marketing | Catalog Manager | Not applicable |
 
-Shoppers see only published products. Maker records and evidence permissions belong to PRD-04.
+Shoppers see only published products. Maker record permissions belong to PRD-04.
 
 ## 3. Catalog Manager journeys and acceptance checks
 
@@ -38,14 +38,13 @@ Shoppers see only published products. Maker records and evidence permissions bel
 - [ ] Enter a name, description, category, dimensions, materials, specifications and care instructions. Reopen the product and verify the saved values.
 - [ ] Upload, reorder and remove images. Set a cover image and verify the listing uses it while product details retain the chosen gallery order.
 - [ ] Tag products by craft, weave, state, region, fabric and occasion. Filtering by Kanjeevaram and Silk returns only products matching both attributes.
-- [ ] A draft needs only a name. Publishing needs name, description, category, cover image, weave, state, fabric, linked weaver, price and a SKU. Dimensions, materials and care instructions are also required for the passport.
+- [ ] A draft needs only a name. Publishing needs name, category, cover image, weave, state, fabric, linked weaver, price and a SKU. Description and passport details are optional and shown when present.
 
 ### J03 · Verify origin and maker details
 
 - [ ] Preview the listing and product page. Both show weave, state of origin, fabric and the linked weaver’s name.
-- [ ] Check the craft passport against the linked maker, origin, technique, materials, production process, evidence and care instructions. Flag missing fields and identify who can correct them.
+- [ ] Check the craft passport against the linked maker, origin, technique, materials, dimensions, production process and care instructions. Show only the details present and flag missing ones to the Catalog Manager. Missing details do not block publication.
 - [ ] Supply weave and state for the optional AI weave story. If generation fails, the product and passport remain available without the story.
-- [ ] The passport needs maker, origin, technique, materials, production process, evidence and care instructions.
 
 ### J04 · Manage variants and base prices
 
@@ -91,7 +90,7 @@ Show a short instruction beside each field. The ranges catch typing mistakes and
 
 ### J08 · Publish and withdraw products
 
-- [ ] Block publication until product details, cover image, origin, linked maker, passport and at least one valid priced SKU are present. List missing items together.
+- [ ] Block publication until name, category, cover image, weave, state, fabric, linked weaver and at least one validly priced SKU are present. List missing items together.
 - [ ] Publish a complete product. Verify it can be discovered through category, collection and search, subject to member access rules. Check the same variant price and availability in quick view and product details.
 - [ ] Unpublish the product. Remove it from discovery and stylist recommendations, block purchase through old links and carts, and preserve order history and purchased passports.
 - [ ] Republish after correcting missing data. Verify the original product returns once with current prices.
@@ -99,9 +98,10 @@ Show a short instruction beside each field. The ranges catch typing mistakes and
 ### J09 · Bulk upload
 
 - [ ] A backend script, run only by the project owner, loads a CSV file and an image folder. No screen or staff role can run it. Each row is one SKU; rows sharing a product code form one product.
-- [ ] Columns cover product code, SKU, name, description, category, weave, state, region, fabric, occasion, colour, size, price, dimensions, materials, care, weaver code, image file names, and whether stitching, custom colour and try-on are allowed.
-- [ ] Report every invalid row with its reason, such as a missing field, unknown weaver, missing image or bad price. Valid products still load.
-- [ ] Products passing the publication checks are published; the rest stay drafts.
+- [ ] Columns cover product code, SKU, name, description, category, collection, member-only, weave, state, region, fabric, occasion, colour, size, price, dimensions, materials, care, technique, production process, weaver code, image file names, try-on image file name, and whether stitching, custom colour and try-on are allowed.
+- [ ] A separate weaver file gives each weaver code, name, location, craft specialities and story.
+- [ ] Run a sanity check: required fields present, price above zero, unique SKU, known weaver and images found. Report every failing row with its reason; it is not loaded.
+- [ ] Products passing the check are published and live immediately, with no draft step.
 - [ ] Running the same file again updates by product code and SKU and creates no duplicates.
 - [ ] Load at least 100 products. Test data includes 10 fictional weavers.
 

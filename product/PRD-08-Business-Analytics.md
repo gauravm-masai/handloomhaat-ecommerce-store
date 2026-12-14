@@ -1,6 +1,6 @@
 # HandloomHaat | Business Analytics
 
-**PRD-08 · v0.2 · Draft for review · 14 December 2026**
+**PRD-08 · v1.0 · Final · 14 December 2026**
 
 ## 1. Purpose and scope
 
@@ -14,7 +14,7 @@ The Business Owner can review store performance, identify changes and investigat
 | Marketing & Loyalty Manager | View campaign and programme results under PRD-05. No access to other business reports through this role. |
 | Other roles | No business-wide reporting access unless separately granted under PRD-02. |
 
-Reports use aggregate results. Exclude customer identities, measurements, photographs, conversations and private case details. Include archived orders in historical sales totals without exposing archived records. Label simulated payment, delivery and refund results.
+Reports use aggregate results. Exclude customer identities, measurements, photographs, conversations and private case details. Orders of deactivated accounts stay in historical sales totals. Label simulated payment, delivery and refund results.
 
 ## 3. Reporting journeys and acceptance checks
 
@@ -29,15 +29,16 @@ Reports use aggregate results. Exclude customer identities, measurements, photog
 ### J02 · Explain sales and order trends
 
 - [ ] Count each confirmed order once. Exclude failed attempts and duplicate confirmations. Break down orders by day, payment method and fulfilment status.
-- [ ] Calculate booked sales from confirmed checkout totals after discounts and points, including extras and tax already in the price. Divide by confirmed order count for average order value.
+- [ ] Calculate booked sales from confirmed checkout totals after discounts, points and gift coupons, including extras and tax already in the price. Divide by confirmed order count for average order value.
 - [ ] For orders of ₹2,000 and ₹4,000, verify two orders, ₹6,000 booked and ₹3,000 average. A later ₹500 refund appears in the refund period without changing the original booking.
-- [ ] Show cancellations separately by affected value and distinct order count. A partial cancellation must not mark the entire order cancelled. Archiving a shopper account leaves historical sales totals unchanged.
-- [ ] Exclude free Diwali gifts from sales, order counts and average order value. Show their total value separately.
+- [ ] Show cancellations separately by affected value and distinct order count. A partial cancellation must not mark the entire order cancelled. Deactivating a shopper account leaves historical sales totals unchanged.
+- [ ] Orders paid with a Diwali coupon are regular orders. Show the coupon value redeemed separately.
 
 ### J03 · Understand customer behaviour
 
 - [ ] Show registrations, distinct purchasing customers and first-time versus returning buyers. Classify each buyer once using their first confirmed order before or during the selected period.
 - [ ] Compare sessions reaching product view, cart, checkout and confirmation in sequence. Count repeated steps once per session. For 100 product-view sessions and 8 reaching confirmation, show 8% conversion.
+- [ ] A session ends after 30 minutes without activity, the Google Analytics default.
 - [ ] Show sessions using the AI stylist or virtual try-on and how many subsequently placed an order in that session. Count each feature separately and retain no photos, generated images or chat content in reports.
 - [ ] Record funnel steps in the store's own database against a random visitor ID held in a cookie, with no name or email. A new visit appears on the next dashboard refresh, including today's visits in a clearly marked live view.
 - [ ] The setup script adds sample visits for the last 60 days. The privacy notice mentions the cookie.
@@ -70,7 +71,7 @@ Reports use aggregate results. Exclude customer identities, measurements, photog
 ### J08 · Monitor simulated payments and refunds
 
 - [ ] Show successful and failed payment attempts by method. Count collections once per verified receipt.
-- [ ] Show requested, pending, declined and completed refunds separately. Only confirmed completions reduce collections. A repeated completion event changes no total.
+- [ ] Show requested, pending, processing, declined and completed refunds separately. Only confirmed completions reduce collections. A repeated completion event changes no total.
 - [ ] Calculate net collections as verified receipts less completed refunds in the selected period.
 - [ ] Show disputed payments and refunds awaiting human review as counts and amounts. The owner cannot approve a refund, change a payment or open private case notes.
 

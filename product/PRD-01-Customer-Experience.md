@@ -1,20 +1,22 @@
 # HandloomHaat | Customer Experience
 
-**PRD-01 · v0.2 · Draft for review · 14 December 2026**
+**PRD-01 · v1.0 · Final · 14 December 2026**
 
 ## 1. Purpose and scope
 
-Customers can discover handloom products, verify their origin, personalise a purchase and manage it through delivery and aftercare. This release includes 28 journeys covering 133 original stories and 3 added ones [147–149]. Items marked **Later** are not in this release. Weaver pages are covered in a separate PRD. Payments, delivery and outbound communications are simulated. Customers can inspect their outcomes without real charges or messages.
+Customers can discover handloom products, verify their origin, personalise a purchase and manage it through delivery and aftercare. This release includes 28 journeys covering 133 stories: 130 original ones and 3 added ones [147–149]. Items marked **Later** are not in this release. Weaver pages are covered in a separate PRD. Payments, delivery and outbound communications are simulated. Customers can inspect their outcomes without real charges or messages.
 
 ## 2. Access and shared rules
 
 | Customer state | Permitted actions |
 |---|---|
-| Guest | Browse, use discovery and styling tools (not try-on), read help and ask general support questions. No cart or wishlist. |
-| Signed-in customer | Also use a cart and wishlist, try on products (adults only, 5 a day), manage personal records, check out, access own orders, review purchases, enrol in loyalty and raise support tickets. |
+| Guest | Browse and search by words, and read help and FAQs. No cart, wishlist or interactive AI (support chat, stylist, image search, try-on). Guests can read the AI weave story and review summary. |
+| Signed-in customer | Also use a cart and wishlist, use AI support chat, the stylist and image search (20 messages a day in total), try on products (adults only, 5 a day), manage personal records, check out, access own orders, review purchases, enrol in loyalty and raise support tickets. |
 | Loyalty member | Also earn and redeem points and access eligible member benefits. |
 
 Apply these rules at every entry point, including AI conversations. A guest who selects Add to cart is asked to sign in, then returns to the same product. Support and finance agents follow PRD-06 and PRD-07. Fulfilment starts automatically after order confirmation. Production updates come from PRD-04. Catalog and offer rules come from PRD-03 and PRD-05.
+
+If an AI feature fails or is unavailable, show "AI is not available right now". The rest of the page keeps working, and a failed attempt does not count against a daily limit.
 
 **Deferred original stories** — US-08 saved style preferences, US-32 product comparison, US-35 saved searches and alerts, US-37 product videos, US-49 restock alerts, US-71 saved styling chats, US-72 multilingual stylist, US-78 side-by-side try-on, US-95 wishlist sharing, US-132 early access, US-133 priority colours, US-134 cultural events and US-135 referrals.
 
@@ -25,11 +27,11 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 ### J01 · Browse, sign in and recover access
 
 - [ ] [01] As a guest, open a product and select Add to cart. Sign in, return to the same product and add it.
-- [ ] [02] Register and sign in by email and password.
+- [ ] [02] Register and sign in by email and password, giving a date of birth.
 - **Later** [03]: mobile and Google sign-in.
 - [ ] [04,05] Invalid credentials fail. Request a password reset; the link arrives in the simulated Mail Outbox (PRD-02). Complete the reset and verify only the new password works. The link expires and works once.
 - **Later**: OTP sign-in.
-- [ ] [12] Sign out and verify private pages require login. Confirm account deletion and verify the deleted account cannot sign in. Deletion is refused while an order is active (PRD-02 J09).
+- [ ] [12] Sign out and verify private pages require login. Confirm account deletion and verify the deactivated account cannot sign in. Deletion is refused while an order is active (PRD-02 J09).
 
 ### J02 · Manage my details and permissions
 
@@ -39,7 +41,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J03 · Explore the storefront
 
-- [ ] [13,14,19] Open a featured collection, category, subcategory, new arrivals, bestsellers and exclusives. Each destination shows the corresponding products.
+- [ ] [13,14,19] Open a featured collection, category, subcategory, new arrivals, bestsellers and exclusives. Each destination shows the corresponding products. Bestsellers are the products with most units sold.
 - [ ] [15,16,17] Browse by region, craft, weave, fabric and occasion. Verify each result against the selected catalog attribute.
 - [ ] [18,22] Open a featured artisan, editorial article, lookbook and cultural story from the storefront.
 - [ ] [20,23] Reach current offers, membership benefits, information pages, policies, FAQs and support through navigation.
@@ -48,13 +50,13 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 - [ ] [24,25] Type part of a known product name. Select a relevant suggestion and verify keyword search also finds it.
 - [ ] [26] Search for a lightweight summer wedding saree under ₹10,000. Check category, price and occasion against known matching products.
-- [ ] [27] Upload a reference image and verify visually similar catalog items appear. An unreadable file permits retry.
+- [ ] [27] As a signed-in customer, upload a reference image and verify visually similar catalog items appear. An unreadable file permits retry.
 - [ ] [34] Search for an impossible combination. Show no exact matches and label suggested alternatives separately.
 
 ### J05 · Narrow and revisit results
 
 - [ ] [28] Apply and clear price, colour, fabric, weave, state, region, occasion and size filters individually. Combined filters must all hold. Choosing weave Kanjeevaram and fabric Silk shows only Kanjeevaram silk sarees.
-- [ ] [29] Verify relevance, price, popularity and newest ordering against a catalog with known rankings.
+- [ ] [29] Verify relevance, price, popularity and newest ordering against a catalog with known rankings. Popularity means most units sold.
 - [ ] [30,31] Compare listing images, price and ratings with product details. Every listing shows weave, state of origin, fabric and weaver name. Closing quick view preserves the filtered list.
 - [ ] [33] Open two products and find both under recently viewed during the visit.
 
@@ -62,13 +64,13 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 - [ ] [36,38] Browse images, zoom and open full screen. Every product shows weave, state of origin, fabric and weaver name. Verify description, dimensions, specifications and materials for the selected product.
 - [ ] [147] Show an AI-written story of about 50 words about the weave, based on its name and state, labelled as AI-generated. If it cannot be produced, the rest of the page still works.
-- [ ] [39,40,41] Change colour, size and variant. Verify price, discounts and offers. Check a serviceable and an unsupported PIN code for delivery availability and estimates.
+- [ ] [39,40,41] Change colour, size and variant. Verify price, discounts and offers. Every PIN code can be delivered to; show the delivery estimate.
 - [ ] [44,45,46] Read care and storage instructions, reviews with ratings and photos, and applicable cancellation, return and exchange terms.
 - [ ] [47,48] Open similar and complementary items. A link shared through a messaging or social app opens the intended product.
 
 ### J07 · Verify the maker and craft
 
-- [ ] [42,43] Open a product passport and verify origin, technique, materials, process, authenticity evidence, care and linked maker against its catalog record.
+- [ ] [42,43] Open a product passport and verify origin, technique, materials, dimensions, process, care and linked maker against its catalog record. Show only the details present.
 - [ ] [123] Reopen the matching passport from a purchased item. Passport access requires no loyalty membership.
 
 ### J08 · Choose and preview a custom colour
@@ -85,7 +87,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J10 · Ask the AI stylist for advice
 
-- [ ] [21,60] Start a styling conversation from home, listing, product and cart pages without losing shopping progress.
+- [ ] [21,60] As a signed-in customer, start a styling conversation from home, listing, product and cart pages without losing shopping progress. Guests are asked to sign in. Support chat, stylist messages and image searches share a limit of 20 a day.
 - [ ] [61,62,63] Supply an occasion, budget, preferences, location, weather and season. Verify suggestions respect the budget and explain cultural suitability in accessible terms.
 - [ ] [67,68] Change the budget in a follow-up. Verify the explanation reflects the new limit and earlier occasion. A fresh session cannot recall the conversation.
 
@@ -97,8 +99,8 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J12 · Try on a product privately
 
-- [ ] [73,74] Only signed-in adults can try on, up to 5 previews a day. The sixth attempt is refused with the time the limit resets. Show static advice on lighting, posture and photo suitability. Accept file uploads only. Declining explicit consent prevents photo processing.
-- [ ] [75,76,77] Generate a preview using the selected product, custom colour, blouse design and stitching options. Verify each change visually.
+- [ ] [73,74] Only signed-in customers aged 18 or over, by date of birth, can try on, up to 5 previews a day. The sixth attempt is refused with the time the limit resets. Show static advice on lighting, posture and photo suitability. Accept file uploads only. Declining explicit consent prevents photo processing.
+- [ ] [75,76,77] Generate a preview of the selected saree, in its custom colour if chosen, labelled as an illustration. The preview does not show the blouse design or stitching options; show blouse designs as separate pictures.
 - [ ] [79,80] Reuse the photo for another product during the session. Download or share only the selected result on request.
 - [ ] [81] Add the tried item to the cart with its selected options. No photo or generated image accompanies the cart item.
 - [ ] [82] HandloomHaat does not save try-on photos or previews. Every request to Google turns request storage off. Verify no persistent copies exist in our database, file storage or application logs, and that temporary inputs, outputs and session references are erased on logout, expiry or session end. Google does not use paid-service uploads to improve its products, but may keep them in abuse-monitoring logs for a limited period. The consent notice says so. Customer-exported copies remain under customer control.
@@ -141,12 +143,12 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J19 · Receive confirmation and invoice
 
-- [ ] [109] Verify a simulated email or SMS confirmation contains the matching order ID and amount.
+- [ ] [109] Verify a simulated email confirmation contains the matching order ID and amount.
 - [ ] [110] Download the invoice and reconcile billing details, items, taxes and total with the confirmed order.
 
 ### J20 · Follow production and delivery
 
-- [ ] [111,112] Open an order from history. An order with no customisation is packed 10 minutes after confirmation, then shipped and delivered automatically. A customised order waits until the weaver side marks it ready and the AI Customer Support Agent starts packing and shipping (PRD-04).
+- [ ] [111,112] Open an order from history. An order with no customisation is packed, shipped and delivered automatically. A customised order waits until the weaver side marks it ready and the AI Customer Support Agent starts packing and shipping (PRD-04).
 - [ ] [113] A customised order shows "Being made" until the weaver side marks it ready.
 - [ ] [114] Verify each configured milestone generates the corresponding simulated notification for the correct order.
 
@@ -177,7 +179,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 ### J25 · Find help and start a support conversation
 
 - [ ] [136,137] Reach support from storefront, cart and account pages. Guests can browse FAQs and self-service articles.
-- [ ] [138,139] Ask the AI agent a general product question as a guest. Require authentication before disclosing order, payment, return or refund information.
+- [ ] [138,139] A guest who opens support chat is asked to sign in, then returns to the chat. Require sign-in before disclosing order, payment, return or refund information.
 - [ ] [122] Open support from an order. Verify the agent receives the selected order context and cannot access another customer's order.
 
 ### J26 · Escalate a support issue
@@ -194,8 +196,3 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 ### J28 · Rate support
 
 - [ ] [146] Submit a rating for a completed interaction. Verify it is recorded against that interaction and cannot be submitted against another customer's case.
-
-## 4. Decisions covered in other PRDs
-
-- Which offers can combine with points, and when do cancelled or refunded orders reverse points? Define once in PRD-05.
-- Which cancellation and return windows apply to standard and personalised items? Use the same rules in product details, checkout and PRD-06.

@@ -1,10 +1,10 @@
 # HandloomHaat | Finance Management
 
-**PRD-07 · v0.2 · Draft for review · 14 December 2026**
+**PRD-07 · v1.0 · Final · 14 December 2026**
 
 ## 1. Purpose and scope
 
-The AI Finance Agent verifies simulated payments, issues invoices and prepares refund amounts. Only the Human Finance Manager processes refunds and handles disputes. Payment is prepaid by UPI, card or net banking; there is no cash on delivery. All payment, refund and notification outcomes are simulated, with success or failure only. No real payment credentials or transfers are required.
+The AI Finance Agent verifies simulated payments, issues invoices and prepares refund amounts. Only the Human Finance Manager processes refunds. Complaints go to Human Customer Support, which consults the Finance Manager on payment matters. Payment is prepaid by UPI, card or net banking; there is no cash on delivery. All payment, refund and notification outcomes are simulated, with success or failure only. No real payment credentials or transfers are required.
 
 Accounting, bank reconciliation, tax administration, artisan payouts and detailed financial reporting are outside this release.
 
@@ -13,11 +13,11 @@ Accounting, bank reconciliation, tax administration, artisan payouts and detaile
 | Role | Responsibility |
 |---|---|
 | AI Finance Agent | Check payment evidence, issue invoices, calculate refund amounts and escalate exceptions with a reason. Cannot process refunds. |
-| Human Finance Manager | Investigate discrepancies, resolve disputes and approve, decline and process all refunds. |
+| Human Finance Manager | Investigate discrepancies, advise Customer Support on disputes and approve, decline and process all refunds. |
 | AI and human customer support | Initiate refund requests and relay outcomes under PRD-06. Neither can approve a refund. |
 | Signed-in customer | View payment and refund progress and download invoices for their own orders under PRD-01. |
 
-PRD-02 governs access, account deletion and record retention. PRD-03 supplies tax-inclusive prices. PRD-05 governs discounts and loyalty adjustments. PRD-06 governs cancellation and return eligibility.
+PRD-02 governs access, account deactivation and record retention. PRD-03 supplies tax-inclusive prices. PRD-05 governs discounts and loyalty adjustments. PRD-06 governs cancellation and return eligibility.
 
 ## 3. Finance journeys and acceptance checks
 
@@ -26,6 +26,7 @@ PRD-02 governs access, account deletion and record retention. PRD-03 supplies ta
 - [ ] For simulated UPI, card and net banking, match the payment reference, checkout and amount to the final payable total. Confirm a matching success as paid and release the order to fulfilment once.
 - [ ] A failed attempt leaves checkout details available for retry. It consumes no coupons or points.
 - [ ] Replay a successful result. Verify one order, one invoice and one set of loyalty changes.
+- [ ] An order with nothing to pay, after discounts, points or a gift coupon, skips payment and is treated as a regular order with a ₹0 invoice.
 
 ### J02 · Issue and retrieve invoices
 
@@ -35,9 +36,9 @@ PRD-02 governs access, account deletion and record retention. PRD-03 supplies ta
 
 ### J03 · Investigate payment complaints
 
-- [ ] A customer-reported payment complaint goes to the Human Finance Manager as high priority. Leave unrelated orders unaffected.
-- [ ] Give the Human Finance Manager the order, payment attempts, the amount paid, support context and the agent’s reason for escalation.
-- [ ] The manager can request evidence, confirm the payment or reject the complaint with a reason. A complaint never creates a second order.
+- [ ] A customer-reported payment complaint goes to Human Customer Support first, as high priority. Support asks the Finance Manager for payment information. Leave unrelated orders unaffected.
+- [ ] Give the Human Finance Manager the order, payment attempts, the amount paid, support context and the executive's question.
+- [ ] The manager records whether the payment is confirmed, with a reason. Support replies to the customer. A complaint never creates a second order.
 
 ### J04 · Calculate a full or partial refund
 

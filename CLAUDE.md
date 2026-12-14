@@ -9,19 +9,19 @@ HandloomHaat is an online store for handloom sarees and ethnic wear made by weav
 This is Evaluation 1 of the LEAP AI Residency. It must be built from scratch with Claude Code, look and feel like a real store, and use a real database with simulated payment and delivery.
 
 - **Shopper:** filters by weave and region, adds blouse stitching, buys.
-- **Admin:** adds and edits products and weavers, sees and fulfils orders.
+- **Staff (the brief's "admin"):** adds and edits products and weavers, sees and fulfils orders.
 
 ## Sources of truth
 
 - `documents/27 HandloomHaat_ Evaluation 1 brief.docx`: what is required.
 - `PLAN.md`: build order, daily schedule, demo script.
 - `documents/Product Vision.pdf`: long-term direction. Not all of it is in this build.
-- `product/`: PRDs, NFRs, architecture, design, brand, style guide. I write the PRDs; only PRD-01 exists so far. `PLAN.md` says `docs/`; use `product/`.
+- `product/`: PRD-01 to PRD-08, written by me; later NFRs, architecture, design, brand and style guide. `PLAN.md` says `docs/`; use `product/`.
 - `decisions.md`: my decisions, kept apart from your suggestions.
 - `prompts/`: early prompts, kept as evidence.
 - `logs/`: exported Claude Code sessions.
 
-If these disagree, the brief wins. Tell me about the conflict.
+My decisions in `decisions.md` and the PRDs override the brief and `PLAN.md` where they differ (flat ₹799 stitching, a single "admin", admin-updated delivery and sold-out states no longer apply). Note these in the README. Tell me about any new conflict.
 
 ## Deadlines (IST)
 
@@ -57,11 +57,11 @@ Product direction (see `decisions.md`):
 
 - Build it as a real e-commerce platform, not only a demo. Payment and delivery stay simulated.
 - Design for a catalogue of 100 or more products. I supply the catalogue and images.
-- Key features: virtual try-on and the craft passport. Show no verification or source labels on maker evidence. Use fictional makers and never imitate real certification marks.
+- Key features: virtual try-on and the craft passport. No certificates or craft evidence anywhere. Use fictional makers and never imitate real certification marks.
 
 Extras, only after the core passes, one at a time:
 
-- Virtual try-on and craft passport (provider and timing not yet decided).
+- Virtual try-on and craft passport (try-on shows the saree and custom colour only, as an illustration).
 - Roles and private pages (part of the core build in `PLAN.md`).
 - Weaver pages, then wishlist, then 50-word AI weave stories.
 - If time permits: "Use my location" (fills city and pincode), and reviews and ratings with an AI "Customers say" summary at 3 or more reviews, labelled "AI-generated from customer reviews".
@@ -87,18 +87,24 @@ Next.js, TypeScript (strict), Tailwind CSS, PostgreSQL, Prisma, an authenticatio
 - Payment is prepaid by UPI, card or net banking, simulated as success or failure. No cash on delivery. Prices include 18% GST (a setting). Returns: pickup and receipt run automatically, one minute each.
 - Reports are totals only, for the Business Owner. Seed 60 days of sample orders. Production stages and delivery performance are "Coming soon" placeholders.
 - The visitor funnel uses our own events table and an anonymous cookie ID; build it last. GA4 comes later.
-- Support chat uses Google Gemini. Guests get 20 messages a day.
+- All AI features use Google Gemini. AI chat, stylist, image search and try-on need sign-in; guests are redirected to log in. The AI weave story and review summary are visible to everyone. Chat, stylist and image search share 20 messages a day.
 - Loyalty: Silver on joining, Gold at ₹25,000, Platinum at ₹1,00,000, counted per calendar year and reset to Silver on 1 January. 1 point per ₹100, worth ₹1, lasting 12 months, credited on delivery. Discounted products neither earn nor use points. Delivery is free.
 - Orders without customisation are packed, shipped and delivered automatically. For customised orders, the weaver or manager marks the work ready, then the AI Customer Support Agent starts the flow with no manual step (a server-side action recorded under the agent). Save the order and items and clear the cart in one transaction.
 - Stitching and custom colour fees are each calculated on the base price before discounts.
 - A unique checkout attempt ID prevents duplicate orders. A failed payment keeps the cart.
 - Wishlist and try-on require login. Try-on is for adults, 5 a day. Never save try-on photos, and send `store: false` on every Gemini request.
-- Cart, checkout and order history require login. There is no single "admin" role: staff pages and actions require the matching role (PRD-02), checked on the server. Human Customer Support views all orders; shipping is automatic. Wherever the brief or `PLAN.md` says "admin", it means these staff roles.
-- Deleting a customer account (only with no active orders) moves all their details, including orders, to archive tables and removes them from the main tables, in one transaction. Never archive passwords. Reviews stay, shown as "Former customer". Retention periods are in PRD-02 J09.
+- Cart, checkout and order history require login. There is no single "admin" role: staff pages and actions require the matching role (PRD-02), checked on the server. Human Customer Support views all orders and takes all complaints first; shipping is automatic. There is one Access Administrator. Wherever the brief or `PLAN.md` says "admin", it means these staff roles.
+- Deleting a customer account (only with no active orders) deactivates it. Tell the customer all data is deleted after 8 years. Reviews stay, shown as "Former customer".
+- Staff have no self-service password reset: the Access Administrator resets them, and a database engineer resets the administrator.
 - Shopper accounts and staff accounts are completely separate. A Mail Outbox login stands in for email and nothing else can read it.
 - A user cannot read another user's order, even by changing the ID in the URL.
 - Different measurement sets stay as separate cart lines.
-- Proposed, awaiting my review: one measurement set per configured line, charged per stitched saree.
+- One measurement set per configured cart line; stitching is charged per stitched saree.
+- Mixed orders pack 10 minutes after the last custom item is ready. If the AI agent cannot start shipping, start it at 23:59 IST.
+- A production job is due on the order's promised delivery date.
+- Diwali: Platinum members get a ₹15,000 coupon, valid to 31 December or 30 days if later; it cannot be used on discounted items. Exchanges are new orders credited with the original amount. Orders with nothing to pay are regular orders.
+- Try-on needs age 18+ by date of birth. If AI fails, show "AI is not available right now".
+- Settings: the Finance Manager owns GST and price percentages; Human Support owns the other settings.
 
 ## Quality targets (proposed)
 
@@ -109,7 +115,7 @@ Next.js, TypeScript (strict), Tailwind CSS, PostgreSQL, Prisma, an authenticatio
 
 ## Working agreement
 
-- One numbered component from `PLAN.md` per prompt.
+- I give one item at a time. Build only that item.
 - Read its PRD and design first. State acceptance criteria, affected files and tests before changing code.
 - Keep changes focused, components small and validation shared.
 - Use migrations and repeatable seeds.
