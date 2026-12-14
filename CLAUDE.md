@@ -47,6 +47,9 @@ HandloomHaat specifics:
 - Seed at least 25 products across at least 6 weaves, including Kanjeevaram silk.
 - Blouse stitching costs ₹799 or 10% of the saree price, whichever is higher (my decision; the brief says ₹799 flat). It requires measurements, which are saved with the order.
 - Custom colour adds 25% of the product price and 15 days.
+- Custom colour and stitching are built to order. Delivery is 5 days, plus 7 for stitching, plus 15 for custom colour.
+- Prices include tax, shown separately on the invoice. Round percentage charges to the nearest rupee.
+- The catalogue loads from a CSV and an image folder. Test data has 10 fictional weavers.
 
 Done when: a user can filter to Kanjeevaram silk sarees; stitching asks for measurements and adds the charge (₹799 for sarees up to ₹7,990); the measurements are on the order; a product added by the admin appears in the store.
 
@@ -54,7 +57,7 @@ Product direction (see `decisions.md`):
 
 - Build it as a real e-commerce platform, not only a demo. Payment and delivery stay simulated.
 - Design for a catalogue of 100 or more products. I supply the catalogue and images.
-- Key features: virtual try-on and the craft passport. Never show sample data as "verified".
+- Key features: virtual try-on and the craft passport. Show no verification or source labels on maker evidence. Use fictional makers and never imitate real certification marks.
 
 Extras, only after the core passes, one at a time:
 
@@ -72,16 +75,27 @@ Next.js, TypeScript (strict), Tailwind CSS, PostgreSQL, Prisma, an authenticatio
 ## Architecture rules
 
 - Flow is browser → server → database. Database access is server-side only.
-- The server owns authorization, stock and pricing. Never trust prices, totals, roles or user IDs sent by the browser.
+- The server owns authorization and pricing. Never trust prices, totals, roles or user IDs sent by the browser.
 - Payment and delivery are local simulators. Never collect real payment credentials.
 - Store money as integer paise.
 - Users own cart items and orders. Weavers have products. Cart items link products to optional measurements.
 - Order items snapshot price, product details and measurements, so later product edits do not change old orders.
 - Keep payment state and shipping state separate. Shipping goes placed → packed → shipped → delivered.
-- On payment success, recheck stock, save the order and items, update stock and clear the cart in one transaction.
+- Ready items never run out: build no stock counts or sold-out states. Weavers have unlimited capacity: build no capacity tracking.
+- Uncustomised orders are packed 10 minutes after confirmation (a setting) and can be cancelled until then. Customised items cannot be cancelled. Returns within 7 days; same-product exchange only.
+- Only a Human Finance Manager processes refunds. AI agents may cancel within the rules and raise refund requests.
+- Payment is prepaid by UPI, card or net banking, simulated as success or failure. No cash on delivery. Prices include 18% GST (a setting). Returns: pickup and receipt run automatically, one minute each.
+- Reports are totals only, for the Business Owner. Seed 60 days of sample orders. Production stages and delivery performance are "Coming soon" placeholders.
+- The visitor funnel uses our own events table and an anonymous cookie ID; build it last. GA4 comes later.
+- Support chat uses Google Gemini. Guests get 20 messages a day.
+- Loyalty: Silver on joining, Gold at ₹25,000, Platinum at ₹1,00,000, counted per calendar year and reset to Silver on 1 January. 1 point per ₹100, worth ₹1, lasting 12 months, credited on delivery. Discounted products neither earn nor use points. Delivery is free.
+- Orders without customisation are packed, shipped and delivered automatically. For customised orders, the weaver or manager marks the work ready, then the AI Customer Support Agent starts the flow with no manual step (a server-side action recorded under the agent). Save the order and items and clear the cart in one transaction.
+- Stitching and custom colour fees are each calculated on the base price before discounts.
 - A unique checkout attempt ID prevents duplicate orders. A failed payment keeps the cart.
 - Wishlist and try-on require login. Try-on is for adults, 5 a day. Never save try-on photos, and send `store: false` on every Gemini request.
-- Cart, checkout and order history require login. Admin pages and actions require the admin role, checked on the server.
+- Cart, checkout and order history require login. There is no single "admin" role: staff pages and actions require the matching role (PRD-02), checked on the server. Human Customer Support views all orders; shipping is automatic. Wherever the brief or `PLAN.md` says "admin", it means these staff roles.
+- Deleting a customer account (only with no active orders) moves all their details, including orders, to archive tables and removes them from the main tables, in one transaction. Never archive passwords. Reviews stay, shown as "Former customer". Retention periods are in PRD-02 J09.
+- Shopper accounts and staff accounts are completely separate. A Mail Outbox login stands in for email and nothing else can read it.
 - A user cannot read another user's order, even by changing the ID in the URL.
 - Different measurement sets stay as separate cart lines.
 - Proposed, awaiting my review: one measurement set per configured line, charged per stitched saree.

@@ -27,9 +27,9 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 - [ ] [01] As a guest, open a product and select Add to cart. Sign in, return to the same product and add it.
 - [ ] [02] Register and sign in by email and password.
 - **Later** [03]: mobile and Google sign-in.
-- [ ] [04,05] Invalid credentials fail. Request a password reset; the link arrives in a simulated outbox that only an admin can see. Complete the reset and verify only the new password works. The link expires and works once.
+- [ ] [04,05] Invalid credentials fail. Request a password reset; the link arrives in the simulated Mail Outbox (PRD-02). Complete the reset and verify only the new password works. The link expires and works once.
 - **Later**: OTP sign-in.
-- [ ] [12] Sign out and verify private pages require login. Confirm account deletion and verify the deleted account cannot sign in.
+- [ ] [12] Sign out and verify private pages require login. Confirm account deletion and verify the deleted account cannot sign in. Deletion is refused while an order is active (PRD-02 J09).
 
 ### J02 · Manage my details and permissions
 
@@ -53,16 +53,16 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J05 · Narrow and revisit results
 
-- [ ] [28] Apply and clear price, colour, fabric, weave, state, region, occasion, size and stock filters individually. Combined filters must all hold. Choosing weave Kanjeevaram and fabric Silk shows only Kanjeevaram silk sarees.
+- [ ] [28] Apply and clear price, colour, fabric, weave, state, region, occasion and size filters individually. Combined filters must all hold. Choosing weave Kanjeevaram and fabric Silk shows only Kanjeevaram silk sarees.
 - [ ] [29] Verify relevance, price, popularity and newest ordering against a catalog with known rankings.
-- [ ] [30,31] Compare listing images, price, ratings and availability with product details. Every listing shows weave, state of origin, fabric and weaver name. Closing quick view preserves the filtered list.
+- [ ] [30,31] Compare listing images, price and ratings with product details. Every listing shows weave, state of origin, fabric and weaver name. Closing quick view preserves the filtered list.
 - [ ] [33] Open two products and find both under recently viewed during the visit.
 
 ### J06 · Check a product before buying
 
 - [ ] [36,38] Browse images, zoom and open full screen. Every product shows weave, state of origin, fabric and weaver name. Verify description, dimensions, specifications and materials for the selected product.
 - [ ] [147] Show an AI-written story of about 50 words about the weave, based on its name and state, labelled as AI-generated. If it cannot be produced, the rest of the page still works.
-- [ ] [39,40,41] Change colour, size and variant. Verify price, discounts, offers and stock. Check a serviceable and an unsupported PIN code for delivery availability and estimates.
+- [ ] [39,40,41] Change colour, size and variant. Verify price, discounts and offers. Check a serviceable and an unsupported PIN code for delivery availability and estimates.
 - [ ] [44,45,46] Read care and storage instructions, reviews with ratings and photos, and applicable cancellation, return and exchange terms.
 - [ ] [47,48] Open similar and complementary items. A link shared through a messaging or social app opens the intended product.
 
@@ -113,7 +113,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 - [ ] [85,86] Add the same product with two measurement sets or colours. Verify two distinct lines retain the correct options.
 - [ ] [87,88] Change quantity, variant and customisation on one line, then remove it. The other line remains unchanged.
 - [ ] [89,93] Verify item prices, extras, discounts, estimated total and individual delivery dates recalculate after edits.
-- [ ] [90,94] Change price or stock after addition. Verify an alert appears before purchase and unavailable quantities cannot proceed. Complementary suggestions do not alter the cart.
+- [ ] [90,94] Change a price after addition. Verify an alert appears before purchase. A withdrawn product cannot be bought. Complementary suggestions do not alter the cart.
 
 ### J15 · Continue shopping across sessions
 
@@ -124,7 +124,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 - [ ] [97,98] Check out once with a saved address and once with a new one. Verify a separate billing address does not replace the delivery address.
 - [ ] [148] Select "Use my location" to fill city and PIN code, then edit if needed. If permission is refused or lookup fails, manual entry still works.
-- [ ] [99] Select a delivery option and verify the charge and estimated dates match the destination and configured products.
+- [ ] [99] Delivery is free, with one delivery option. Verify no delivery charge is added and the estimated date matches the configured products.
 - [ ] [102] Select complimentary wrapping, add a message and hide pricing from the package. Verify fulfilment receives the choices, the total stays unchanged and the buyer still receives a priced invoice.
 
 ### J17 · Apply benefits and review the order
@@ -135,7 +135,7 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J18 · Pay and recover from failure
 
-- [ ] [105,106] Test simulated UPI, card, net banking and cash on delivery. Successful prepaid orders show paid status. Cash on delivery remains payable at delivery.
+- [ ] [105,106] Test simulated UPI, card and net banking. Successful orders show paid status. Cash on delivery is not offered.
 - [ ] [107] Simulate failure and retry. Preserve order details, create no duplicate order and deduct rewards only once on success.
 - [ ] [108] Verify one unique order ID appears on confirmation and matches order history. Reopening confirmation does not initiate another fulfilment request.
 
@@ -146,8 +146,8 @@ Each heading states the customer goal. Each checkbox defines expected behaviour 
 
 ### J20 · Follow production and delivery
 
-- [ ] [111,112] Open an order from history. Verify confirmation starts fulfilment without manual approval and simulated dispatch and delivery updates appear in sequence.
-- [ ] [113] Verify weaving, colour and stitching progress matches applicable production updates. Ready-stock items skip irrelevant stages.
+- [ ] [111,112] Open an order from history. An order with no customisation is packed 10 minutes after confirmation, then shipped and delivered automatically. A customised order waits until the weaver side marks it ready and the AI Customer Support Agent starts packing and shipping (PRD-04).
+- [ ] [113] A customised order shows "Being made" until the weaver side marks it ready.
 - [ ] [114] Verify each configured milestone generates the corresponding simulated notification for the correct order.
 
 ### J21 · Cancel, return or exchange an item

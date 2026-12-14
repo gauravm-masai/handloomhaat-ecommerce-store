@@ -53,3 +53,217 @@ My decisions are kept apart from Claude's suggestions.
 ### Claude's note on try-on data
 
 Request storage is now turned off. Google's documentation says abuse-monitoring logs may still be kept for a limited period, so PRD-01 [82] says that rather than "nothing is stored".
+
+## 14 Dec 2026: after the PRD-02 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Orders | Human Customer Support views all orders and updates shipping in this build. |
+| Admin | Keep the functions separate, with separate logins. No single admin role. |
+| Staff pages | Check that typing a staff address directly is refused. |
+| Simulated email | A pseudo user's outbox receives order mail, reset links and new-staff links. It can do nothing else, and no one else can open it. |
+| First administrator | Created by Claude with a strong username and password. |
+| Staff who shop | Two separate accounts. Shopper and internal data are completely separate. |
+| Sign-in safety | Standard rules, like Amazon's. |
+| Account deletion | Customers only, and only with no active orders. |
+| Permission lists | Covered in each PRD. |
+| Change history screens | Out of scope for this build. |
+
+### Claude's choices filling gaps, for my review
+
+- Sign-in values in PRD-02 J08. Amazon does not publish a full retail policy, so these are not Amazon's.
+- "Active order" includes open returns and refunds.
+- The first administrator is created by the setup script; the password is never written to the repository or chat.
+
+## 14 Dec 2026: account deletion
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Deleted accounts | Move all details to archive tables and delete them from the main orders table. Replaces the earlier suggestion to strip name and contact details. |
+| Sign-in rules and first administrator | Accepted as proposed. |
+
+### Claude's choices filling gaps, for my review
+
+- "All details" includes profile, addresses, measurements, cart, wishlist, reviews and tickets, but not passwords.
+- Archived records are not shown on any screen, and sales totals still include them.
+
+## 14 Dec 2026: reviews and retention
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Reviews after account deletion | Keep them without a name. |
+| Archive retention | Follow Indian law. |
+
+### Claude's choices filling gaps, for my review
+
+- Order, invoice and payment records: 72 months from the GST annual return due date.
+- Other archived personal data and logs: one year, then erased.
+- Review photos are removed, since they may identify the person.
+- These come from secondary summaries, not the official texts, and are not legal advice. Check before a real launch.
+
+## 14 Dec 2026: after the PRD-03 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Catalogue loading | CSV and image folder for bulk upload. |
+| Blouse measurements | I will confirm; Claude to research a starting list. |
+| Custom colour | Made to order. |
+| Delivery time | 5 days ready stock, plus 7 for stitching, plus any colour time. |
+| Tax | Shown prices include tax; the invoice shows it separately. |
+| Paise | Round to the nearest rupee. |
+| Test weavers | Set up 10 as test data. |
+
+### Claude's choices filling gaps, for my review
+
+- Ten blouse measurements and their ranges. Ranges are Claude's own, to be confirmed with a tailor.
+- Catalog permission table, required fields, CSV columns and try-on eligibility in PRD-03.
+- Only one of two shoppers can buy the last unit.
+
+## 14 Dec 2026: stock and bulk upload
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| PRD-03 proposals | Permission table, required fields and try-on settings accepted. |
+| Bulk upload | A backend script run only by me. |
+| No inventory | Items can still be bought; they take longer to produce. |
+| Combined charges | Each fee is calculated separately on the base price before discounts. |
+| Cancelled and returned stock | Added back automatically before production starts; afterwards only if Support confirms it can be resold. |
+
+### Claude's choices filling gaps, for my review
+
+- Production adds 15 days by default, set per product.
+
+## 14 Dec 2026: simplifying fulfilment
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Weaver capacity | Unlimited. No capacity tracking. |
+| Stock | Handloom Haat orders ahead, so ready items never run out. Replaces the earlier stock and made-to-order rules. |
+| Customisations | Always built to order, with extra time. |
+| Blouse stitching | Done by the weaver. |
+| Ready and shipping | The weaver or manager marks the order ready; a support agent starts packing and shipping. |
+
+### Claude's choices filling gaps, for my review
+
+- "Support agent" means the Human Customer Support Executive.
+- Orders without customisation ship with no manual step.
+- A mixed order ships as one parcel when everything is ready.
+- After the start, each shipping step takes one minute.
+- Evidence is labelled "Provided by the maker" or "Sample data", never "Verified".
+- Earnings are sample data only.
+
+## 14 Dec 2026: support agent and evidence labels
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Who starts packing and shipping | The AI Customer Support Agent, not a human. Corrects the earlier assumption. |
+| Mixed orders | Ship as one parcel. |
+| Shipping steps | One minute each. |
+| Weaver proof labels | None. Treated like any other item in stock. |
+| Weaver earnings | Sample figures only. |
+
+## 14 Dec 2026: after the PRD-05 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Tiers | Add Platinum after ₹1,00,000. Each Platinum member gets one premium hand-chosen gift worth ₹15,000 on Diwali. |
+| Delivery | Free, one option. |
+| Editable content | Articles are editable. FAQs are fixed. |
+| Campaign reports | Real orders, discounts and points only. |
+| Member-only items | Marked on the product; others cannot see or buy them. |
+| Messages | All go to the single Mail Outbox. |
+| Points | Added on delivery. No points on discounted products. |
+
+### Claude's choices filling gaps, for my review
+
+- Silver at joining, Gold at ₹25,000, 1 point per ₹100 worth ₹1, 12-month expiry: as suggested.
+- "No points on discounted products" means they neither earn nor use points. They still count towards the tier.
+- Lookbooks stay fixed until decided.
+- The Diwali gift is a free order chosen by the Marketing Manager.
+- Permission table in PRD-05.
+
+## 14 Dec 2026: loyalty year and lookbooks
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Lookbooks | The manager can edit them. |
+| Discounted products | Neither earn nor use points. Confirmed. |
+| Tier spend | Counted within a calendar year; status resets if the spend is not there. |
+| Other loyalty values | Accepted as suggested. |
+
+### Claude's choices filling gaps, for my review
+
+- Every member returns to Silver on 1 January; unexpired points stay.
+- The Diwali gift goes to members who have reached Platinum that year by Diwali.
+
+## 14 Dec 2026: Platinum gift timing
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Gift timing | Gift as soon as they qualify, for those qualifying after Diwali. Still once a year. |
+
+## 14 Dec 2026: after the PRD-06 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Cancellation | Uncustomised: in the 10 minutes before packing. Customised: cannot be cancelled. |
+| Returns | 7 days; customised items only for damage, defects or the wrong item. |
+| Exchanges | Same product only. |
+| Delays and failed deliveries | Out of this build. |
+| Support chat | Google Gemini; 20 guest messages a day. |
+| AI actions | The AI can cancel within the rules. Only a human can process a refund. |
+| Priority and Diwali gift | Payment, safety and legal complaints are high priority. The gift can be replaced, not refunded. |
+
+### Claude's choices filling gaps, for my review
+
+- "Human" for refunds means the Human Finance Manager.
+- The 10-minute wait is a setting, so it can be shortened for a demo.
+
+## 14 Dec 2026: after the PRD-07 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Cash on delivery | Not a payment option. |
+| Payment results | Success and failure only. |
+| Returns | Pickup and receipt move automatically; the refund then waits for the Finance Manager. |
+| Tax | 18% GST. |
+
+### Claude's choices filling gaps, for my review
+
+- Damaged or wrong items are refunded in full, including customisation.
+
+## 14 Dec 2026: after the PRD-08 review
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Artisan report | Jobs assigned, ready and overdue. Stages and delivery performance shown as placeholders. |
+| Sample data | Sample orders for the last 60 days. |
+| Diwali gifts | Outside sales and order counts; value shown separately. |
+| Reporting period and sales measures | Accepted as proposed. |
+| Visitor funnel | Our own table, built last. Add GA4 later. |
