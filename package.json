@@ -17,15 +17,20 @@
     "test:e2e": "playwright test",
     "db:check": "tsx --conditions=react-server scripts/check-db.ts",
     "db:migrate": "prisma migrate deploy && prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "import:catalog": "tsx --conditions=react-server scripts/import-catalog.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "csv-parse": "^7.0.3",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

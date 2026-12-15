@@ -26,6 +26,10 @@ playwright-report/
 # Unredacted Claude Code exports. Redact, then move into logs/
 logs/raw/
 
+# Catalogue CSV files and product images stay on the owner's computer.
+# They are loaded into the database and storage by the import command.
+data/
+
 # Try-on test photos and results (may show real people)
 poc/try-on/input/
 poc/try-on/output/
