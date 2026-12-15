@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { weaverHref } from "@/modules/content/links";
-import { mediaUrl } from "@/modules/content/media";
+import { toPicture, type Picture } from "@/modules/storefront/picture";
 import { getPolicy } from "@/modules/pricing/policy";
 import { promisedDate } from "@/modules/pricing/quote";
 import { getProduct } from "@/modules/storefront/product";
@@ -123,7 +123,7 @@ export type CartLineView = {
   name: string;
   href: string;
   maker: { name: string; href: string } | null;
-  image: { url: string; alt: string } | null;
+  image: Picture | null;
   colour: string;
   size: string;
   stitching: string;
@@ -158,11 +158,11 @@ export async function getCart(customerId: string): Promise<CartView> {
       include: {
         variant: {
           include: {
-            images: { where: { isTryOn: false }, orderBy: { position: "asc" }, take: 1 },
+            images: { orderBy: { position: "asc" }, take: 1 },
             product: {
               include: {
                 weaver: { select: { name: true, slug: true } },
-                images: { where: { isTryOn: false, variantId: null }, orderBy: { position: "asc" }, take: 1 },
+                images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1 },
               },
             },
           },
@@ -208,7 +208,7 @@ export async function getCart(customerId: string): Promise<CartView> {
       name: product.name,
       href: `/products/${product.slug}?variant=${encodeURIComponent(variant.sku)}`,
       maker: product.weaver ? { name: product.weaver.name, href: weaverHref(product.weaver.slug) } : null,
-      image: cover ? { url: mediaUrl(cover.objectKey), alt: cover.altText } : null,
+      image: toPicture(cover, "cart"),
       colour: variant.colour,
       size: variant.size,
       stitching: stitchingSummary(config.stitching),

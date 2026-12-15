@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type ViewerSlide = { url: string; alt: string; title: string };
+export type ViewerSlide = { url: string; alt: string; srcSet?: string; title: string };
 export type ViewerCopy = {
   close: string;
   previous: string;
@@ -70,7 +70,7 @@ export function PortfolioViewer({ slides, copy, children }: { slides: ViewerSlid
             </button>
           </div>
           <div className="relative mt-2 aspect-[4/3] max-h-[68dvh] w-full overflow-hidden rounded-panel bg-sage">
-            <Image src={slide.url} alt={slide.alt} fill sizes="(min-width: 960px) 54rem, 90vw" className="object-contain" />
+            <Image src={slide.url} srcSet={slide.srcSet} alt={slide.alt} fill sizes="(min-width: 960px) 54rem, 90vw" className="object-contain" />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <button type="button" disabled={total < 2} onClick={() => move(-1)} className={navButton}>

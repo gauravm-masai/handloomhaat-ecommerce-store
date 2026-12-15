@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
@@ -80,7 +80,7 @@ export function QuickView({ card, copy }: { card: ListingCard; copy: QuickViewCo
             </button>
             <div className="flex flex-col gap-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-panel bg-sage">
-                {picture ? <Image src={picture.url} alt={picture.alt} fill sizes="(min-width: 768px) 24rem, 90vw" className="object-cover" /> : null}
+                {picture ? <Image src={picture.url} srcSet={picture.srcSet} alt={picture.alt} fill sizes="(min-width: 768px) 24rem, 90vw" className="object-cover" /> : null}
               </div>
               {card.pictures.length > 1 ? (
                 <button type="button" onClick={() => setView((v) => (v + 1) % card.pictures.length)} className="type-label self-start font-medium text-peacock underline underline-offset-4">

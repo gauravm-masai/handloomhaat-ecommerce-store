@@ -3,7 +3,12 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { lineConfigSchema, priceLine, type LineConfig } from "@/modules/cart/config";
 import { promisedDate, type PricingPolicy } from "@/modules/pricing/quote";
+import { thumbnailKey } from "@/modules/storefront/picture";
 import { includedTaxPaise, shareInRupees } from "./tax";
+
+/** The thumbnail kept on an order line, so order history shows it even after the product changes. */
+const thumbnailOf = (image: { baseKey: string; kinds: string[] } | undefined): string | null =>
+  image && image.kinds.includes("THUMBNAIL") ? thumbnailKey(image) : null;
 
 export type PricedLine = {
   cartLineId: string;
@@ -58,11 +63,11 @@ export async function priceBag(db: Prisma.TransactionClient, customerId: string,
     include: {
       variant: {
         include: {
-          images: { where: { isTryOn: false }, orderBy: { position: "asc" }, take: 1 },
+          images: { orderBy: { position: "asc" }, take: 1 },
           product: {
             include: {
               weaver: { select: { name: true } },
-              images: { where: { isTryOn: false, variantId: null }, orderBy: { position: "asc" }, take: 1 },
+              images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1 },
             },
           },
         },
@@ -106,7 +111,7 @@ export async function priceBag(db: Prisma.TransactionClient, customerId: string,
       fabric: product.fabric ?? "",
       colour: variant.colour,
       size: variant.size,
-      imageKey: (variant.images[0] ?? product.images[0])?.objectKey ?? null,
+      imageKey: thumbnailOf(variant.images[0] ?? product.images[0]),
       config,
       sleeveless: config.stitching?.sleeves?.trim().toLowerCase() === "sleeveless",
       quantity: row.quantity,

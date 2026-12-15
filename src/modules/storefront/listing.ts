@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { productHref, weaverHref } from "@/modules/content/links";
-import { mediaUrl } from "@/modules/content/media";
+import { toPicture } from "./picture";
 import type { Picture, ProductCard } from "./catalogue";
 import {
   buildFacets,
@@ -30,7 +30,7 @@ export type ListingCard = ProductCard & {
   pictures: Picture[];
 };
 
-type ImageRow = { url: string; alt: string; variantId: string | null };
+type ImageRow = Picture & { variantId: string | null };
 
 const DEFAULT_PAGE_SIZE = 24;
 const DEFAULT_PRICE_BOUNDS = [2000, 5000, 10000];
@@ -50,7 +50,7 @@ const load = cache(async () => {
         weaver: { select: { slug: true, name: true } },
         collections: { select: { collection: { select: { slug: true, name: true, position: true } } } },
         variants: { where: { active: true }, select: { id: true, sku: true, colour: true, size: true, pricePaise: true } },
-        images: { where: { isTryOn: false }, orderBy: { position: "asc" }, select: { objectKey: true, altText: true, variantId: true } },
+        images: { orderBy: { position: "asc" }, select: { baseKey: true, kinds: true, altText: true, variantId: true } },
       },
     }),
     db.category.findMany({ select: { id: true, slug: true, name: true, parentId: true } }),
@@ -68,7 +68,13 @@ const load = cache(async () => {
   const products: ListingProduct[] = [];
   for (const p of rows) {
     if (p.variants.length === 0) continue; // nothing to buy, so nothing to show
-    images.set(p.id, p.images.map((i) => ({ url: mediaUrl(i.objectKey), alt: i.altText, variantId: i.variantId })));
+    images.set(
+      p.id,
+      p.images.flatMap((i) => {
+        const pic = toPicture(i, "listing");
+        return pic ? [{ ...pic, variantId: i.variantId }] : [];
+      }),
+    );
     products.push({
       id: p.id, code: p.code, slug: p.slug, name: p.name, description: p.description,
       categorySlugs: chain(p.categoryId),
@@ -93,7 +99,12 @@ const load = cache(async () => {
   };
 });
 
-const picture = (i: ImageRow | undefined): Picture | null => (i ? { url: i.url, alt: i.alt } : null);
+const picture = (i: ImageRow | undefined): Picture | null => {
+  if (!i) return null;
+  const { variantId: _variantId, ...rest } = i;
+  void _variantId;
+  return rest;
+};
 
 function toCard(product: ListingProduct, images: ImageRow[], query: ListingQuery): ListingCard {
   const matched = matchingVariants(product, query.facets);

@@ -69,17 +69,6 @@ CREATE TABLE "image_variation" (
     CONSTRAINT "image_variation_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "inventory" (
-    "variant_id" UUID NOT NULL,
-    "on_hand" INTEGER NOT NULL,
-    "low_stock_at" INTEGER NOT NULL DEFAULT 3,
-    "dev_seed" BOOLEAN NOT NULL DEFAULT false,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "inventory_pkey" PRIMARY KEY ("variant_id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "image_variation_object_key_key" ON "image_variation"("object_key");
 
@@ -104,9 +93,6 @@ ALTER TABLE "image_variation" ADD CONSTRAINT "image_variation_product_image_id_f
 -- AddForeignKey
 ALTER TABLE "image_variation" ADD CONSTRAINT "image_variation_portfolio_item_id_fkey" FOREIGN KEY ("portfolio_item_id") REFERENCES "portfolio_item"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- AddForeignKey
-ALTER TABLE "inventory" ADD CONSTRAINT "inventory_variant_id_fkey" FOREIGN KEY ("variant_id") REFERENCES "variant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
 -- Hand written: a stored file belongs to exactly one picture.
 ALTER TABLE "image_variation" ADD CONSTRAINT "image_variation_one_parent" CHECK (
   ("product_image_id" IS NOT NULL) <> ("portfolio_item_id" IS NOT NULL)
@@ -115,9 +101,7 @@ ALTER TABLE "image_variation" ADD CONSTRAINT "image_variation_size_positive" CHE
   "width" > 0 AND "height" > 0 AND "size_bytes" > 0
 );
 
--- Hand written: a price is always above zero, stock is never negative.
-ALTER TABLE "variant" ADD CONSTRAINT "variant_price_positive" CHECK ("price_paise" > 0);
-ALTER TABLE "inventory" ADD CONSTRAINT "inventory_not_negative" CHECK ("on_hand" >= 0 AND "low_stock_at" >= 0);
+-- (A positive price is already checked by the first migration.)
 
 -- Hand written: a picture is stored under its own folder in the right bucket path.
 ALTER TABLE "product_image" ADD CONSTRAINT "product_image_position_valid" CHECK ("position" >= 0);

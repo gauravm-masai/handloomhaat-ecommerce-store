@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { weaverHref } from "@/modules/content/links";
-import { mediaUrl } from "@/modules/content/media";
+import { toPicture } from "./picture";
 import { getCatalogue, type Picture } from "./catalogue";
 import { getMakerStory } from "./home";
 import { matchesDirectory, sortMakers, type DirectoryMaker, type DirectoryQuery } from "./directory-query";
@@ -35,7 +35,7 @@ export const getDirectoryEntries = cache(async (): Promise<DirectoryEntry[]> => 
         location: true,
         state: true,
         specialities: true,
-        portfolioItems: { orderBy: { position: "asc" }, take: 1, select: { imageKey: true, altText: true } },
+        portfolioItems: { orderBy: { position: "asc" }, take: 1, select: { baseKey: true, kinds: true, altText: true } },
       },
     }),
     getCatalogue(),
@@ -63,7 +63,7 @@ export const getDirectoryEntries = cache(async (): Promise<DirectoryEntry[]> => 
       specialities: w.specialities,
       weaves: [...(mine?.weaves ?? [])].sort(),
       count: mine?.count ?? 0,
-      image: study ? { url: mediaUrl(study.imageKey), alt: study.altText } : null,
+      image: toPicture(study, "homeCard"),
     };
   });
 });

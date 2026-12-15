@@ -2226,5 +2226,1057 @@
     "key": "weaver.more.all",
     "text": "All weavers →",
     "href": "/weavers"
+  },
+  {
+    "key": "after.orders.title",
+    "text": "My orders"
+  },
+  {
+    "key": "after.orders.crumb",
+    "text": "My orders"
+  },
+  {
+    "key": "after.orders.intro",
+    "text": "Track an order, cancel an item before it is packed, or ask for help."
+  },
+  {
+    "key": "after.orders.open",
+    "text": "Track order"
+  },
+  {
+    "key": "after.orders.empty.heading",
+    "text": "You have no orders yet"
+  },
+  {
+    "key": "after.orders.empty.body",
+    "text": "When you place an order it will appear here, with every step from packing to delivery."
+  },
+  {
+    "key": "after.orders.empty.cta",
+    "text": "Start shopping",
+    "href": "/products"
+  },
+  {
+    "key": "after.account.heading",
+    "text": "My orders"
+  },
+  {
+    "key": "after.account.body",
+    "text": "Track an order, cancel an item before packing, or ask for help."
+  },
+  {
+    "key": "after.account.link",
+    "text": "View my orders",
+    "href": "/orders"
+  },
+  {
+    "key": "after.track.title",
+    "text": "Track your order"
+  },
+  {
+    "key": "after.track.eyebrow",
+    "text": "My account / My orders"
+  },
+  {
+    "key": "after.track.select",
+    "text": "Select order"
+  },
+  {
+    "key": "after.track.progress",
+    "text": "Order progress"
+  },
+  {
+    "key": "after.placed.notice",
+    "text": "Thank you. Your order {number} is placed. A confirmation was sent to your email."
+  },
+  {
+    "key": "after.stage.PLACED",
+    "text": "Placed"
+  },
+  {
+    "key": "after.stage.BEING_MADE",
+    "text": "Being made"
+  },
+  {
+    "key": "after.stage.READY",
+    "text": "Ready"
+  },
+  {
+    "key": "after.stage.PACKING",
+    "text": "Packing"
+  },
+  {
+    "key": "after.stage.PACKED",
+    "text": "Packed"
+  },
+  {
+    "key": "after.stage.SHIPPED",
+    "text": "Shipped"
+  },
+  {
+    "key": "after.stage.DELIVERED",
+    "text": "Delivered"
+  },
+  {
+    "key": "after.stage.CANCELLED",
+    "text": "Cancelled"
+  },
+  {
+    "key": "after.stage.option",
+    "text": "{number} · {stage}"
+  },
+  {
+    "key": "after.live",
+    "text": "Order {number} is now {stage}."
+  },
+  {
+    "key": "after.headline.eta",
+    "text": "Expected by {date}"
+  },
+  {
+    "key": "after.headline.delivered",
+    "text": "Delivered on {date}"
+  },
+  {
+    "key": "after.headline.cancelled",
+    "text": "Order cancelled"
+  },
+  {
+    "key": "after.note.beingMade",
+    "text": "Your made-to-order piece is being made. Everything in this order ships together when it is ready."
+  },
+  {
+    "key": "after.note.ready",
+    "text": "Your order is ready and waiting for packing."
+  },
+  {
+    "key": "after.items",
+    "text": "Items in this order"
+  },
+  {
+    "key": "after.cancel.all",
+    "text": "Cancel order"
+  },
+  {
+    "key": "after.cancel.item",
+    "text": "Cancel item"
+  },
+  {
+    "key": "after.line.waiting",
+    "text": "Waiting for the stitched piece"
+  },
+  {
+    "key": "after.line.cancelled",
+    "text": "Cancelled"
+  },
+  {
+    "key": "after.line.fixed",
+    "text": "Made to order · Cannot be cancelled"
+  },
+  {
+    "key": "after.line.qty",
+    "text": "Qty {n}"
+  },
+  {
+    "key": "after.line.help",
+    "text": "Get help"
+  },
+  {
+    "key": "after.refund.REQUESTED",
+    "text": "Refund requested"
+  },
+  {
+    "key": "after.refund.PENDING_REVIEW",
+    "text": "Refund pending review"
+  },
+  {
+    "key": "after.refund.PROCESSING",
+    "text": "Refund processing"
+  },
+  {
+    "key": "after.refund.COMPLETED",
+    "text": "Refund completed"
+  },
+  {
+    "key": "after.refund.DECLINED",
+    "text": "Refund declined"
+  },
+  {
+    "key": "after.refund.expected",
+    "text": "Expected refund {amount} to {method}. Finance has not confirmed it yet."
+  },
+  {
+    "key": "after.refund.completed",
+    "text": "Refunded {amount} to {method}."
+  },
+  {
+    "key": "after.refund.declined",
+    "text": "Finance declined this refund. Ask for help to review it."
+  },
+  {
+    "key": "after.summary.title",
+    "text": "Order summary"
+  },
+  {
+    "key": "after.summary.meta",
+    "text": "{number} · {date}"
+  },
+  {
+    "key": "after.summary.items",
+    "text": "Items"
+  },
+  {
+    "key": "after.summary.stitching",
+    "text": "Blouse stitching"
+  },
+  {
+    "key": "after.summary.colour",
+    "text": "Custom colour"
+  },
+  {
+    "key": "after.summary.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "after.summary.free",
+    "text": "Free"
+  },
+  {
+    "key": "after.summary.total",
+    "text": "Original total"
+  },
+  {
+    "key": "after.summary.paid",
+    "text": "{method} · Paid · Tax included"
+  },
+  {
+    "key": "after.summary.tax",
+    "text": "Includes GST of {tax}"
+  },
+  {
+    "key": "after.summary.invoice",
+    "text": "View invoice"
+  },
+  {
+    "key": "after.address.title",
+    "text": "Delivery address"
+  },
+  {
+    "key": "after.ask",
+    "text": "Ask about this order"
+  },
+  {
+    "key": "after.dialog.title",
+    "text": "Confirm cancellation"
+  },
+  {
+    "key": "after.dialog.refund",
+    "text": "Expected refund of {amount} to {method}. Finance must confirm the refund."
+  },
+  {
+    "key": "after.dialog.confirm",
+    "text": "Confirm cancellation"
+  },
+  {
+    "key": "after.dialog.keep",
+    "text": "Keep my items"
+  },
+  {
+    "key": "after.dialog.close",
+    "text": "Close"
+  },
+  {
+    "key": "after.cancel.done",
+    "text": "Cancellation recorded. Your other items are unchanged."
+  },
+  {
+    "key": "after.cancel.repeat",
+    "text": "This cancellation was already recorded. Nothing more was changed."
+  },
+  {
+    "key": "after.cancel.unavailable.title",
+    "text": "Cancellation unavailable"
+  },
+  {
+    "key": "after.cancel.unavailable.CUSTOMISED",
+    "text": "This piece is made to order, so it cannot be cancelled."
+  },
+  {
+    "key": "after.cancel.unavailable.PACKING",
+    "text": "Packing has started, so this item can no longer be cancelled."
+  },
+  {
+    "key": "after.cancel.unavailable.CANCELLED",
+    "text": "This item is already cancelled."
+  },
+  {
+    "key": "after.cancel.error",
+    "text": "We could not cancel just now. Nothing was changed. Please try again."
+  },
+  {
+    "key": "after.cancel.working",
+    "text": "Cancelling…"
+  },
+  {
+    "key": "after.error.heading",
+    "text": "We could not load your orders"
+  },
+  {
+    "key": "after.error.body",
+    "text": "Nothing was changed. Please try again."
+  },
+  {
+    "key": "after.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "after.offline",
+    "text": "You are offline. This page will update when you are back online."
+  },
+  {
+    "key": "after.loading",
+    "text": "Loading your order"
+  },
+  {
+    "key": "after.help.title",
+    "text": "Customer support"
+  },
+  {
+    "key": "after.help.crumb",
+    "text": "Help"
+  },
+  {
+    "key": "after.help.intro",
+    "text": "Answers to common questions. Chat and tickets need you to sign in."
+  },
+  {
+    "key": "after.help.context",
+    "text": "You are asking about {name} in order {number}."
+  },
+  {
+    "key": "after.help.signin",
+    "text": "Sign in to see your purchases, chat or create a ticket."
+  },
+  {
+    "key": "after.help.signin.cta",
+    "text": "Sign in for support"
+  },
+  {
+    "key": "after.help.faq.title",
+    "text": "Frequently asked questions"
+  },
+  {
+    "key": "after.help.soon",
+    "text": "Support chat and tickets are coming soon. You can read the answers below."
+  },
+  {
+    "key": "after.faq.ship.q",
+    "text": "When will my order ship?"
+  },
+  {
+    "key": "after.faq.ship.a",
+    "text": "Ready pieces enter packing after the cancellation window. If your order includes a made-to-order piece, the whole order waits for it to be ready."
+  },
+  {
+    "key": "after.faq.cancel.q",
+    "text": "Can I cancel an item?"
+  },
+  {
+    "key": "after.faq.cancel.a",
+    "text": "Ready items can be cancelled until packing starts. Made-to-order pieces cannot be cancelled."
+  },
+  {
+    "key": "after.faq.return.q",
+    "text": "What can I return or exchange?"
+  },
+  {
+    "key": "after.faq.return.a",
+    "text": "Request a return or same-product exchange within seven calendar days after delivery. Made-to-order pieces qualify only for damage, a defect or an incorrect item."
+  },
+  {
+    "key": "after.faq.refund.q",
+    "text": "Where will my refund go?"
+  },
+  {
+    "key": "after.faq.refund.a",
+    "text": "After Finance confirms a refund, money goes back to the original payment method. Gift coupon value goes back to the coupon."
+  },
+  {
+    "key": "after.faq.human.q",
+    "text": "How do I speak to someone?"
+  },
+  {
+    "key": "after.faq.human.a",
+    "text": "Sign in and request a person in chat, or open a ticket directly. You can still submit a ticket after reaching the daily chat limit."
+  },
+  {
+    "key": "after.line.measurements",
+    "text": "Your measurements (inches)"
+  },
+  {
+    "key": "returns.title",
+    "text": "Returns & exchanges"
+  },
+  {
+    "key": "returns.eyebrow",
+    "text": "My account / Aftercare"
+  },
+  {
+    "key": "returns.crumb",
+    "text": "Returns & exchanges"
+  },
+  {
+    "key": "returns.intro",
+    "text": "Request a return or a same-product exchange within seven calendar days after delivery."
+  },
+  {
+    "key": "returns.empty.heading",
+    "text": "Nothing to return yet"
+  },
+  {
+    "key": "returns.empty.body",
+    "text": "Items you have received appear here, with the days left to return or exchange them."
+  },
+  {
+    "key": "returns.empty.cta",
+    "text": "Track my orders",
+    "href": "/orders"
+  },
+  {
+    "key": "returns.line.meta",
+    "text": "{number} · Delivered {date}"
+  },
+  {
+    "key": "returns.line.eligible",
+    "text": "Eligible through {date}"
+  },
+  {
+    "key": "returns.line.closed",
+    "text": "The seven-day window has closed. Ask a support executive to review it."
+  },
+  {
+    "key": "returns.line.cancelled",
+    "text": "This item was cancelled."
+  },
+  {
+    "key": "returns.line.customised",
+    "text": "Made to order · Damage, defect or wrong item only"
+  },
+  {
+    "key": "returns.start",
+    "text": "Start request"
+  },
+  {
+    "key": "returns.help",
+    "text": "Get help"
+  },
+  {
+    "key": "returns.order",
+    "text": "Order details"
+  },
+  {
+    "key": "returns.side.title",
+    "text": "How returns work"
+  },
+  {
+    "key": "returns.side.a",
+    "text": "Request a return within seven calendar days after delivery. For made-to-order pieces, choose damage, a defect or an incorrect item."
+  },
+  {
+    "key": "returns.side.b",
+    "text": "Exchanges replace the same product. For another style, return the original and order again."
+  },
+  {
+    "key": "returns.side.c",
+    "text": "Late or disputed claim? Ask a support executive to review it."
+  },
+  {
+    "key": "returns.side.cta",
+    "text": "Contact support",
+    "href": "/help"
+  },
+  {
+    "key": "returns.refunds.title",
+    "text": "Refunds"
+  },
+  {
+    "key": "returns.refunds.body",
+    "text": "Money returns to the original payment method after Finance confirms it. A request alone does not complete a refund."
+  },
+  {
+    "key": "returns.remedy.REFUND",
+    "text": "Return"
+  },
+  {
+    "key": "returns.remedy.EXCHANGE",
+    "text": "Exchange"
+  },
+  {
+    "key": "returns.reason.DAMAGED",
+    "text": "Damaged"
+  },
+  {
+    "key": "returns.reason.DEFECTIVE",
+    "text": "Defective"
+  },
+  {
+    "key": "returns.reason.WRONG_ITEM",
+    "text": "Wrong item"
+  },
+  {
+    "key": "returns.reason.FIT_PREFERENCE",
+    "text": "Fit or preference"
+  },
+  {
+    "key": "returns.dialog.title",
+    "text": "Return or exchange"
+  },
+  {
+    "key": "returns.dialog.confirmTitle",
+    "text": "Confirm request"
+  },
+  {
+    "key": "returns.dialog.close",
+    "text": "Close"
+  },
+  {
+    "key": "returns.form.remedy",
+    "text": "What would you like?"
+  },
+  {
+    "key": "returns.form.reason",
+    "text": "Reason"
+  },
+  {
+    "key": "returns.form.note",
+    "text": "Details"
+  },
+  {
+    "key": "returns.form.photo",
+    "text": "Evidence photo"
+  },
+  {
+    "key": "returns.form.photoHelp",
+    "text": "Add a photo for damage or a wrong item. JPG, PNG or WebP, up to 3 MB. It is kept privately and only used to review your request."
+  },
+  {
+    "key": "returns.form.pickup",
+    "text": "Pickup from {name}, {address}"
+  },
+  {
+    "key": "returns.form.review",
+    "text": "Review request"
+  },
+  {
+    "key": "returns.form.edit",
+    "text": "Edit"
+  },
+  {
+    "key": "returns.form.confirm",
+    "text": "Confirm request"
+  },
+  {
+    "key": "returns.form.sending",
+    "text": "Sending…"
+  },
+  {
+    "key": "returns.form.keep",
+    "text": "Close without sending"
+  },
+  {
+    "key": "returns.confirm.refund",
+    "text": "Expected refund {amount} to {method}. Finance must confirm it."
+  },
+  {
+    "key": "returns.confirm.exchange",
+    "text": "Same item, same choices · No extra charge"
+  },
+  {
+    "key": "returns.confirm.photo",
+    "text": "Photo: {name}"
+  },
+  {
+    "key": "returns.err.photoRequired",
+    "text": "Add a photo to show the damage or the wrong item."
+  },
+  {
+    "key": "returns.err.photoType",
+    "text": "Choose a JPG, PNG or WebP photo."
+  },
+  {
+    "key": "returns.err.photoSize",
+    "text": "That photo is larger than 3 MB. Choose a smaller one."
+  },
+  {
+    "key": "returns.err.photoEmpty",
+    "text": "That file is empty. Choose another photo."
+  },
+  {
+    "key": "returns.err.upload",
+    "text": "We could not send your photo. Nothing was saved and your details are kept. Please try again."
+  },
+  {
+    "key": "returns.err.general",
+    "text": "We could not send your request just now. Nothing was changed and your details are kept. Please try again."
+  },
+  {
+    "key": "returns.err.WINDOW_CLOSED",
+    "text": "The seven-day window has closed. Ask a support executive to review it."
+  },
+  {
+    "key": "returns.err.NOT_DELIVERED",
+    "text": "This item has not been delivered yet."
+  },
+  {
+    "key": "returns.err.CANCELLED",
+    "text": "This item was cancelled."
+  },
+  {
+    "key": "returns.err.REASON",
+    "text": "Made-to-order pieces can be returned only for damage, a defect or an incorrect item."
+  },
+  {
+    "key": "returns.err.NO_PAYMENT",
+    "text": "This replacement was not paid for, so it can only be exchanged."
+  },
+  {
+    "key": "returns.err.ACTIVE",
+    "text": "A request already exists for this item."
+  },
+  {
+    "key": "returns.done",
+    "text": "Request {code} confirmed. Pickup is scheduled."
+  },
+  {
+    "key": "returns.existing",
+    "text": "A request already exists for this item: {code}."
+  },
+  {
+    "key": "returns.req.label",
+    "text": "{code} · {remedy}"
+  },
+  {
+    "key": "returns.req.meta",
+    "text": "{reason} · {date}"
+  },
+  {
+    "key": "returns.req.progress",
+    "text": "Request progress"
+  },
+  {
+    "key": "returns.req.step.REQUESTED",
+    "text": "Pickup scheduled"
+  },
+  {
+    "key": "returns.req.step.PICKED_UP",
+    "text": "Picked up"
+  },
+  {
+    "key": "returns.req.step.RECEIVED",
+    "text": "Received"
+  },
+  {
+    "key": "returns.req.step.REFUND",
+    "text": "Refund requested"
+  },
+  {
+    "key": "returns.req.step.EXCHANGE",
+    "text": "Replacement ordered"
+  },
+  {
+    "key": "returns.req.exchange",
+    "text": "Same product and choices · No extra charge"
+  },
+  {
+    "key": "returns.req.refund",
+    "text": "Expected refund {amount} to {method}. Awaiting Finance confirmation."
+  },
+  {
+    "key": "returns.req.track",
+    "text": "Track {number}"
+  },
+  {
+    "key": "returns.live",
+    "text": "Request {code} is now {status}."
+  },
+  {
+    "key": "after.line.returnStart",
+    "text": "Return or exchange"
+  },
+  {
+    "key": "after.line.returnView",
+    "text": "View request"
+  },
+  {
+    "key": "after.summary.replacement",
+    "text": "Replacement for {number} · No additional payment"
+  },
+  {
+    "key": "support.chat.otherOrder",
+    "text": "I can only discuss the selected order. Choose the matching order above."
+  },
+  {
+    "key": "support.chat.handoff",
+    "text": "I will prepare a handoff to Human Support. Review the details and submit them."
+  },
+  {
+    "key": "support.title",
+    "text": "Customer support"
+  },
+  {
+    "key": "support.chat.title",
+    "text": "Ask HandloomHaat"
+  },
+  {
+    "key": "support.chat.left",
+    "text": "{left} of {limit} messages left today"
+  },
+  {
+    "key": "support.chat.greeting",
+    "text": "How can I help with your {item}? I can check delivery, care instructions and returns."
+  },
+  {
+    "key": "support.chat.greetingGeneral",
+    "text": "How can I help? I can answer questions about delivery, care instructions, returns and refunds. Choose an order above to ask about it."
+  },
+  {
+    "key": "support.chat.order",
+    "text": "Select order"
+  },
+  {
+    "key": "support.chat.item",
+    "text": "Select item"
+  },
+  {
+    "key": "support.chat.noOrder",
+    "text": "No order selected"
+  },
+  {
+    "key": "support.chat.allItems",
+    "text": "Whole order"
+  },
+  {
+    "key": "support.chat.log",
+    "text": "Support conversation"
+  },
+  {
+    "key": "support.chat.input",
+    "text": "Support question"
+  },
+  {
+    "key": "support.chat.placeholder",
+    "text": "Ask about your order…"
+  },
+  {
+    "key": "support.chat.send",
+    "text": "Send"
+  },
+  {
+    "key": "support.chat.sending",
+    "text": "Thinking…"
+  },
+  {
+    "key": "support.chat.note",
+    "text": "The daily limit is shared with the stylist and image search. Answers use your order records and our published policies."
+  },
+  {
+    "key": "support.chat.chip.where",
+    "text": "Where is my order?"
+  },
+  {
+    "key": "support.chat.chip.refund",
+    "text": "Refund status"
+  },
+  {
+    "key": "support.chat.chip.care",
+    "text": "Care instructions"
+  },
+  {
+    "key": "support.chat.you",
+    "text": "You"
+  },
+  {
+    "key": "support.chat.assistant",
+    "text": "HandloomHaat"
+  },
+  {
+    "key": "support.chat.limit",
+    "text": "Daily chat limit reached. FAQs and tickets remain available."
+  },
+  {
+    "key": "support.chat.unavailable",
+    "text": "AI is not available right now. FAQs and tickets remain available."
+  },
+  {
+    "key": "support.chat.error",
+    "text": "We could not send that message. Nothing was changed. Please try again."
+  },
+  {
+    "key": "support.chat.offline",
+    "text": "You are offline. Your message is kept. Send it again when you are back online."
+  },
+  {
+    "key": "support.chat.review",
+    "text": "Review and submit a ticket"
+  },
+  {
+    "key": "support.side.title",
+    "text": "Need more help?"
+  },
+  {
+    "key": "support.side.body",
+    "text": "Send the details to our team. Keep your ticket number to follow up."
+  },
+  {
+    "key": "support.side.create",
+    "text": "Create a ticket"
+  },
+  {
+    "key": "support.side.human",
+    "text": "Request human assistance"
+  },
+  {
+    "key": "support.tickets.title",
+    "text": "My tickets"
+  },
+  {
+    "key": "support.tickets.empty",
+    "text": "No tickets yet."
+  },
+  {
+    "key": "support.tickets.view",
+    "text": "View conversation"
+  },
+  {
+    "key": "support.tickets.priority",
+    "text": "{priority} priority"
+  },
+  {
+    "key": "support.priority.HIGH",
+    "text": "High"
+  },
+  {
+    "key": "support.priority.NORMAL",
+    "text": "Normal"
+  },
+  {
+    "key": "support.status.QUEUED",
+    "text": "Queued for human support"
+  },
+  {
+    "key": "support.status.IN_PROGRESS",
+    "text": "With a support executive"
+  },
+  {
+    "key": "support.status.WAITING_CUSTOMER",
+    "text": "Waiting for your reply"
+  },
+  {
+    "key": "support.status.RESOLVED",
+    "text": "Resolved"
+  },
+  {
+    "key": "support.status.CLOSED",
+    "text": "Closed"
+  },
+  {
+    "key": "support.next.QUEUED",
+    "text": "Next: a support executive will pick this up. You do not need to do anything."
+  },
+  {
+    "key": "support.next.IN_PROGRESS",
+    "text": "Next: a support executive is working on this."
+  },
+  {
+    "key": "support.next.WAITING_CUSTOMER",
+    "text": "Next: please reply with the information we asked for."
+  },
+  {
+    "key": "support.next.RESOLVED",
+    "text": "This was resolved. If it is not, reopen it and it returns to the queue."
+  },
+  {
+    "key": "support.next.CLOSED",
+    "text": "This is closed. You can reopen it if it is not settled."
+  },
+  {
+    "key": "support.ticket.created",
+    "text": "Ticket {code} created · Queued for Human Support"
+  },
+  {
+    "key": "support.ticket.existing",
+    "text": "Ticket {code} was already created."
+  },
+  {
+    "key": "support.form.title",
+    "text": "Create a ticket"
+  },
+  {
+    "key": "support.form.titleHuman",
+    "text": "Human assistance"
+  },
+  {
+    "key": "support.form.related",
+    "text": "Related purchase"
+  },
+  {
+    "key": "support.form.general",
+    "text": "General enquiry"
+  },
+  {
+    "key": "support.form.topic",
+    "text": "Topic"
+  },
+  {
+    "key": "support.form.issue",
+    "text": "Describe the issue"
+  },
+  {
+    "key": "support.form.attachment",
+    "text": "Supporting photo or PDF (optional)"
+  },
+  {
+    "key": "support.form.attachmentHelp",
+    "text": "JPG, PNG, WebP or PDF, up to 3 MB. Kept privately and shown only to our support team."
+  },
+  {
+    "key": "support.form.submit",
+    "text": "Submit ticket"
+  },
+  {
+    "key": "support.form.sending",
+    "text": "Sending…"
+  },
+  {
+    "key": "support.form.close",
+    "text": "Close"
+  },
+  {
+    "key": "support.form.chatKept",
+    "text": "Your chat so far goes with this ticket."
+  },
+  {
+    "key": "support.topic.DELIVERY",
+    "text": "Order or delivery"
+  },
+  {
+    "key": "support.topic.PRODUCT",
+    "text": "Product"
+  },
+  {
+    "key": "support.topic.RETURN",
+    "text": "Return or exchange"
+  },
+  {
+    "key": "support.topic.PAYMENT",
+    "text": "Payment"
+  },
+  {
+    "key": "support.topic.SAFETY",
+    "text": "Safety"
+  },
+  {
+    "key": "support.topic.LEGAL",
+    "text": "Legal"
+  },
+  {
+    "key": "support.topic.GENERAL",
+    "text": "Other"
+  },
+  {
+    "key": "support.err.text",
+    "text": "Describe the issue before submitting."
+  },
+  {
+    "key": "support.err.type",
+    "text": "Choose a JPG, PNG, WebP or PDF file."
+  },
+  {
+    "key": "support.err.size",
+    "text": "That file is larger than 3 MB. Choose a smaller one."
+  },
+  {
+    "key": "support.err.empty",
+    "text": "That file is empty. Choose another."
+  },
+  {
+    "key": "support.err.upload",
+    "text": "We could not send your file. Nothing was saved and your details are kept. Please try again."
+  },
+  {
+    "key": "support.err.general",
+    "text": "We could not send your ticket just now. Nothing was changed and your details are kept. Please try again."
+  },
+  {
+    "key": "support.detail.close",
+    "text": "Close"
+  },
+  {
+    "key": "support.detail.reply",
+    "text": "Add a reply"
+  },
+  {
+    "key": "support.detail.send",
+    "text": "Send reply"
+  },
+  {
+    "key": "support.detail.replyEmpty",
+    "text": "Enter a reply."
+  },
+  {
+    "key": "support.detail.error",
+    "text": "We could not save that. Nothing was changed. Please try again."
+  },
+  {
+    "key": "support.detail.rate",
+    "text": "Rate this interaction"
+  },
+  {
+    "key": "support.detail.rateSend",
+    "text": "Submit rating"
+  },
+  {
+    "key": "support.detail.rated",
+    "text": "Rated {score}/5"
+  },
+  {
+    "key": "support.detail.reopen",
+    "text": "Reopen issue"
+  },
+  {
+    "key": "support.detail.attachment",
+    "text": "Attachment: {name}"
+  },
+  {
+    "key": "support.detail.from.CUSTOMER",
+    "text": "You"
+  },
+  {
+    "key": "support.detail.from.STAFF",
+    "text": "Support"
+  },
+  {
+    "key": "support.detail.from.AI_AGENT",
+    "text": "HandloomHaat assistant"
+  },
+  {
+    "key": "support.detail.from.SYSTEM",
+    "text": "Update"
+  },
+  {
+    "key": "support.guest.title",
+    "text": "Need help with an order?"
+  },
+  {
+    "key": "support.guest.body",
+    "text": "Sign in to see your purchases, chat or create a ticket. FAQs stay open to everyone."
+  },
+  {
+    "key": "support.guest.cta",
+    "text": "Sign in for support"
+  },
+  {
+    "key": "support.loading",
+    "text": "Loading support"
   }
 ]

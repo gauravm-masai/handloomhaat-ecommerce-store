@@ -38,9 +38,8 @@ export async function listCatalogueObjects(storage: MediaStorage, bucket: "publi
 
 /** What else sits in the bucket root, shown as "not touched". */
 export async function otherFolders(storage: MediaStorage, bucket: "public" | "masters"): Promise<string[]> {
-  const top = await storage.walk(bucket, "");
-  const names = new Set(top.map((o) => o.key.split("/")[0] ?? ""));
-  return [...names].filter((n) => n && !(CATALOGUE_FOLDERS as readonly string[]).includes(n)).sort();
+  const names = await storage.folders(bucket, "");
+  return names.filter((n) => !(CATALOGUE_FOLDERS as readonly string[]).includes(n)).sort();
 }
 
 export const totalBytes = (objects: StoredObject[]): number => objects.reduce((n, o) => n + o.size, 0);

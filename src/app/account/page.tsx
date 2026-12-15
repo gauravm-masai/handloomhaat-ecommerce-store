@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CloseForm, PasswordForm, ProfileForm, SignOutButton } from "@/components/account/AccountForms";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { eraseAfterYears, getAccountSummary } from "@/modules/auth/service";
@@ -49,6 +50,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </p>
       ) : null}
       <p className="type-body mb-6">{s.text("auth.account.hello", { name: account.name })}</p>
+      <Section id="orders" title={s.text("after.account.heading")}>
+        <p className="type-body measure mb-4">{s.text("after.account.body")}</p>
+        <ButtonLink href={s.link("after.account.link").href} variant="secondary">
+          {s.text("after.account.link")}
+        </ButtonLink>
+      </Section>
       <Section id="profile" title={s.text("auth.account.profile.title")}>
         <ProfileForm copy={copy} name={account.name} email={account.email} birthDate={account.birthDate} />
       </Section>

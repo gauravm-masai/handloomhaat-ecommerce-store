@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
 import { mediaUrl } from "@/modules/content/media";
+import { thumbnailSrcSet } from "@/modules/storefront/picture";
 import { getGstBps, getPolicy } from "@/modules/pricing/policy";
 import { promisedDate } from "@/modules/pricing/quote";
 import {
@@ -15,6 +16,7 @@ import {
   type AddressData,
   type Method,
 } from "./contracts";
+import { getPackingWaitMs } from "@/modules/fulfilment/settings";
 import { priceBag, type Pricing } from "./pricing";
 
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
@@ -128,7 +130,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
   const parsed = confirmInput.safeParse(raw);
   if (!parsed.success) return { kind: "invalid" };
   const { attemptId, reference, method, outcome } = parsed.data;
-  const [policy, gstBps] = await Promise.all([getPolicy(), getGstBps()]);
+  const [policy, gstBps, packingWaitMs] = await Promise.all([getPolicy(), getGstBps(), getPackingWaitMs()]);
 
   return getDb().$transaction(async (tx): Promise<Confirmation> => {
     await lock(tx, customerId);
@@ -173,6 +175,8 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
         giftMessage: input.gift.wrap && input.gift.message ? input.gift.message : null,
         hidePrices: input.gift.wrap && input.gift.hidePrices,
         promisedDate: new Date(promised.iso),
+        // Ready pieces are packed after the wait. An order with a made-to-order piece waits for the weaver instead.
+        nextDueAt: pricing.lines.some((l) => l.config.stitching !== null || l.config.customColour !== null) ? null : new Date(now.getTime() + packingWaitMs),
         totalPaise: BigInt(pricing.totalPaise),
         items: {
           create: pricing.lines.map((l) => {
@@ -199,6 +203,8 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
               taxPaise: BigInt(l.taxPaise),
               paidPaise: BigInt(l.totalPaise),
               unitAllocations: json(Array.from({ length: l.quantity }, () => each)),
+              // One production job per made-to-order line, due on the order's promised date.
+              ...(customised ? { productionJob: { create: { weaverId: l.weaverId, dueDate: new Date(promised.iso) } } } : {}),
             };
           }),
         },
@@ -293,6 +299,7 @@ export type OrderLineView = {
   colourPaise: number;
   totalPaise: number;
   imageUrl: string | null;
+  imageSrcSet?: string;
   /** Inches by name, as the shopper entered them. */
   measurements: { key: string; inches: string }[] | null;
 };
@@ -362,6 +369,7 @@ export async function getOrder(customerId: string, orderId: string): Promise<Ord
         colourPaise: Number(item.colourPaise),
         totalPaise: Number(item.paidPaise),
         imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
+        imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
         // The database does not keep key order, so the form's own order is used.
         measurements: measured ? MEASUREMENT_FIELDS.filter((f) => f.key in measured).map((f) => ({ key: f.key, inches: (measured[f.key] / 4).toString() })) : null,
       };

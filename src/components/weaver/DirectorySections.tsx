@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
@@ -40,7 +40,7 @@ export function DirectoryIntro({
             aria-label={copy.featured}
             className="group relative isolate flex min-h-64 items-end overflow-hidden p-6 text-ivory no-underline lg:min-h-80"
           >
-            <Image src={feature.image.url} alt={feature.image.alt} fill priority sizes="(min-width: 1024px) 48vw, 100vw" className="-z-20 object-cover object-[50%_35%]" />
+            <Image src={feature.image.url} srcSet={feature.image.srcSet} alt={feature.image.alt} fill priority sizes="(min-width: 1024px) 48vw, 100vw" className="-z-20 object-cover object-[50%_35%]" />
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 to-transparent to-45%" />
             <span className="flex flex-col">
               <span className="type-section">{feature.name}</span>
@@ -67,7 +67,7 @@ export function MakerCard({ maker, list, pieces, noPicture, level = 2 }: { maker
       <div className={cn("relative overflow-hidden rounded-panel bg-sage", list ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/3]")}>
         {maker.image ? (
           <Image
-            src={maker.image.url}
+            src={maker.image.url} srcSet={maker.image.srcSet}
             alt={maker.image.alt}
             fill
             sizes={list ? "9rem" : "(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 94vw"}

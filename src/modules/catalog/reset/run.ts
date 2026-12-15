@@ -17,6 +17,10 @@ export type Assessment = {
   counts: { table: string; rows: number }[];
   /** Rows in tables whose link would be set to null. */
   nulled: { table: string; column: string; rows: number }[];
+  /** CHECK rules that need those links to be filled in. Dropped for the reset, put back after relinking. */
+  checks: { table: string; name: string; def: string }[];
+  /** Protected tables whose link is cleared first and restored afterwards. */
+  detached: { table: string; column: string; rows: number }[];
 };
 
 export async function assess(db: PrismaClient): Promise<Assessment> {
@@ -33,7 +37,22 @@ export async function assess(db: PrismaClient): Promise<Assessment> {
     );
     nulled.push({ table: link.table, column: link.column, rows: Number(row?.n ?? 0) });
   }
-  return { plan, counts, nulled };
+  const detached: Assessment["detached"] = [];
+  for (const link of plan.detach) {
+    const [row] = await db.$queryRawUnsafe<{ n: bigint }[]>(
+      `SELECT count(*) AS n FROM ${q(link.table)} WHERE ${q(link.column)} IS NOT NULL`,
+    );
+    detached.push({ table: link.table, column: link.column, rows: Number(row?.n ?? 0) });
+  }
+  const checks: Assessment["checks"] = [];
+  for (const link of [...plan.nulled, ...plan.detach]) {
+    const found = await db.$queryRawUnsafe<{ name: string; def: string }[]>(
+      `SELECT conname AS name, pg_get_constraintdef(oid) AS def FROM pg_constraint
+       WHERE conrelid = 'public.${link.table}'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%${link.column}%'`,
+    );
+    for (const c of found) if (!checks.some((x) => x.table === link.table && x.name === c.name)) checks.push({ table: link.table, ...c });
+  }
+  return { plan, counts, nulled, detached, checks };
 }
 
 /** Business identifiers of everything that points at the catalogue and survives the reset. */
@@ -43,6 +62,8 @@ export type Snapshot = {
   staffWeaverLinks: { staffUserId: string; weaverCode: string }[];
   offerProducts: { offerId: string; productCode: string }[];
   offerCollections: { offerId: string; collectionSlug: string }[];
+  /** Rules dropped during the reset; restored by the relink step. */
+  checks: Assessment["checks"];
   /** Every row of every emptied table, for inspection and manual restore. */
   backup: Record<string, unknown[]>;
 };
@@ -83,7 +104,7 @@ export async function takeSnapshot(db: PrismaClient, assessment: Assessment): Pr
   for (const { table } of assessment.counts) {
     backup[table] = (await rows<{ j: unknown }>(db, `SELECT to_jsonb(t) AS j FROM ${q(table)} t`)).map((r) => r.j);
   }
-  return { takenAt: new Date().toISOString(), heroSlides, staffWeaverLinks, offerProducts, offerCollections, backup };
+  return { takenAt: new Date().toISOString(), checks: assessment.checks, heroSlides, staffWeaverLinks, offerProducts, offerCollections, backup };
 }
 
 async function tableExists(db: PrismaClient, table: string): Promise<boolean> {
@@ -106,6 +127,12 @@ export async function executeReset(db: PrismaClient, assessment: Assessment): Pr
   const deleted: ResetResult["deleted"] = [];
   await db.$transaction(
     async (tx) => {
+      for (const c of assessment.checks) {
+        await tx.$executeRawUnsafe(`ALTER TABLE ${q(c.table)} DROP CONSTRAINT ${q(c.name)}`);
+      }
+      for (const link of assessment.plan.detach) {
+        await tx.$executeRawUnsafe(`UPDATE ${q(link.table)} SET ${q(link.column)} = NULL WHERE ${q(link.column)} IS NOT NULL`);
+      }
       for (const self of assessment.plan.selfRefs) {
         await tx.$executeRawUnsafe(`UPDATE ${q(self.table)} SET ${q(self.column)} = NULL`);
       }

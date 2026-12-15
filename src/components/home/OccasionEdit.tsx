@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -22,7 +22,7 @@ export function OccasionEdit({ occasions, copy }: { occasions: OccasionPanel[]; 
           panel: (
             <div className="grid overflow-hidden rounded-panel bg-sage lg:grid-cols-2">
               <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-96">
-                {o.image ? <Image src={o.image.url} alt={o.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
+                {o.image ? <Image src={o.image.url} srcSet={o.image.srcSet} alt={o.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
               </div>
               <div className="flex flex-col justify-center gap-4 p-6 lg:p-12">
                 <p className="type-label font-semibold uppercase tracking-widest text-madder">{o.name}</p>

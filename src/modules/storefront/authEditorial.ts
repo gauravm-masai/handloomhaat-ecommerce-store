@@ -3,13 +3,14 @@ import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { weaverHref } from "@/modules/content/links";
-import { mediaUrl } from "@/modules/content/media";
+import { toPicture } from "./picture";
 
 /** The slot the Marketing & Loyalty Manager edits to choose the picture beside sign-in, sign-up and recovery. */
 export const AUTH_EDITORIAL_SLOT = "auth.editorial";
 
 export type AuthEditorial = {
   imageUrl: string;
+  imageSrcSet?: string;
   alt: string;
   name: string;
   weave: string | null;
@@ -40,13 +41,15 @@ export async function loadAuthEditorial(slot: string): Promise<AuthEditorial | n
         state: true,
         weaver: { select: { name: true, slug: true } },
         // Lowest position is the cover, which is the front view. Try-on frames are not editorial pictures.
-        images: { where: { isTryOn: false, variantId: null }, orderBy: { position: "asc" }, take: 1, select: { objectKey: true, altText: true } },
+        images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1, select: { baseKey: true, kinds: true, altText: true } },
       },
     });
     const image = product?.images[0];
-    if (!product || !image) continue;
+    const picture = toPicture(image, "gallery");
+    if (!product || !image || !picture) continue;
     return {
-      imageUrl: mediaUrl(image.objectKey),
+      imageUrl: picture.url,
+      imageSrcSet: picture.srcSet,
       alt: image.altText,
       name: product.name,
       weave: product.weave,

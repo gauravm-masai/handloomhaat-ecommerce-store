@@ -94,9 +94,9 @@ test("a failed payment keeps the bag; the retry places one order with measuremen
 
   await page.getByLabel("Payment succeeds").check();
   await page.getByRole("button", { name: /^Pay/ }).click();
-  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Thank you. Your order is placed." })).toBeVisible();
-  await expect(page.getByText("Order placed")).toBeVisible();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}\?placed=1$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Track your order" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /^Expected by/ })).toBeVisible();
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await expect(page.getByText("Blouse length: 15.25")).toBeVisible();

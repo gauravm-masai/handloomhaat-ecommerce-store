@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -17,6 +17,7 @@ export type SummaryLine = {
   id: string;
   name: string;
   imageUrl: string | null;
+  imageSrcSet?: string;
   colour: string;
   size: string;
   stitching: string;
@@ -122,7 +123,7 @@ export function CheckoutForm({
       }
       const result = await payForOrder({ attemptId: attempt.current, reference: reference.current, method, outcome });
       if (result.kind === "confirmed") {
-        router.push(`/orders/${result.orderId}`);
+        router.push(`/orders/${result.orderId}?placed=1`);
         return;
       }
       if (result.kind === "failed") {
@@ -311,7 +312,7 @@ export function CheckoutForm({
           {summary.lines.map((l) => (
             <li key={l.id} className="grid grid-cols-[4rem_1fr_auto] gap-3 py-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-control bg-sage">
-                {l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="4rem" className="object-cover" /> : null}
+                {l.imageUrl ? <Image src={l.imageUrl} srcSet={l.imageSrcSet} alt="" fill sizes="4rem" className="object-cover" /> : null}
               </div>
               <div className="type-label min-w-0">
                 <p className="type-body font-semibold">{l.name}</p>

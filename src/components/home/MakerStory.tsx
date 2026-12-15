@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import type { MakerStory as Maker } from "@/modules/storefront/home";
@@ -11,7 +11,7 @@ export function MakerStory({ maker, copy }: { maker: Maker | null; copy: Copy })
   return (
     <section aria-labelledby="home-maker" className="mx-auto mt-12 grid max-w-page lg:mt-16 lg:grid-cols-2">
       <div className="relative aspect-[4/3] bg-sage lg:aspect-auto lg:min-h-96">
-        {maker.image ? <Image src={maker.image.url} alt={maker.image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" /> : null}
+        {maker.image ? <Image src={maker.image.url} srcSet={maker.image.srcSet} alt={maker.image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" /> : null}
       </div>
       <div className="flex flex-col justify-center gap-4 bg-sage p-6 lg:p-12">
         <p className="type-label font-semibold uppercase tracking-widest text-madder">{copy.label}</p>

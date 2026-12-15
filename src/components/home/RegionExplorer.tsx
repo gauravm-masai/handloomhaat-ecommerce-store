@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -26,7 +26,7 @@ export function RegionExplorer({ regions, copy, outline }: { regions: RegionPane
           panel: (
             <div className="grid overflow-hidden rounded-panel bg-sage lg:grid-cols-2">
               <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-80">
-                {r.image ? <Image src={r.image.url} alt={r.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
+                {r.image ? <Image src={r.image.url} srcSet={r.image.srcSet} alt={r.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
               </div>
               <div className="flex flex-col gap-4 p-6 lg:p-12">
                 <h3 className="type-section text-peacock">{r.name}</h3>

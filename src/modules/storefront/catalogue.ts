@@ -3,10 +3,10 @@ import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { publicProducts } from "@/modules/catalog/visibility";
-import { mediaUrl } from "@/modules/content/media";
 import { productHref, weaverHref } from "@/modules/content/links";
+import { toPicture, type Picture, type PictureRow } from "./picture";
 
-export type Picture = { url: string; alt: string };
+export type { Picture };
 
 /** What a product card shows. Everything else about a product is read on its own page. */
 export type ProductCard = {
@@ -36,8 +36,7 @@ export type CatalogueEntry = {
   colours: { name: string; picture: Picture | null }[];
 };
 
-const picture = (image: { objectKey: string; altText: string } | undefined): Picture | null =>
-  image ? { url: mediaUrl(image.objectKey), alt: image.altText } : null;
+const picture = (image: PictureRow | undefined): Picture | null => toPicture(image, "homeCard");
 
 /**
  * Every published, public product once per request. The homepage sections are
@@ -63,9 +62,8 @@ export const getCatalogue = cache(async (): Promise<CatalogueEntry[]> => {
       weaver: { select: { name: true, slug: true } },
       variants: { where: { active: true }, select: { id: true, colour: true, pricePaise: true } },
       images: {
-        where: { isTryOn: false },
         orderBy: { position: "asc" },
-        select: { objectKey: true, altText: true, variantId: true },
+        select: { baseKey: true, kinds: true, altText: true, variantId: true },
       },
     },
   });

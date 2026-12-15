@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -26,7 +26,7 @@ export function StylistBand({ image, copy }: { image: Picture | null; copy: Copy
         </div>
         {image ? (
           <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-96">
-            <Image src={image.url} alt={image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={image.url} srcSet={image.srcSet} alt={image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         ) : null}
       </div>

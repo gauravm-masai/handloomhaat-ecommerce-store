@@ -23,10 +23,10 @@
     "catalog:reset": "tsx --conditions=react-server scripts/catalog.ts reset",
     "catalog:import": "tsx --conditions=react-server scripts/catalog.ts import",
     "catalog:verify": "tsx --conditions=react-server scripts/catalog.ts verify",
-    "catalog:seed-inventory": "tsx --conditions=react-server scripts/catalog.ts seed-inventory",
     "catalog:cleanup": "tsx --conditions=react-server scripts/catalog.ts cleanup",
     "import:catalog": "npm run catalog:import --",
     "import:heroes": "tsx --conditions=react-server scripts/import-heroes.ts",
+    "demo:resolve-ticket": "tsx --conditions=react-server scripts/demo-resolve-ticket.ts",
     "seed:content": "tsx --conditions=react-server scripts/seed-content.ts"
   },
   "dependencies": {

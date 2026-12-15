@@ -741,7 +741,6 @@ model Variant {
 
   product    Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   images     ProductImage[]
-  inventory  Inventory?
   cartLines  CartLine[]
   orderItems OrderItem[]
 
@@ -809,21 +808,6 @@ model ImageVariation {
   @@unique([productImageId, kind])
   @@unique([portfolioItemId, kind])
   @@map("image_variation")
-}
-
-// Development stock for the demo. Kept apart from Variant so it can be
-// removed without touching products. Not read by cart or checkout until the
-// stock decision in the catalogue rebuild report is made.
-model Inventory {
-  variantId  String   @id @map("variant_id") @db.Uuid
-  onHand     Int      @map("on_hand")
-  lowStockAt Int      @default(3) @map("low_stock_at")
-  devSeed    Boolean  @default(false) @map("dev_seed")
-  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  variant Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-
-  @@map("inventory")
 }
 
 // ────────────────────────── Cart and wishlist ────────────────────
@@ -1054,7 +1038,8 @@ model ReturnRequest {
   orderItemId  String       @map("order_item_id") @db.Uuid
   requestKey   String       @unique @map("request_key")
   unitOrdinals Int[]        @map("unit_ordinals") // which units of the line, from 1
-  reason       String
+  reason       String // DAMAGED, DEFECTIVE, WRONG_ITEM or FIT_PREFERENCE
+  note         String       @default("") // what the customer wrote
   remedy       ReturnRemedy
   status       ReturnStatus @default(REQUESTED)
   nextDueAt    DateTime?    @map("next_due_at") @db.Timestamptz(3)
@@ -1063,10 +1048,27 @@ model ReturnRequest {
   orderItem      OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
   refundRequests RefundRequest[]
   exchangeLinks  ExchangeLink[]
+  evidence       ReturnEvidence[]
 
   @@index([orderItemId])
   @@index([status, nextDueAt])
   @@map("return_request")
+}
+
+// A photo sent with a return, kept in the private bucket. Only staff with permission can open it.
+model ReturnEvidence {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  returnRequestId String   @map("return_request_id") @db.Uuid
+  objectKey       String   @unique @map("object_key")
+  fileName        String   @map("file_name")
+  mimeType        String   @map("mime_type")
+  sizeBytes       Int      @map("size_bytes")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Restrict)
+
+  @@index([returnRequestId])
+  @@map("return_evidence")
 }
 
 model RefundRequest {

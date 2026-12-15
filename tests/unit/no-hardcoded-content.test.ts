@@ -20,6 +20,11 @@ const roots = [
   "src/app/account",
   "src/app/forgot-password",
   "src/app/reset-password",
+  "src/components/orders",
+  "src/app/orders",
+  "src/app/help",
+  "src/app/returns",
+  "src/components/support",
 ];
 
 function files(path: string): string[] {

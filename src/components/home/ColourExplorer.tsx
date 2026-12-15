@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -24,7 +24,7 @@ export function ColourExplorer({ colours, copy }: { colours: ColourPanel[]; copy
           panel: (
             <div className="grid overflow-hidden rounded-panel bg-sage lg:grid-cols-2">
               <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-80">
-                {c.leadImage ? <Image src={c.leadImage.url} alt={c.leadImage.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
+                {c.leadImage ? <Image src={c.leadImage.url} srcSet={c.leadImage.srcSet} alt={c.leadImage.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" /> : null}
               </div>
               <div className="flex flex-col justify-center gap-4 p-6 lg:p-12">
                 <p className="type-label font-semibold uppercase tracking-widest text-madder">{c.name}</p>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ProductCard as Card } from "@/modules/storefront/catalogue";
@@ -19,7 +19,7 @@ export function ProductCard({ product, fromLabel, action }: Props) {
           <div className="relative aspect-[4/5] overflow-hidden rounded-panel bg-sage">
             {product.image ? (
               <Image
-                src={product.image.url}
+                src={product.image.url} srcSet={product.image.srcSet}
                 alt={product.image.alt}
                 fill
                 sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 46vw"
@@ -28,7 +28,7 @@ export function ProductCard({ product, fromLabel, action }: Props) {
             ) : null}
             {product.hoverImage ? (
               <Image
-                src={product.hoverImage.url}
+                src={product.hoverImage.url} srcSet={product.hoverImage.srcSet}
                 alt=""
                 fill
                 sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 46vw"

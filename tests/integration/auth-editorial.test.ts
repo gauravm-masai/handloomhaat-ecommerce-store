@@ -27,12 +27,12 @@ describe("auth editorial placement", () => {
   it("reads name, weave, state, weaver and the front picture from the product", async () => {
     const product = await db.product.findFirstOrThrow({
       where: { status: "PUBLISHED", memberOnly: false, weaverId: { not: null }, images: { some: {} } },
-      include: { weaver: true, images: { where: { isTryOn: false, variantId: null }, orderBy: { position: "asc" }, take: 1 } },
+      include: { weaver: true, images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1 } },
     });
     await place(product.code, 0);
     const found = await loadAuthEditorial(slot);
     expect(found).toMatchObject({ name: product.name, weave: product.weave, state: product.state, weaver: { name: product.weaver!.name } });
-    expect(found!.imageUrl).toContain(encodeURI(product.images[0].objectKey).replace(/\//g, "/"));
+    expect(found!.imageUrl).toContain(encodeURI(product.images[0].baseKey));
     expect(found!.alt).toBe(product.images[0].altText);
   });
 

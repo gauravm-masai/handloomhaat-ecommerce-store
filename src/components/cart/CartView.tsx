@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -148,7 +148,7 @@ function Line({
   return (
     <li aria-busy={working || undefined} className={cn("grid grid-cols-[6.5rem_1fr] gap-4 py-5 sm:grid-cols-[8rem_1fr]", working && "opacity-70")}>
       <Link href={line.href} aria-hidden tabIndex={-1} className="relative block aspect-[4/5] overflow-hidden rounded-panel bg-sage">
-        {line.image ? <Image src={line.image.url} alt="" fill sizes="(min-width: 640px) 8rem, 6.5rem" className="object-cover" /> : null}
+        {line.image ? <Image src={line.image.url} srcSet={line.image.srcSet} alt="" fill sizes="(min-width: 640px) 8rem, 6.5rem" className="object-cover" /> : null}
       </Link>
 
       <div className="flex min-w-0 flex-col gap-2">

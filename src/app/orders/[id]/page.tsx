@@ -1,125 +1,186 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { LiveOrder } from "@/components/orders/LiveOrder";
+import { OrderPicker } from "@/components/orders/OrderPicker";
+import { Progress } from "@/components/orders/Progress";
+import { TrackItems, type ItemView } from "@/components/orders/TrackItems";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { getShopperId } from "@/lib/session";
 import { formatInr } from "@/lib/money";
-import { getOrder } from "@/modules/checkout/service";
+import { getShopperId } from "@/lib/session";
 import { getStrings } from "@/modules/content/strings";
+import { getTracking, listOrders, type TrackedLine } from "@/modules/orders/service";
 
 // A private page about one order: never shared between shoppers, read on every request.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your order" };
+export const metadata: Metadata = { title: "Track your order" };
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
+  const [{ id }, { placed }] = await Promise.all([params, searchParams]);
   const customerId = await getShopperId();
   if (!customerId) redirect(`/login?next=/orders/${id}`);
 
   // Another shopper's order, or an invented ID, looks exactly like a missing one.
-  const [s, order] = await Promise.all([getStrings(), getOrder(customerId, id)]);
+  const [s, order, choices] = await Promise.all([getStrings(), getTracking(customerId, id), listOrders(customerId)]);
   if (!order) notFound();
 
-  const address = (a: { recipientName: string; phone: string; line1: string; line2: string; city: string; state: string; pincode: string }) => (
-    <address className="type-body not-italic">
-      {a.recipientName}
-      <br />
-      {a.line1}
-      {a.line2 ? `, ${a.line2}` : ""}
-      <br />
-      {a.city}, {a.state} {a.pincode}
-      <br />
-      {a.phone}
-    </address>
-  );
+  const stage = (key: string) => s.text(`after.stage.${key}`);
+  const method = order.payment ? s.text(`checkout.method.${order.payment.method}`) : "";
+  const cancelled = order.stage === "CANCELLED";
+  const waiting = order.stage === "BEING_MADE";
+
+  const refundCopy = (l: TrackedLine) =>
+    l.refund
+      ? {
+          title: s.text(`after.refund.${l.refund.status}`),
+          body:
+            l.refund.status === "COMPLETED"
+              ? s.text("after.refund.completed", { amount: formatInr(l.refund.amountPaise), method })
+              : l.refund.status === "DECLINED"
+                ? s.text("after.refund.declined")
+                : s.text("after.refund.expected", { amount: formatInr(l.refund.amountPaise), method }),
+        }
+      : null;
+
+  const items: ItemView[] = order.lines.map((l) => ({
+    id: l.id,
+    name: l.name,
+    eyebrow: `${l.weave} · ${l.state}`,
+    details: l.details.join(" · "),
+    measurements: l.measurements ? l.measurements.map((m) => ({ label: s.text(`checkout.m.${m.key}`), value: m.inches })) : null,
+    amountPaise: l.amountPaise,
+    quantityLabel: s.text("after.line.qty", { n: l.quantity }),
+    imageUrl: l.imageUrl,
+    badge: l.cancelled ? s.text("after.line.cancelled") : waiting && !l.customised ? s.text("after.line.waiting") : stage(order.stage),
+    cancelled: l.cancelled,
+    fixed: l.customised && !l.cancelled && order.stage !== "DELIVERED",
+    cancelBlock: l.cancelBlock,
+    refund: refundCopy(l),
+    helpHref: `/help?order=${order.id}&line=${l.id}`,
+    returnLink: l.returnAction ? { href: `/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : "after.line.returnStart") } : null,
+  }));
+
+  const headline = cancelled
+    ? s.text("after.headline.cancelled")
+    : order.deliveredLabel
+      ? s.text("after.headline.delivered", { date: order.deliveredLabel })
+      : s.text("after.headline.eta", { date: order.etaLabel });
+  const d = order.delivery;
+  const row = "flex justify-between gap-4";
 
   return (
     <Container className="pb-16">
       <Breadcrumb
         label={s.text("order.crumb.label")}
-        items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("order.crumb", { number: order.number }) }]}
+        items={[
+          { label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href },
+          { label: s.text("after.orders.crumb"), href: "/orders" },
+          { label: s.text("order.crumb", { number: order.number }) },
+        ]}
       />
-      <h1 className="type-page-title text-peacock">{s.text("order.title")}</h1>
-      <p className="type-body mt-2 font-semibold">{s.text("order.number", { number: order.number })}</p>
-      <div className="type-body mt-1 text-muted">
-        <p>{s.text("order.placed", { date: order.placedLabel })}</p>
-        <p>{s.text(`order.status.${order.status}`)}</p>
-        <p>{s.text("order.delivery", { date: order.promisedLabel })}</p>
-        {order.payment ? <p>{s.text("order.paid", { total: formatInr(order.totalPaise), method: s.text(`checkout.method.${order.payment.method}`) })}</p> : null}
-        <p>{s.text("order.email")}</p>
+      {placed === "1" ? (
+        <p role="status" className="type-body mb-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
+          {s.text("after.placed.notice", { number: order.number })}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("after.track.eyebrow")}</p>
+          <h1 className="type-page-title text-peacock">{s.text("after.track.title")}</h1>
+        </div>
+        <OrderPicker
+          label={s.text("after.track.select")}
+          current={order.id}
+          options={choices.map((c) => ({ id: c.id, label: s.text("after.stage.option", { number: c.number, stage: stage(c.stage) }) }))}
+        />
       </div>
+      <LiveOrder
+        stage={order.stage}
+        finished={order.isFinished}
+        announcement={s.text("after.live", { number: order.number, stage: stage(order.stage) })}
+        offline={s.text("after.offline")}
+      />
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-        <section aria-labelledby="order-items">
-          <h2 id="order-items" className="type-section text-peacock">
-            {s.text("order.items")}
-          </h2>
-          <ul className="mt-3 flex flex-col divide-y divide-sage border-y border-sage">
-            {order.lines.map((l, i) => (
-              <li key={i} className="grid grid-cols-[5rem_1fr] gap-4 py-4">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-control bg-sage">
-                  {l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="5rem" className="object-cover" /> : null}
-                </div>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <div className="flex justify-between gap-3">
-                    <p className="type-body font-semibold">{l.name}</p>
-                    <p className="type-body font-semibold tabular-nums">{formatInr(l.totalPaise)}</p>
-                  </div>
-                  <p className="type-label text-muted">
-                    {[l.colour, l.size, l.stitching, l.customColour, s.text("checkout.summary.qty", { n: l.quantity })].filter(Boolean).join(" · ")}
-                  </p>
-                  {l.measurements ? (
-                    <div className="type-label mt-1">
-                      <p className="font-semibold">{s.text("order.measurements")}</p>
-                      <ul className="mt-1 grid gap-x-6 gap-y-0.5 text-muted sm:grid-cols-2">
-                        {l.measurements.map((m) => (
-                          <li key={m.key}>
-                            {s.text(`checkout.m.${m.key}`)}: {m.inches}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)] lg:items-start">
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="track-status" className="rounded-panel border-t-2 border-peacock bg-sage p-6">
+            <p className="type-label font-semibold uppercase tracking-wider text-madder">
+              {order.number} / {stage(order.stage)}
+            </p>
+            <h2 id="track-status" className="type-section mt-1 text-peacock">
+              {headline}
+            </h2>
+            {waiting ? <p className="type-body mt-2">{s.text("after.note.beingMade")}</p> : null}
+            {order.stage === "READY" ? <p className="type-body mt-2">{s.text("after.note.ready")}</p> : null}
+            {cancelled ? null : <Progress label={s.text("after.track.progress")} steps={order.steps.map((k) => ({ id: k, label: stage(k) }))} current={order.stage} />}
+          </section>
 
-        <aside className="flex flex-col gap-5 rounded-panel bg-parchment p-5">
-          <dl className="type-body flex flex-col gap-2">
-            <div className="flex justify-between gap-4 font-semibold">
-              <dt>{s.text("order.total")}</dt>
-              <dd className="tabular-nums">{formatInr(order.totalPaise)}</dd>
-            </div>
-          </dl>
-          <p className="type-label -mt-3 text-muted">{s.text("order.tax", { tax: formatInr(order.taxPaise) })}</p>
-          <div>
-            <h2 className="type-body font-semibold">{s.text("order.ship")}</h2>
-            {address(order.delivery)}
-          </div>
-          <div>
-            <h2 className="type-body font-semibold">{s.text("order.bill")}</h2>
-            {order.billing ? address(order.billing) : <p className="type-body">{s.text("order.bill.same")}</p>}
-          </div>
-          {order.gift.wrap ? (
-            <div className="type-body">
-              <h2 className="font-semibold">{s.text("order.gift")}</h2>
-              <p>{s.text("order.gift.wrap")}</p>
-              {order.gift.hidePrices ? <p>{s.text("order.gift.hide")}</p> : null}
-              {order.gift.message ? <p>{s.text("order.gift.message", { message: order.gift.message })}</p> : null}
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-3">
+          <TrackItems
+            orderId={order.id}
+            items={items}
+            canCancelAll={order.canCancelAll}
+            method={method}
+            copy={s.group("after")}
+          />
+        </div>
+
+        <aside className="flex flex-col gap-5">
+          <section aria-labelledby="track-summary" className="rounded-panel border-t-2 border-gold bg-parchment p-6">
+            <h2 id="track-summary" className="type-section text-peacock">
+              {s.text("after.summary.title")}
+            </h2>
+            <p className="type-label mt-1 text-muted">{s.text("after.summary.meta", { number: order.number, date: order.placedLabel })}</p>
+            {order.replacementFor ? <p className="type-body mt-2 font-semibold">{s.text("after.summary.replacement", { number: order.replacementFor })}</p> : null}
+            <dl className="type-body mt-4 flex flex-col gap-2">
+              <div className={row}>
+                <dt>{s.text("after.summary.items")}</dt>
+                <dd className="tabular-nums">{formatInr(order.summary.subtotalPaise)}</dd>
+              </div>
+              {order.summary.stitchingPaise > 0 ? (
+                <div className={row}>
+                  <dt>{s.text("after.summary.stitching")}</dt>
+                  <dd className="tabular-nums">{formatInr(order.summary.stitchingPaise)}</dd>
+                </div>
+              ) : null}
+              {order.summary.colourPaise > 0 ? (
+                <div className={row}>
+                  <dt>{s.text("after.summary.colour")}</dt>
+                  <dd className="tabular-nums">{formatInr(order.summary.colourPaise)}</dd>
+                </div>
+              ) : null}
+              <div className={row}>
+                <dt>{s.text("after.summary.delivery")}</dt>
+                <dd>{s.text("after.summary.free")}</dd>
+              </div>
+              <div className={`${row} mt-1 border-t border-field-border pt-3 font-semibold`}>
+                <dt>{s.text("after.summary.total")}</dt>
+                <dd className="tabular-nums">{formatInr(order.summary.totalPaise)}</dd>
+              </div>
+            </dl>
+            <p className="type-label mt-3 text-muted">{s.text("after.summary.tax", { tax: formatInr(order.summary.taxPaise) })}</p>
+            {method ? <p className="type-label text-muted">{s.text("after.summary.paid", { method })}</p> : null}
             {order.invoiceNumber ? (
-              <ButtonLink href={`/orders/${order.id}/invoice`} variant="secondary">
-                {s.text("order.invoice")}
-              </ButtonLink>
+              <Link href={`/orders/${order.id}/invoice`} className="type-body mt-3 inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+                {s.text("after.summary.invoice")}
+              </Link>
             ) : null}
-            <ButtonLink href={s.link("pdp.back.fallback").href}>{s.text("order.continue")}</ButtonLink>
-          </div>
+          </section>
+          <section aria-labelledby="track-address">
+            <h2 id="track-address" className="type-body font-semibold">
+              {s.text("after.address.title")}
+            </h2>
+            <address className="type-body not-italic">
+              {d.recipientName}
+              <br />
+              {d.line1}
+              {d.line2 ? `, ${d.line2}` : ""}
+              <br />
+              {d.city}, {d.state} {d.pincode}
+            </address>
+          </section>
+          <ButtonLink href={`/help?order=${order.id}`}>{s.text("after.ask")}</ButtonLink>
         </aside>
       </div>
     </Container>

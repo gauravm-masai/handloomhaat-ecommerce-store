@@ -1,12 +1,19 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import type { Translate } from "@/lib/translate";
 
-export type GalleryImage = { url: string; alt: string };
+export type GalleryImage = {
+  url: string;
+  alt: string;
+  srcSet?: string;
+  /** The large and the zoom sizes, for the full-screen view. */
+  fullUrl?: string | null;
+  zoomUrl?: string | null;
+};
 
 // Zoom never goes beyond what the picture can show sharply, and never beyond this.
 const MAX_ZOOM = 3;
@@ -50,7 +57,7 @@ export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate })
           aria-label={t("gallery.open")}
           className="relative block aspect-[4/5] w-full overflow-hidden rounded-panel bg-sage"
         >
-          <Image src={current.url} alt={current.alt} fill priority={index === 0} sizes="(min-width: 1024px) 40vw, 94vw" className="object-contain" />
+          <Image src={current.url} srcSet={current.srcSet} alt={current.alt} fill priority={index === 0} sizes="(min-width: 1024px) 40vw, 94vw" className="object-contain" />
           <span className="type-label absolute bottom-3 right-3 rounded-control bg-ivory px-2 py-1 text-ink">{t("gallery.counter", { n: index + 1, total })}</span>
         </button>
         <p className="type-label mt-2 text-muted">{t("gallery.note")}</p>
@@ -66,7 +73,7 @@ export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate })
                 aria-label={t("gallery.show", { n: i + 1, total })}
                 className={cn("relative block aspect-[4/5] w-full overflow-hidden rounded-control border-2 bg-sage", i === index ? "border-peacock" : "border-transparent")}
               >
-                <Image src={image.url} alt="" fill sizes="5rem" loading="lazy" className="object-contain" />
+                <Image src={image.url} srcSet={image.srcSet} alt="" fill sizes="5rem" loading="lazy" className="object-contain" />
               </button>
             </li>
           ))}
@@ -94,6 +101,7 @@ function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryIma
   const [ratio, setRatio] = useState(1);
   const frame = useRef<HTMLDivElement>(null);
   const image = images[index];
+  const shown = zoomed ? (image?.zoomUrl ?? image?.fullUrl ?? image?.url ?? "") : (image?.fullUrl ?? image?.url ?? "");
   const scale = Math.min(MAX_ZOOM, ratio);
   const canZoom = scale >= MIN_USEFUL_ZOOM;
 
@@ -145,10 +153,10 @@ function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryIma
         </div>
         <div ref={frame} className={cn("relative min-h-0 flex-1", zoomed ? "overflow-auto" : "overflow-hidden")}>
           <div className={cn("relative", zoomed ? "" : "h-full w-full")} style={zoomed ? { width: `${scale * 100}%`, aspectRatio: "4 / 5", minHeight: "100%" } : undefined}>
-            {/* Original size, so the zoom has real detail to show. */}
+            {/* The large size to look at, the full 1920 px size once zoomed, so the zoom has real detail to show. */}
             <Image
-              key={image.url}
-              src={image.url}
+              key={shown}
+              src={shown}
               alt={image.alt}
               fill
               unoptimized

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { Tabs } from "@/components/ui/Tabs";
 import { pluralise, type Plural } from "@/lib/plural";
@@ -22,7 +22,7 @@ function Tile({ tile, copy }: { tile: TextileTile; copy: Copy }) {
   return (
     <li className="group relative aspect-[4/5] overflow-hidden rounded-panel bg-sage">
       {tile.image ? (
-        <Image src={tile.image.url} alt={tile.image.alt} fill sizes="(min-width: 1024px) 24vw, 46vw" className="object-cover" />
+        <Image src={tile.image.url} srcSet={tile.image.srcSet} alt={tile.image.alt} fill sizes="(min-width: 1024px) 24vw, 46vw" className="object-cover" />
       ) : null}
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-ivory p-4">
         <h3 className="type-body font-semibold text-peacock">{tile.name}</h3>

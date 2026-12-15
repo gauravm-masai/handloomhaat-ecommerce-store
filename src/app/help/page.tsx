@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { SupportCentre } from "@/components/support/SupportCentre";
+import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { getShopperId } from "@/lib/session";
+import { remainingToday } from "@/modules/ai/quota";
+import { getStrings } from "@/modules/content/strings";
+import { getSupportOrders } from "@/modules/support/options";
+import { listTickets } from "@/modules/support/tickets";
+
+// Public FAQs. Chat, orders and tickets are private to the signed-in shopper, read on every request.
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Customer support" };
+
+const FAQ = ["ship", "cancel", "return", "refund", "human"] as const;
+const text = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+const STAGES = ["PLACED", "BEING_MADE", "READY", "PACKING", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
+
+export default async function HelpPage({ searchParams }: { searchParams: Promise<{ order?: string | string[]; line?: string | string[] }> }) {
+  const query = await searchParams;
+  const [s, customerId] = await Promise.all([getStrings(), getShopperId()]);
+  const here = text(query.order) ? `/help?order=${text(query.order)}${text(query.line) ? `&line=${text(query.line)}` : ""}` : "/help";
+
+  const [orders, tickets, quota] = customerId
+    ? await Promise.all([getSupportOrders(customerId), listTickets(customerId), remainingToday(customerId)])
+    : [[], [], { left: 0, limit: 0 }];
+  // The order and line in the address only preselect; they count only if they are the signed-in shopper's own.
+  const chosen = orders.find((o) => o.id === text(query.order));
+  const line = chosen?.lines.find((l) => l.id === text(query.line));
+
+  return (
+    <Container className="pb-16">
+      <Breadcrumb
+        label={s.text("order.crumb.label")}
+        items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("after.help.crumb") }]}
+      />
+      <h1 className="type-page-title text-peacock">{s.text("support.title")}</h1>
+      <p className="type-body measure mt-2">{s.text("after.help.intro")}</p>
+
+      {customerId ? (
+        <SupportCentre
+          orders={orders}
+          initialOrder={chosen?.id ?? ""}
+          initialLine={line?.id ?? ""}
+          left={quota.left}
+          limit={quota.limit}
+          tickets={tickets}
+          stageLabels={Object.fromEntries(STAGES.map((k) => [k, s.text(`after.stage.${k}`)]))}
+          copy={s.group("support")}
+        />
+      ) : (
+        <div className="mt-6 rounded-panel bg-sage p-6">
+          <h2 className="type-section text-peacock">{s.text("support.guest.title")}</h2>
+          <p className="type-body mt-2">{s.text("support.guest.body")}</p>
+          <ButtonLink href={`/login?next=${encodeURIComponent(here)}`} className="mt-4">
+            {s.text("support.guest.cta")}
+          </ButtonLink>
+        </div>
+      )}
+
+      <h2 className="type-section mt-10 border-t border-field-border pt-6 text-peacock">{s.text("after.help.faq.title")}</h2>
+      <div className="mt-2">
+        {FAQ.map((k) => (
+          <details key={k} className="border-b border-sage py-3">
+            <summary className="type-body min-h-11 cursor-pointer font-semibold text-peacock">{s.text(`after.faq.${k}.q`)}</summary>
+            <p className="type-body measure mt-2">{s.text(`after.faq.${k}.a`)}</p>
+          </details>
+        ))}
+      </div>
+    </Container>
+  );
+}

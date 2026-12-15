@@ -3,9 +3,9 @@ import { cache } from "react";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
-import { mediaUrl } from "@/modules/content/media";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type Picture, type ProductCard } from "./catalogue";
+import { sizeUrl, toPicture } from "./picture";
 import { weaverHref } from "@/modules/content/links";
 
 const stitchingOptions = z.object({
@@ -28,7 +28,8 @@ export type DetailVariant = {
   measurements: Record<string, number> | null;
 };
 
-export type DetailImage = { url: string; alt: string; variantId: string | null };
+/** A gallery picture: the page size, plus the larger sizes for the full-screen and zoom views. */
+export type DetailImage = Picture & { variantId: string | null; fullUrl: string | null; zoomUrl: string | null };
 
 export type ProductDetail = {
   id: string;
@@ -80,7 +81,7 @@ export const getProduct = cache(async (slug: string): Promise<ProductDetail | nu
     where: { ...publicProducts, slug },
     include: {
       variants: { where: { active: true }, orderBy: [{ colour: "asc" }, { createdAt: "asc" }] },
-      images: { where: { isTryOn: false }, orderBy: { position: "asc" } },
+      images: { orderBy: { position: "asc" } },
       weaver: { include: { portfolioItems: { orderBy: { position: "asc" }, take: 1 } } },
       category: { include: { parent: true } },
     },
@@ -105,14 +106,17 @@ export const getProduct = cache(async (slug: string): Promise<ProductDetail | nu
       const m = measurements.safeParse(v.measurements);
       return { id: v.id, sku: v.sku, colour: v.colour, size: v.size, pricePaise: Number(v.pricePaise), measurements: m.success ? m.data : null };
     }),
-    images: p.images.map((i) => ({ url: mediaUrl(i.objectKey), alt: i.altText, variantId: i.variantId })),
+    images: p.images.flatMap((i) => {
+      const pic = toPicture(i, "gallery");
+      return pic ? [{ ...pic, variantId: i.variantId, fullUrl: sizeUrl(i, "fullscreen"), zoomUrl: sizeUrl(i, "zoom") }] : [];
+    }),
     stitching: options?.success ? options.data : null,
     customColours: p.customColourAllowed ? palette.map((t) => t.name) : null,
     maker: p.weaver
       ? {
           name: p.weaver.name, slug: p.weaver.slug, href: weaverHref(p.weaver.slug), location: p.weaver.location,
           state: p.weaver.state, story: p.weaver.story,
-          study: study ? { url: mediaUrl(study.imageKey), alt: study.altText } : null,
+          study: toPicture(study, "homeCard"),
           shopHref: `/products?artisan=${encodeURIComponent(p.weaver.slug)}`,
         }
       : null,

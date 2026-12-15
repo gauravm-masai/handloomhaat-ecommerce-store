@@ -11,6 +11,8 @@ export type Edge = {
   column: string;
   /** a = no action, r = restrict, c = cascade, n = set null, d = set default */
   action: string;
+  /** The column cannot hold null. */
+  required: boolean;
 };
 
 /** Where the reset starts: the catalogue and the things that point at products, variants or weavers. */
@@ -24,7 +26,7 @@ export const ROOT_TABLES = [
   "collection",
   "collection_product",
   // Orders are dummy data in development and point at variants and weavers.
-  "order",
+  "orders",
 ];
 
 /** Never emptied by the reset, whatever the foreign keys say. */
@@ -37,17 +39,18 @@ export const PROTECTED_TABLES = new Set([
 ]);
 
 export async function readEdges(db: PrismaClient): Promise<Edge[]> {
-  const rows = await db.$queryRawUnsafe<{ child: string; parent: string; col: string; action: string }[]>(`
+  const rows = await db.$queryRawUnsafe<{ child: string; parent: string; col: string; action: string; required: boolean }[]>(`
     SELECT c.conrelid::regclass::text AS child,
            c.confrelid::regclass::text AS parent,
            a.attname AS col,
+           a.attnotnull AS required,
            c.confdeltype::text AS action
     FROM pg_constraint c
     JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
     WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace
   `);
   const clean = (name: string) => name.replace(/^"|"$/g, "").replace(/^public\./, "");
-  return rows.map((r) => ({ child: clean(r.child), parent: clean(r.parent), column: r.col, action: r.action }));
+  return rows.map((r) => ({ child: clean(r.child), parent: clean(r.parent), column: r.col, action: r.action, required: r.required }));
 }
 
 export type DeletePlan = {
@@ -55,6 +58,11 @@ export type DeletePlan = {
   order: string[];
   /** Tables whose foreign key to a deleted table will be set to null (rows stay). */
   nulled: { table: string; column: string; parent: string }[];
+  /**
+   * Protected tables that block a delete (a restrict key) and have an optional
+   * column: the link is cleared first, saved in the snapshot, and restored later.
+   */
+  detach: { table: string; column: string; parent: string }[];
   /** Tables with a self-reference, cleared before deleting. */
   selfRefs: { table: string; column: string }[];
 };
@@ -66,12 +74,19 @@ export type DeletePlan = {
  */
 export function planDeletes(edges: Edge[]): DeletePlan {
   const set = new Set(ROOT_TABLES);
+  const detach: DeletePlan["detach"] = [];
   let grew = true;
   while (grew) {
     grew = false;
     for (const e of edges) {
       if (e.action === "n" || e.action === "d") continue;
       if (set.has(e.parent) && !set.has(e.child) && e.child !== e.parent) {
+        if (PROTECTED_TABLES.has(e.child) && (e.action === "r" || e.action === "a") && !e.required) {
+          if (!detach.some((d) => d.table === e.child && d.column === e.column)) {
+            detach.push({ table: e.child, column: e.column, parent: e.parent });
+          }
+          continue;
+        }
         set.add(e.child);
         grew = true;
       }
@@ -100,5 +115,5 @@ export function planDeletes(edges: Edge[]): DeletePlan {
   const nulled = edges
     .filter((e) => (e.action === "n" || e.action === "d") && set.has(e.parent) && !set.has(e.child))
     .map((e) => ({ table: e.child, column: e.column, parent: e.parent }));
-  return { order, nulled, selfRefs };
+  return { order, nulled, detach, selfRefs };
 }

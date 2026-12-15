@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -22,7 +22,7 @@ export function WeaverHero({
       <div className="mx-auto grid max-w-page lg:grid-cols-[53%_47%]">
         {weaver.hero ? (
           <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[28rem]">
-            <Image src={weaver.hero.url} alt={weaver.hero.alt} fill priority sizes="(min-width: 1024px) 53vw, 100vw" className="object-cover object-[50%_40%]" />
+            <Image src={weaver.hero.url} srcSet={weaver.hero.srcSet} alt={weaver.hero.alt} fill priority sizes="(min-width: 1024px) 53vw, 100vw" className="object-cover object-[50%_40%]" />
           </div>
         ) : null}
         <div className={cn("flex flex-col justify-center gap-3 px-4 py-8 sm:px-8 lg:px-12 lg:py-12", !weaver.hero && "lg:col-span-2")}>
@@ -103,7 +103,7 @@ function WidePiece({ card, view }: { card: Card; view: string }) {
   return (
     <Link href={card.href} className="grid items-center gap-4 text-ink no-underline sm:grid-cols-[48%_1fr] sm:gap-6">
       <div className="relative aspect-[4/5] overflow-hidden rounded-panel bg-sage">
-        {card.image ? <Image src={card.image.url} alt={card.image.alt} fill sizes="(min-width: 768px) 24vw, 94vw" className="object-cover" /> : null}
+        {card.image ? <Image src={card.image.url} srcSet={card.image.srcSet} alt={card.image.alt} fill sizes="(min-width: 768px) 24vw, 94vw" className="object-cover" /> : null}
       </div>
       <div className="flex flex-col gap-1.5">
         <p className="type-label font-semibold uppercase tracking-widest text-madder">{[card.weave, card.state].filter(Boolean).join(" · ")}</p>
@@ -131,7 +131,7 @@ export function WeaverCraft({
       <div className={cn("mx-auto grid max-w-page", picture && "lg:grid-cols-[1fr_1.2fr]")}>
         {picture ? (
           <ViewerButton index={0} label={copy.enlargeLabel} className="relative block aspect-[5/4] w-full lg:aspect-auto lg:min-h-80">
-            <Image src={picture.url} alt={picture.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            <Image src={picture.url} srcSet={picture.srcSet} alt={picture.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
             <span className="type-label absolute bottom-4 right-4 rounded-control bg-ivory px-3 py-2 text-peacock">{copy.enlarge}</span>
           </ViewerButton>
         ) : null}
@@ -185,7 +185,7 @@ export function WeaverWork({
             <li key={`${slide.kind}-${slide.url}`} className={cn(i === 0 && "col-span-2 lg:col-span-1")}>
               <ViewerButton index={i} label={copy.open.replace("{title}", title)} className="group flex w-full flex-col gap-2">
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-panel bg-sage">
-                  <Image src={slide.url} alt={slide.alt} fill sizes="(min-width: 1024px) 30vw, 46vw" className="object-cover" />
+                  <Image src={slide.url} srcSet={slide.srcSet} alt={slide.alt} fill sizes="(min-width: 1024px) 30vw, 46vw" className="object-cover" />
                 </span>
                 <span className="type-label text-ink group-hover:underline">{title}</span>
               </ViewerButton>

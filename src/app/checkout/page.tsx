@@ -7,6 +7,7 @@ import { getShopperId } from "@/lib/session";
 import { stitchingSummary } from "@/modules/cart/config";
 import { getCheckoutPage } from "@/modules/checkout/service";
 import { mediaUrl } from "@/modules/content/media";
+import { thumbnailSrcSet } from "@/modules/storefront/picture";
 import { getStrings } from "@/modules/content/strings";
 
 // Private and priced on every request.
@@ -25,6 +26,7 @@ export default async function CheckoutPage() {
     id: l.cartLineId,
     name: l.name,
     imageUrl: l.imageKey ? mediaUrl(l.imageKey) : null,
+    imageSrcSet: l.imageKey ? thumbnailSrcSet(l.imageKey) : undefined,
     colour: l.colour,
     size: l.size,
     stitching: stitchingSummary(l.config.stitching),

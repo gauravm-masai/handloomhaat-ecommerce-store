@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
-import { mediaUrl } from "@/modules/content/media";
+import { toPicture } from "./picture";
 import { getCatalogue, type Picture, type ProductCard } from "./catalogue";
 import { getRelatedMakers, type DirectoryEntry } from "./directory";
 
@@ -45,7 +45,7 @@ export const getWeaver = cache(async (slug: string): Promise<WeaverProfile | nul
       state: true,
       specialities: true,
       story: true,
-      portfolioItems: { orderBy: { position: "asc" }, select: { imageKey: true, altText: true, caption: true } },
+      portfolioItems: { orderBy: { position: "asc" }, select: { baseKey: true, kinds: true, altText: true, caption: true } },
     },
   });
   if (!weaver) return null;
@@ -62,12 +62,10 @@ export const getWeaver = cache(async (slug: string): Promise<WeaverProfile | nul
     : [];
   const noted = products.map((p) => ({ p, f: facts.find((f) => f.id === p.id) })).find(({ f }) => f && (f.technique || f.process));
 
-  const portfolio: Slide[] = weaver.portfolioItems.map((i) => ({
-    url: mediaUrl(i.imageKey),
-    alt: i.altText,
-    title: i.caption ?? i.altText,
-    kind: "portfolio",
-  }));
+  const portfolio: Slide[] = weaver.portfolioItems.flatMap((i) => {
+    const pic = toPicture(i, "gallery");
+    return pic ? [{ ...pic, title: i.caption ?? i.altText, kind: "portfolio" as const }] : [];
+  });
   const first = portfolio[0];
 
   return {
@@ -78,7 +76,7 @@ export const getWeaver = cache(async (slug: string): Promise<WeaverProfile | nul
     state: weaver.state,
     specialities: weaver.specialities,
     story: weaver.story,
-    hero: first ? { url: first.url, alt: first.alt } : null,
+    hero: first ? { url: first.url, alt: first.alt, srcSet: first.srcSet } : null,
     products,
     portfolio,
     catalogueViews: products.flatMap((p) =>

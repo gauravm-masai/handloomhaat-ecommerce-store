@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -129,7 +129,7 @@ export function MakerPanel({ maker, copy }: { maker: NonNullable<ProductDetail["
       <Container className="grid gap-6 py-10 md:grid-cols-2 md:items-center lg:py-14">
         {maker.study ? (
           <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-parchment">
-            <Image src={maker.study.url} alt={maker.study.alt} fill sizes="(min-width: 768px) 45vw, 94vw" className="object-cover" />
+            <Image src={maker.study.url} srcSet={maker.study.srcSet} alt={maker.study.alt} fill sizes="(min-width: 768px) 45vw, 94vw" className="object-cover" />
           </div>
         ) : null}
         <div className="flex flex-col items-start gap-3">

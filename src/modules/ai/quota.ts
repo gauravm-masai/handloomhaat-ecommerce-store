@@ -1,0 +1,52 @@
+import "server-only";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+
+export const DEFAULT_SHARED_DAILY_LIMIT = 20;
+
+const IST_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+/** The India calendar day, as a date with no time of day. The allowance renews at midnight India time. */
+export const istDate = (now: Date) => new Date(`${IST_DAY.format(now)}T00:00:00Z`);
+
+export async function getSharedLimit(): Promise<number> {
+  const row = await getDb().setting.findUnique({ where: { key: "ai.sharedDailyLimit" }, select: { value: true } });
+  const parsed = z.number().int().min(0).max(1000).safeParse(row?.value);
+  return parsed.success ? parsed.data : DEFAULT_SHARED_DAILY_LIMIT;
+}
+
+export type Reservation = { ok: true; used: number; limit: number } | { ok: false; reason: "LIMIT"; limit: number };
+
+/**
+ * Takes one message from the shopper's shared daily allowance (support chat,
+ * stylist and image search share 20) before the AI is called. The shopper's row
+ * is held while counting, so two requests at once cannot both take the last one.
+ * The same request key never takes two. A failed call gives it back.
+ */
+export async function reserve(customerId: string, requestKey: string, now: Date = new Date()): Promise<Reservation> {
+  const limit = await getSharedLimit();
+  const day = istDate(now);
+  return getDb().$transaction(async (tx): Promise<Reservation> => {
+    await tx.$queryRaw`SELECT id FROM customer WHERE id = ${customerId}::uuid FOR UPDATE`;
+    const used = await tx.aiUsage.count({ where: { customerId, bucket: "SHARED", istDate: day, status: { in: ["RESERVED", "SETTLED"] } } });
+    const same = await tx.aiUsage.findUnique({ where: { customerId_requestKey: { customerId, requestKey } } });
+    if (same) return { ok: true, used, limit };
+    if (used >= limit) return { ok: false, reason: "LIMIT", limit };
+    await tx.aiUsage.create({ data: { customerId, requestKey, bucket: "SHARED", istDate: day } });
+    return { ok: true, used: used + 1, limit };
+  });
+}
+
+export const settle = (customerId: string, requestKey: string) =>
+  getDb().aiUsage.updateMany({ where: { customerId, requestKey, status: "RESERVED" }, data: { status: "SETTLED" } });
+
+export const release = (customerId: string, requestKey: string) =>
+  getDb().aiUsage.updateMany({ where: { customerId, requestKey, status: "RESERVED" }, data: { status: "RELEASED" } });
+
+/** Messages left today, for display. */
+export async function remainingToday(customerId: string, now: Date = new Date()): Promise<{ left: number; limit: number }> {
+  const [limit, used] = await Promise.all([
+    getSharedLimit(),
+    getDb().aiUsage.count({ where: { customerId, bucket: "SHARED", istDate: istDate(now), status: { in: ["RESERVED", "SETTLED"] } } }),
+  ]);
+  return { left: Math.max(0, limit - used), limit };
+}

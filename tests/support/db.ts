@@ -14,10 +14,29 @@ export function testDb(): PrismaClient {
 
 /** Removes a test shopper and everything they bought. Orders are protected from deletion, so they go first, in order. */
 export async function purgeShopper(db: PrismaClient, customerId: string) {
+  // Support: tickets, their messages, files and ratings, then chats and the allowance.
+  const tickets = (await db.ticket.findMany({ where: { customerId }, select: { id: true } })).map((t) => t.id);
+  await db.supportRating.deleteMany({ where: { ticketId: { in: tickets } } });
+  await db.ticketAttachment.deleteMany({ where: { ticketId: { in: tickets } } });
+  await db.ticketMessage.deleteMany({ where: { ticketId: { in: tickets } } });
+  await db.ticket.deleteMany({ where: { customerId } });
+  const chats = (await db.chatConversation.findMany({ where: { customerId }, select: { id: true } })).map((c) => c.id);
+  await db.chatMessage.deleteMany({ where: { conversationId: { in: chats } } });
+  await db.chatConversation.deleteMany({ where: { customerId } });
+  await db.aiUsage.deleteMany({ where: { customerId } });
   const customer = await db.customer.findUnique({ where: { id: customerId }, select: { email: true } });
   const orders = (await db.order.findMany({ where: { customerId }, select: { id: true } })).map((o) => o.id);
   await db.orderEvent.deleteMany({ where: { orderId: { in: orders } } });
   await db.invoice.deleteMany({ where: { orderId: { in: orders } } });
+  const items = (await db.orderItem.findMany({ where: { orderId: { in: orders } }, select: { id: true } })).map((i) => i.id);
+  // Exchanges make orders of their own, linked to the returns of the first.
+  const returns = (await db.returnRequest.findMany({ where: { orderItemId: { in: items } }, select: { id: true } })).map((r) => r.id);
+  await db.exchangeLink.deleteMany({ where: { returnRequestId: { in: returns } } });
+  await db.returnEvidence.deleteMany({ where: { returnRequestId: { in: returns } } });
+  await db.refundLine.deleteMany({ where: { orderItemId: { in: items } } });
+  await db.refundRequest.deleteMany({ where: { orderId: { in: orders } } });
+  await db.returnRequest.deleteMany({ where: { id: { in: returns } } });
+  await db.productionJob.deleteMany({ where: { orderItemId: { in: items } } });
   await db.orderItem.deleteMany({ where: { orderId: { in: orders } } });
   await db.order.deleteMany({ where: { customerId } });
   const attempts = (await db.checkoutAttempt.findMany({ where: { customerId }, select: { id: true } })).map((a) => a.id);

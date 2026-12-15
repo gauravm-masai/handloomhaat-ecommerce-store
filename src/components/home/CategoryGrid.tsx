@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { pluralise, type Plural } from "@/lib/plural";
@@ -18,7 +18,7 @@ export function CategoryGrid({ tiles, copy }: { tiles: CategoryTile[]; copy: Cop
           <li key={tile.href}>
             <Link href={tile.href} className="group relative block aspect-[4/5] overflow-hidden rounded-panel bg-sage no-underline lg:aspect-auto lg:h-full lg:min-h-96">
               {tile.image ? (
-                <Image src={tile.image.url} alt="" fill sizes="(min-width: 1024px) 30vw, 46vw" className="object-cover transition-transform duration-150 group-hover:scale-[1.02]" />
+                <Image src={tile.image.url} srcSet={tile.image.srcSet} alt="" fill sizes="(min-width: 1024px) 30vw, 46vw" className="object-cover transition-transform duration-150 group-hover:scale-[1.02]" />
               ) : null}
               <span className="absolute inset-x-0 bottom-0 flex flex-col bg-ivory p-4">
                 <span className="type-body font-semibold text-peacock">{tile.name}</span>

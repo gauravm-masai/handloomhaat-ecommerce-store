@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
@@ -29,6 +29,7 @@ export async function AuthPage({ title, intro, children }: { title: string; intr
       <figure className="relative isolate m-0 h-[clamp(120px,21vh,205px)] bg-peacock text-ivory min-[821px]:h-auto">
         <Image
           src={editorial.imageUrl}
+          srcSet={editorial.imageSrcSet}
           alt={editorial.alt}
           fill
           priority

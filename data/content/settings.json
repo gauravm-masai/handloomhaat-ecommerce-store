@@ -8,5 +8,7 @@
   { "key": "tax.gstBps", "value": 1800 },
   { "key": "listing.priceBoundsInr", "value": [2000, 5000, 10000] },
   { "key": "listing.pageSize", "value": 24 },
-  { "key": "privacy.eraseAfterYears", "value": 8 }
+  { "key": "privacy.eraseAfterYears", "value": 8 },
+  { "key": "fulfilment.packingWaitMinutes", "value": 10 },
+  { "key": "ai.sharedDailyLimit", "value": 20 }
 ]

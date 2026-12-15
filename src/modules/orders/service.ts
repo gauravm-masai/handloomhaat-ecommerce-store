@@ -1,0 +1,172 @@
+import "server-only";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
+import { addressSchema, MEASUREMENT_FIELDS, PAYMENT_METHODS, type AddressData } from "@/modules/checkout/contracts";
+import { orderLabel } from "@/modules/checkout/service";
+import { mediaUrl } from "@/modules/content/media";
+import { advanceOrder } from "@/modules/fulfilment/service";
+import { cancelBlock, stageOf, type CancelBlock, type ShippingStatus, type Stage } from "@/modules/fulfilment/rules";
+import { advanceReturnsFor } from "@/modules/returns/advance";
+import { thumbnailSrcSet } from "@/modules/storefront/picture";
+
+const IST = "Asia/Kolkata";
+const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: IST, ...opts }).format(d);
+const dateLabel = (d: Date) => fmt(d, { day: "numeric", month: "long", year: "numeric" });
+
+export type RefundState = "REQUESTED" | "PENDING_REVIEW" | "PROCESSING" | "COMPLETED" | "DECLINED";
+
+export type TrackedLine = {
+  id: string;
+  name: string;
+  weaverName: string;
+  weave: string;
+  state: string;
+  /** Colour, size, stitching and custom colour, as the shopper chose them. */
+  details: string[];
+  quantity: number;
+  /** Saved with the order, in inches, in the order of the form. */
+  measurements: { key: string; inches: string }[] | null;
+  amountPaise: number;
+  imageUrl: string | null;
+  imageSrcSet?: string;
+  customised: boolean;
+  cancelled: boolean;
+  /** Null when the line can be cancelled now. */
+  cancelBlock: CancelBlock | null;
+  refund: { status: RefundState; amountPaise: number } | null;
+  /** What the returns page can do for this line: start a request, or show the one that exists. */
+  returnAction: "START" | "VIEW" | null;
+};
+
+export type TrackedOrder = {
+  id: string;
+  number: string;
+  stage: Stage;
+  /** The stages to draw, in order, ending at the one reached. */
+  steps: Stage[];
+  placedLabel: string;
+  etaLabel: string;
+  deliveredLabel: string | null;
+  isFinished: boolean;
+  lines: TrackedLine[];
+  /** All lines can be cancelled together. */
+  canCancelAll: boolean;
+  summary: { subtotalPaise: number; stitchingPaise: number; colourPaise: number; totalPaise: number; taxPaise: number };
+  payment: { method: (typeof PAYMENT_METHODS)[number] } | null;
+  delivery: AddressData;
+  invoiceNumber: string | null;
+  /** The order this one replaces, when it is an exchange. */
+  replacementFor: string | null;
+};
+
+export type OrderChoice = { id: string; number: string; stage: Stage };
+
+const snapshot = z.object({ delivery: addressSchema, billing: addressSchema.nullable() });
+const itemConfig = lineConfigSchema.extend({ measurements: z.record(z.string(), z.number()).nullable().optional() });
+const itemProduct = z.object({ colour: z.string(), size: z.string(), imageKey: z.string().nullable() });
+
+/** The shopper's orders, newest first, with the stage each has reached. */
+export async function listOrders(customerId: string, now: Date = new Date()): Promise<OrderChoice[]> {
+  const db = getDb();
+  const due = await db.order.findMany({ where: { customerId, nextDueAt: { lte: now }, status: { in: ["PLACED", "PACKED", "SHIPPED"] } }, select: { id: true } });
+  for (const { id } of due) await advanceOrder(id, now);
+  await advanceReturnsFor(customerId, now);
+  const rows = await db.order.findMany({
+    where: { customerId },
+    orderBy: [{ confirmedAt: "desc" }, { id: "asc" }],
+    select: { id: true, orderNumber: true, status: true, events: { where: { type: "PACKING_STARTED" }, select: { id: true } }, items: { select: { productionJob: { select: { state: true } } } } },
+    take: 100,
+  });
+  return rows.map((o) => ({
+    id: o.id,
+    number: orderLabel(o.orderNumber),
+    stage: stageOf({ status: o.status as ShippingStatus, packingStarted: o.events.length > 0, jobs: o.items.flatMap((i) => (i.productionJob ? [i.productionJob.state] : [])) }),
+  }));
+}
+
+/**
+ * One order for tracking, only for the shopper who placed it. Reading it brings
+ * that order's shipping steps up to date (and no other order's). Someone else's
+ * order, or an invented ID, is simply not found.
+ */
+export async function getTracking(customerId: string, orderId: string, now: Date = new Date()): Promise<TrackedOrder | null> {
+  if (!z.uuid().safeParse(orderId).success) return null;
+  const db = getDb();
+  if (!(await db.order.findFirst({ where: { id: orderId, customerId }, select: { id: true } }))) return null;
+  await advanceOrder(orderId, now);
+  await advanceReturnsFor(customerId, now);
+
+  const order = await db.order.findFirst({
+    where: { id: orderId, customerId },
+    include: {
+      items: { orderBy: { lineNumber: "asc" }, include: { productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { include: { refundRequest: { select: { status: true } } } } } },
+      events: { where: { type: { in: ["PACKING_STARTED", "DELIVERED"] } }, select: { type: true, occurredAt: true } },
+      invoice: { select: { invoiceNumber: true, taxPaise: true } },
+      checkoutAttempt: { include: { payments: { where: { outcome: "SUCCESS" }, take: 1 } } },
+      exchangeLinks: { select: { originalOrderItem: { select: { order: { select: { orderNumber: true } } } } }, take: 1 },
+    },
+  });
+  const addresses = order ? snapshot.safeParse(order.addressSnapshot) : null;
+  if (!order || !addresses?.success) return null;
+
+  const packingStarted = order.events.some((e) => e.type === "PACKING_STARTED");
+  const status = order.status as ShippingStatus;
+  const jobs = order.items.flatMap((i) => (i.productionJob ? [i.productionJob.state] : []));
+  const stage = stageOf({ status, packingStarted, jobs });
+  const delivered = order.events.find((e) => e.type === "DELIVERED");
+  const facts = { status, packingStarted, nextDueAt: order.nextDueAt };
+
+  const lines: TrackedLine[] = order.items.map((item) => {
+    const config = itemConfig.safeParse(item.configSnapshot);
+    const measured = config.success ? config.data.measurements : null;
+    const product = itemProduct.safeParse(item.productSnapshot);
+    const refund = item.refundLines[0];
+    return {
+      id: item.id,
+      name: item.productName,
+      weaverName: item.weaverName,
+      weave: item.weave,
+      state: item.state,
+      details: [product.success ? product.data.colour : "", product.success ? product.data.size : "", config.success ? stitchingSummary(config.data.stitching) : "", config.success ? (config.data.customColour ?? "") : ""].filter(Boolean),
+      quantity: item.quantity,
+      measurements: measured ? MEASUREMENT_FIELDS.filter((f) => f.key in measured).map((f) => ({ key: f.key, inches: (measured[f.key] / 4).toString() })) : null,
+      amountPaise: Number(item.paidPaise),
+      imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
+      imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
+      customised: item.customised,
+      cancelled: item.cancelledQuantity >= item.quantity,
+      cancelBlock: cancelBlock(facts, item, now),
+      returnAction: item.returnRequests.length > 0 ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "START" : null,
+      refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(item.paidPaise) } : null,
+    };
+  });
+
+  const made = jobs.length > 0;
+  const steps: Stage[] = ["PLACED", ...(made ? (["BEING_MADE"] as const) : []), ...(stage === "READY" ? (["READY"] as const) : []), "PACKING", "PACKED", "SHIPPED", "DELIVERED"];
+  const paid = order.checkoutAttempt.payments[0];
+
+  return {
+    id: order.id,
+    number: orderLabel(order.orderNumber),
+    stage,
+    steps,
+    placedLabel: dateLabel(order.confirmedAt),
+    etaLabel: fmt(order.promisedDate, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    deliveredLabel: delivered ? dateLabel(delivered.occurredAt) : null,
+    isFinished: stage === "DELIVERED" || stage === "CANCELLED",
+    lines,
+    canCancelAll: lines.length > 1 && lines.every((l) => l.cancelBlock === null),
+    summary: {
+      subtotalPaise: order.items.reduce((s, i) => s + Number(i.unitPricePaise) * i.quantity, 0),
+      stitchingPaise: order.items.reduce((s, i) => s + Number(i.stitchingPaise), 0),
+      colourPaise: order.items.reduce((s, i) => s + Number(i.colourPaise), 0),
+      totalPaise: Number(order.totalPaise),
+      taxPaise: Number(order.invoice?.taxPaise ?? 0),
+    },
+    payment: paid ? { method: paid.method } : null,
+    delivery: addresses.data.delivery,
+    invoiceNumber: order.invoice?.invoiceNumber ?? null,
+    replacementFor: order.exchangeLinks[0] ? orderLabel(order.exchangeLinks[0].originalOrderItem.order.orderNumber) : null,
+  };
+}

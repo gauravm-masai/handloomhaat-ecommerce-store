@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import { Container } from "@/components/ui/Container";
 import type { Picture } from "@/modules/storefront/catalogue";
 
@@ -10,6 +10,7 @@ export function ListingBanner({ label, title, subtitle, image }: { label: string
         {image ? (
           <Image
             src={image.url}
+            srcSet={image.srcSet}
             alt=""
             fill
             priority

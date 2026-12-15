@@ -15,6 +15,8 @@ export type StoredObject = { key: string; size: number };
 export interface MediaStorage {
   /** The objects directly inside a folder (not its sub-folders). */
   list(bucket: Bucket, folder: string): Promise<StoredObject[]>;
+  /** The names of the sub-folders directly inside a folder ("" is the bucket root). */
+  folders(bucket: Bucket, folder: string): Promise<string[]>;
   /** Every object under a prefix, however deep. */
   walk(bucket: Bucket, prefix: string): Promise<StoredObject[]>;
   upload(bucket: Bucket, key: string, bytes: Buffer, contentType: string): Promise<void>;
@@ -73,6 +75,11 @@ export function createSupabaseStorage(): MediaStorage {
     async list(bucket, folder) {
       const items = await listAll(bucket, folder);
       return items.filter((item) => item.id !== null).map((item) => ({ key: `${folder}/${item.name}`, size: sizeOf(item.metadata) }));
+    },
+
+    async folders(bucket, folder) {
+      const items = await listAll(bucket, folder);
+      return items.filter((item) => item.id === null).map((item) => item.name);
     },
 
     async walk(bucket, prefix) {

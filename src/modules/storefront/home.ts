@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { categoryHref, parseTermRef, termHref, termPageHref, weaverHref, type TermKind } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
+import { toPicture } from "./picture";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type CatalogueEntry, type Picture, type ProductCard } from "./catalogue";
 
@@ -253,7 +254,7 @@ export async function getMakerStory(): Promise<MakerStory | null> {
       location: weaver.location,
       state: weaver.state,
       story: weaver.story,
-      image: study ? { url: mediaUrl(study.imageKey), alt: study.altText } : null,
+      image: toPicture(study, "homeCard"),
       href: weaverHref(weaver.slug),
     };
   }

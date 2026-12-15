@@ -10,9 +10,11 @@ export type RelinkReport = {
   heroSlides: { linked: number; unresolved: string[] };
   staff: { linked: number; unresolved: string[] };
   offers: { linked: number; unresolved: string[] };
+  /** Rules put back after the links were restored; any that failed are listed. */
+  checks: { restored: string[]; failed: string[] };
 };
 
-export async function relink(db: PrismaClient, snapshot: Pick<Snapshot, "heroSlides" | "staffWeaverLinks" | "offerProducts" | "offerCollections">): Promise<RelinkReport> {
+export async function relink(db: PrismaClient, snapshot: Pick<Snapshot, "checks" | "heroSlides" | "staffWeaverLinks" | "offerProducts" | "offerCollections">): Promise<RelinkReport> {
   const products = new Map((await db.product.findMany({ select: { id: true, code: true } })).map((p) => [p.code, p.id]));
   const weavers = new Map((await db.weaver.findMany({ select: { id: true, code: true } })).map((w) => [w.code, w.id]));
   const collections = new Map((await db.collection.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]));
@@ -21,6 +23,7 @@ export async function relink(db: PrismaClient, snapshot: Pick<Snapshot, "heroSli
     heroSlides: { linked: 0, unresolved: [] },
     staff: { linked: 0, unresolved: [] },
     offers: { linked: 0, unresolved: [] },
+    checks: { restored: [], failed: [] },
   };
 
   for (const slide of snapshot.heroSlides) {
@@ -71,6 +74,14 @@ export async function relink(db: PrismaClient, snapshot: Pick<Snapshot, "heroSli
       update: {},
     });
     report.offers.linked += 1;
+  }
+  for (const c of snapshot.checks ?? []) {
+    try {
+      await db.$executeRawUnsafe(`ALTER TABLE "${c.table}" ADD CONSTRAINT "${c.name}" ${c.def}`);
+      report.checks.restored.push(`${c.table}.${c.name}`);
+    } catch {
+      report.checks.failed.push(`${c.table}.${c.name} (some rows still break the rule)`);
+    }
   }
   return report;
 }

@@ -1,11 +1,6 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import sharp from "sharp";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { PRODUCT_COLUMNS } from "@/modules/catalog/import/columns";
 import { readCsv } from "@/modules/catalog/import/csv";
-import { checkImages, createFolderImages } from "@/modules/catalog/import/images";
 import { rupeesToPaise, toQuarterInches } from "@/modules/catalog/import/numbers";
 import { buildPlan } from "@/modules/catalog/import/plan";
 import { slugify } from "@/modules/catalog/import/slug";
@@ -197,61 +192,5 @@ describe("buildPlan: rows that must be rejected", () => {
     expect(reasons(repeated)).toMatch(/weaver_code is repeated, first used on row 2/);
     const alt = plan([productRow()], [weaverRow({ portfolio_alt_texts: "" })]);
     expect(reasons(alt)).toMatch(/portfolio_alt_texts: 0 texts for 1 images/);
-  });
-});
-
-describe("images", () => {
-  let folder: string | undefined;
-  afterAll(async () => {
-    if (folder) await rm(folder, { recursive: true, force: true });
-  });
-
-  async function setup() {
-    folder = await mkdtemp(path.join(tmpdir(), "catalog-test-"));
-    const jpeg = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#a33" } }).jpeg().toBuffer();
-    const png = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#33a" } }).png().toBuffer();
-    const tiny = await sharp({ create: { width: 50, height: 50, channels: 3, background: "#333" } }).jpeg().toBuffer();
-    await writeFile(path.join(folder, "ok.jpg"), jpeg);
-    await writeFile(path.join(folder, "liar.jpg"), png); // a PNG named .jpg
-    await writeFile(path.join(folder, "junk.jpg"), "not a picture");
-    await writeFile(path.join(folder, "tiny.jpg"), tiny);
-    await writeFile(path.join(folder, "huge.jpg"), Buffer.concat([jpeg, Buffer.alloc(3 * 1024 * 1024)]));
-    return createFolderImages(folder);
-  }
-
-  it("measures the real picture, not the file name", async () => {
-    const images = await setup();
-    expect(await images.inspect("ok.jpg")).toEqual({ ok: true, contentType: "image/jpeg" });
-    expect(await images.inspect("missing.jpg")).toMatchObject({ ok: false, reason: expect.stringMatching(/not found/) });
-    expect(await images.inspect("junk.jpg")).toMatchObject({ ok: false, reason: expect.stringMatching(/not a readable image/) });
-    expect(await images.inspect("liar.jpg")).toMatchObject({ ok: false, reason: expect.stringMatching(/picture is png/) });
-    expect(await images.inspect("tiny.jpg")).toMatchObject({ ok: false, reason: expect.stringMatching(/pixels/) });
-    expect(await images.inspect("huge.jpg")).toMatchObject({ ok: false });
-  });
-
-  it("drops a product with a missing picture and reports the file", async () => {
-    const images = await setup();
-    const good = productRow({ image_files: "ok.jpg", image_alt_texts: "", try_on_image_file: "ok.jpg" });
-    const bad = productRow({ product_code: "PT2", sku: "PT2-A", image_files: "gone.jpg", image_alt_texts: "", try_on_image_file: "gone.jpg" });
-    const checked = await checkImages(
-      plan([good, bad], [weaverRow({ portfolio_image_files: "ok.jpg", portfolio_alt_texts: "x", portfolio_captions: "" })]),
-      images,
-    );
-    expect(checked.products.map((p) => p.code)).toEqual(["PT1"]);
-    expect(checked.rejectedProducts).toEqual(["PT2"]);
-    expect(reasons(checked)).toMatch(/gone.jpg not found in the images folder/);
-  });
-
-  it("drops a weaver with a bad portfolio picture and the products that depend on it", async () => {
-    const images = await setup();
-    const checked = await checkImages(
-      plan([productRow({ image_files: "ok.jpg", image_alt_texts: "", try_on_image_file: "ok.jpg" })], [
-        weaverRow({ portfolio_image_files: "junk.jpg" }),
-      ]),
-      images,
-    );
-    expect(checked.weavers).toEqual([]);
-    expect(checked.products).toEqual([]);
-    expect(checked.rejectedWeavers).toEqual(["WT1"]);
   });
 });
