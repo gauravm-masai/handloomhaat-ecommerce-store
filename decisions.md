@@ -491,3 +491,40 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - The starter descriptions in `data/content/terms.json` are my wording for review. Nothing about a real maker is claimed.
 - Marker positions come from each state's weaving centre (`data/content/map.json`) placed by a straight scale onto the outline; they say "around here", not exact location. Menu pictures reuse hero pictures until you supply others.
 - The product card has no wishlist or quick view yet; both need features that are not built.
+
+## 15 Dec 2026: cart
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Sign-in for the cart | Build the cart now with a stand-in for sign-in. Real sign-in is a later item. |
+
+### Claude's choices filling gaps, for my review
+
+- The stand-in (`src/lib/session.ts`) gives everyone one shared demo shopper, and only when `ALLOW_DEMO_SHOPPER=1` is set in a local env file. Without it (the live site) guests are sent to a placeholder `/login`, so no two visitors share a bag. Replace `getShopperId` when sign-in is built.
+- One line holds up to 10 units. It is a typing-mistake guard, not a stock count.
+- A line keeps its blouse choices and custom colour. Measurements are saved when the measurements item is built; the cart page does not ask for them yet.
+- Not in this build, from the cart wireframe: edit dialog, undo, saved items, suggestions, stylist entry, live two-tab updates. Checkout is shown disabled.
+- The cart shows the saved base price against today's price and warns when they differ.
+
+## 15 Dec 2026: checkout
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Approach | Build checkout the same way as the cart: one item, sign-in still stubbed. |
+
+### Claude's choices filling gaps, for my review
+
+- Measurements are asked for at checkout, one set for each stitched cart line, and frozen on the order item. The cart does not hold them yet, so two lines of the same saree with the same blouse choices but different measurements are not possible (they merge into one line). A saved-profile picker is not built.
+- A sleeveless blouse is not asked for sleeve length or upper arm. The short hints beside each measurement are my wording.
+- Checkout is one page, not steps: address, measurements, gifting, payment, with the summary beside it.
+- Paying first freezes the reviewed price as a checkout attempt, then takes the payment. If the bag, a price, or the GST setting changed in between, the shopper is asked to review again and nothing is charged. A failed payment is recorded and the bag stays. Each payment try has its own reference; the same reference never pays twice.
+- The simulator asks the shopper to pick "Payment succeeds" or "Payment fails". No card or bank details are collected.
+- GST is a setting `tax.gstBps` (1800). The included tax is the order total x 18/118 to the nearest rupee, then shared across lines.
+- Order numbers read `HH-000123` and invoices `INV-2026-000123`, both from the order's own number.
+- The invoice is a web page (use Print to save a PDF). It reads only its own saved copy and is always priced, even when gift packaging hides prices.
+- The Mail Outbox gets one `order-confirmation` message per order. No screen reads it yet.
+- Not in this build: offers, codes, points, gift coupons, "Use my location", production jobs and the packing timer (orders stay "Order placed"), the order history list, PDF invoices, live updates.

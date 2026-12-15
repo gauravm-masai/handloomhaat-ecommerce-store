@@ -1,0 +1,57 @@
+// The rules of a cart line that need no database: what a line's choices are,
+// when two lines are "the same", and what one line costs. Pure, so the server
+// and the tests use exactly the same code.
+
+import { z } from "zod";
+import { quote, type PricingPolicy, type Quote } from "@/modules/pricing/quote";
+
+/** Most units of one line. A guard against typing mistakes, not a stock count: ready items never run out. */
+export const MAX_QUANTITY = 10;
+
+export const STITCH_KEYS = ["designs", "necklines", "sleeves", "linings"] as const;
+
+/** The blouse choices a shopper made. A key is missing when the product offers no choice for it. */
+export const stitchChoiceSchema = z.object({
+  designs: z.string().max(80).optional(),
+  necklines: z.string().max(80).optional(),
+  sleeves: z.string().max(80).optional(),
+  linings: z.string().max(80).optional(),
+});
+export type StitchChoice = z.infer<typeof stitchChoiceSchema>;
+
+/** What is saved with a line (`cart_line.config_snapshot`). Measurements join it in the measurements build. */
+export const lineConfigSchema = z.object({
+  stitching: stitchChoiceSchema.nullable(),
+  customColour: z.string().max(80).nullable(),
+});
+export type LineConfig = z.infer<typeof lineConfigSchema>;
+
+const normal = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * The same choices always give the same key, so adding the same saree twice
+ * adds to one line, while a different blouse design or colour is a new line.
+ * The variant is not in the key: the table's unique rule pairs it with the key.
+ */
+export function configKey(config: LineConfig): string {
+  const parts: string[] = [];
+  if (config.stitching) {
+    parts.push(`stitch:${STITCH_KEYS.map((k) => `${k}=${normal(config.stitching?.[k] ?? "")}`).join(",")}`);
+  }
+  if (config.customColour) parts.push(`colour:${normal(config.customColour)}`);
+  return parts.join("|") || "plain";
+}
+
+/** The blouse choices as one readable line, for example "Princess cut, Round neck". */
+export function stitchingSummary(stitching: StitchChoice | null): string {
+  if (!stitching) return "";
+  return STITCH_KEYS.map((k) => stitching[k]).filter(Boolean).join(", ");
+}
+
+export type LinePrice = { quote: Quote; unitPaise: number; totalPaise: number };
+
+/** One unit with its fees, and the line total. Stitching and custom colour are charged for every unit. */
+export function priceLine(variantPricePaise: number, config: LineConfig, quantity: number, policy: PricingPolicy): LinePrice {
+  const q = quote(variantPricePaise, { stitching: config.stitching !== null, customColour: config.customColour !== null }, policy);
+  return { quote: q, unitPaise: q.totalPaise, totalPaise: q.totalPaise * quantity };
+}

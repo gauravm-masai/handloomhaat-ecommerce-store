@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
+import { addToBag as saveToBag } from "@/modules/cart/actions";
 import { quoteProduct, type QuoteResult } from "@/modules/pricing/actions";
 import { isIndianPin, quote as priceOf, type PricingPolicy } from "@/modules/pricing/quote";
 import type { DetailImage, DetailVariant, StitchingOptions } from "@/modules/storefront/product";
@@ -78,6 +81,9 @@ export function ProductDetailView({
   const [failed, setFailed] = useState(false);
   const [warning, setWarning] = useState("");
   const [notice, setNotice] = useState("");
+  const [added, setAdded] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const router = useRouter();
   const [guide, setGuide] = useState(false);
   const latest = useRef(0);
   const firstSize = useRef<HTMLButtonElement>(null);
@@ -143,7 +149,7 @@ export function ProductDetailView({
     setPinError(!valid);
     if (valid) void ask({ ...settings(), pin });
   }
-  function addToBag() {
+  async function addToBag() {
     if (needsSize && !chosen) {
       setNotice("");
       setWarning(t("size.required"));
@@ -156,9 +162,26 @@ export function ProductDetailView({
       customRef.current?.focus();
       return;
     }
-    // Sign-in and the bag are the next build; until then a valid choice is confirmed, not saved.
     setWarning("");
-    setNotice(t("add.unavailable"));
+    setNotice("");
+    setAdded(false);
+    setAdding(true);
+    // The server prices the line and saves it for the signed-in shopper; only the choices are sent.
+    const result = await saveToBag({
+      slug: product.slug,
+      sku: priced.sku,
+      stitching: stitching ? stitch : null,
+      customColour: custom ? customColour : null,
+      quantity: 1,
+    });
+    setAdding(false);
+    if (result.ok) {
+      setAdded(true);
+      setNotice(t("add.done"));
+    } else if (result.reason === "signin") {
+      // A guest signs in and returns to this product with the same variant.
+      router.push(`/login?next=${encodeURIComponent(`/products/${product.slug}?variant=${priced.sku}`)}`);
+    } else setWarning(t(result.reason === "limit" ? "add.max" : "add.error"));
   }
 
   const q = quote.quote;
@@ -293,11 +316,16 @@ export function ProductDetailView({
         <div role="alert" className="type-body font-medium text-error empty:hidden">
           {warning || (failed ? t("quote.error") : "")}
         </div>
-        <div role="status" className="type-body rounded-panel bg-sage p-3 empty:hidden">
-          {notice}
+        <div role="status" className="type-body flex flex-wrap items-center justify-between gap-2 rounded-panel bg-sage p-3 empty:hidden">
+          {notice ? <span>{notice}</span> : null}
+          {added ? (
+            <Link href="/cart" className="font-semibold text-peacock underline underline-offset-4">
+              {t("add.view")}
+            </Link>
+          ) : null}
         </div>
 
-        <Button onClick={addToBag} disabled={busy} className="w-full">
+        <Button onClick={addToBag} disabled={busy} pending={adding} className="w-full">
           {t("add")} · {formatInr(q.totalPaise)}
         </Button>
 

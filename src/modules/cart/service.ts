@@ -1,0 +1,233 @@
+import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import { getDb } from "@/lib/db";
+import { weaverHref } from "@/modules/content/links";
+import { mediaUrl } from "@/modules/content/media";
+import { getPolicy } from "@/modules/pricing/policy";
+import { promisedDate } from "@/modules/pricing/quote";
+import { getProduct } from "@/modules/storefront/product";
+import {
+  MAX_QUANTITY,
+  STITCH_KEYS,
+  configKey,
+  lineConfigSchema,
+  priceLine,
+  stitchingSummary,
+  type LineConfig,
+  type StitchChoice,
+} from "./config";
+
+export type AddInput = {
+  slug: string;
+  sku: string;
+  stitching: StitchChoice | null;
+  customColour: string | null;
+  quantity: number;
+};
+
+export type CartFailure = "unavailable" | "invalid" | "limit" | "not_found";
+export type CartOutcome = { ok: true } | { ok: false; reason: CartFailure };
+
+/**
+ * Lock the shopper's row so two tabs changing the bag at once take turns, then
+ * run the change and move the bag's version on, all in one transaction (LLD section 3).
+ */
+async function inBagTransaction<T>(customerId: string, change: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  return getDb().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM customer WHERE id = ${customerId}::uuid FOR UPDATE`;
+    const result = await change(tx);
+    await tx.customer.update({ where: { id: customerId }, data: { cartVersion: { increment: 1 } } });
+    return result;
+  });
+}
+
+/** Checks the choices against what the product really offers. A forged request for an option it lacks is refused. */
+function validate(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, input: AddInput): LineConfig | null {
+  let stitching: StitchChoice | null = null;
+  if (input.stitching) {
+    const offered = product.stitching;
+    if (!offered) return null;
+    stitching = {};
+    for (const key of STITCH_KEYS) {
+      const options = offered[key];
+      const chosen = input.stitching[key];
+      if (options.length === 0) continue;
+      if (!chosen || !options.includes(chosen)) return null;
+      stitching[key] = chosen;
+    }
+  }
+  const colour = input.customColour?.trim() || null;
+  if (colour) {
+    const variant = product.variants.find((v) => v.sku === input.sku);
+    if (!product.customColours?.includes(colour) || colour === variant?.colour) return null;
+  }
+  return { stitching, customColour: colour };
+}
+
+/** Add a product as configured. The same choices add to the existing line; different choices make a new one. */
+export async function addLine(customerId: string, input: AddInput): Promise<CartOutcome> {
+  const product = await getProduct(input.slug);
+  const variant = product?.variants.find((v) => v.sku === input.sku);
+  if (!product || !variant) return { ok: false, reason: "unavailable" };
+  const config = validate(product, input);
+  if (!config) return { ok: false, reason: "invalid" };
+  const key = configKey(config);
+
+  return inBagTransaction(customerId, async (tx) => {
+    const where = { customerId_variantId_configKey: { customerId, variantId: variant.id, configKey: key } };
+    const existing = await tx.cartLine.findUnique({ where });
+    if (existing) {
+      if (existing.quantity + input.quantity > MAX_QUANTITY) return { ok: false, reason: "limit" } as const;
+      await tx.cartLine.update({ where, data: { quantity: { increment: input.quantity } } });
+    } else {
+      await tx.cartLine.create({
+        data: {
+          customerId,
+          variantId: variant.id,
+          configKey: key,
+          configSnapshot: config,
+          quantity: input.quantity,
+          // Remembered so the bag can say if the price changes before purchase.
+          firstPricePaise: BigInt(variant.pricePaise),
+        },
+      });
+    }
+    return { ok: true } as const;
+  });
+}
+
+/** Set a line's quantity. The line must belong to this shopper; another shopper's line looks like a missing one. */
+export async function setQuantity(customerId: string, lineId: string, quantity: number): Promise<CartOutcome> {
+  if (quantity < 1 || quantity > MAX_QUANTITY) return { ok: false, reason: "limit" };
+  return inBagTransaction(customerId, async (tx) => {
+    const { count } = await tx.cartLine.updateMany({ where: { id: lineId, customerId }, data: { quantity } });
+    return count === 1 ? ({ ok: true } as const) : ({ ok: false, reason: "not_found" } as const);
+  });
+}
+
+export async function removeLine(customerId: string, lineId: string): Promise<CartOutcome> {
+  return inBagTransaction(customerId, async (tx) => {
+    const { count } = await tx.cartLine.deleteMany({ where: { id: lineId, customerId } });
+    return count === 1 ? ({ ok: true } as const) : ({ ok: false, reason: "not_found" } as const);
+  });
+}
+
+/** Units in the bag, for the header. */
+export async function getBagCount(customerId: string): Promise<number> {
+  const sum = await getDb().cartLine.aggregate({ where: { customerId }, _sum: { quantity: true } });
+  return sum._sum.quantity ?? 0;
+}
+
+export type CartLineView = {
+  id: string;
+  name: string;
+  href: string;
+  maker: { name: string; href: string } | null;
+  image: { url: string; alt: string } | null;
+  colour: string;
+  size: string;
+  stitching: string;
+  customColour: string | null;
+  quantity: number;
+  unitPaise: number;
+  totalPaise: number;
+  madeToOrder: boolean;
+  deliveryLabel: string;
+  /** Cannot be bought now: withdrawn, or an option it no longer offers. Left out of the total. */
+  unavailable: boolean;
+  /** Set when the price differs from the one when the line was added. */
+  priceChange: { wasPaise: number; nowPaise: number } | null;
+};
+
+export type CartView = {
+  lines: CartLineView[];
+  units: number;
+  subtotalPaise: number;
+  /** The latest delivery date among the available lines; null when none. */
+  deliveryLabel: string | null;
+  blocked: boolean;
+};
+
+/** The whole bag, priced now from current prices and settings. Prices are never read from the saved line. */
+export async function getCart(customerId: string): Promise<CartView> {
+  const db = getDb();
+  const [rows, policy] = await Promise.all([
+    db.cartLine.findMany({
+      where: { customerId },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: {
+        variant: {
+          include: {
+            images: { where: { isTryOn: false }, orderBy: { position: "asc" }, take: 1 },
+            product: {
+              include: {
+                weaver: { select: { name: true, slug: true } },
+                images: { where: { isTryOn: false, variantId: null }, orderBy: { position: "asc" }, take: 1 },
+              },
+            },
+          },
+        },
+      },
+    }),
+    getPolicy(),
+  ]);
+
+  const now = new Date();
+  let latestDays = 0;
+  let units = 0;
+  let subtotalPaise = 0;
+  let blocked = false;
+
+  const lines = rows.map((row): CartLineView => {
+    const { variant } = row;
+    const { product } = variant;
+    const parsed = lineConfigSchema.safeParse(row.configSnapshot);
+    const config: LineConfig = parsed.success ? parsed.data : { stitching: null, customColour: null };
+    const unavailable =
+      !parsed.success ||
+      !variant.active ||
+      product.status !== "PUBLISHED" ||
+      product.memberOnly ||
+      (config.stitching !== null && !product.stitchingAllowed) ||
+      (config.customColour !== null && !product.customColourAllowed);
+
+    const nowPaise = Number(variant.pricePaise);
+    const price = priceLine(nowPaise, config, row.quantity, policy);
+    const cover = variant.images[0] ?? product.images[0];
+    const wasPaise = Number(row.firstPricePaise);
+
+    units += row.quantity;
+    if (unavailable) blocked = true;
+    else {
+      subtotalPaise += price.totalPaise;
+      latestDays = Math.max(latestDays, price.quote.days);
+    }
+
+    return {
+      id: row.id,
+      name: product.name,
+      href: `/products/${product.slug}?variant=${encodeURIComponent(variant.sku)}`,
+      maker: product.weaver ? { name: product.weaver.name, href: weaverHref(product.weaver.slug) } : null,
+      image: cover ? { url: mediaUrl(cover.objectKey), alt: cover.altText } : null,
+      colour: variant.colour,
+      size: variant.size,
+      stitching: stitchingSummary(config.stitching),
+      customColour: config.customColour,
+      quantity: row.quantity,
+      unitPaise: price.unitPaise,
+      totalPaise: price.totalPaise,
+      madeToOrder: config.stitching !== null || config.customColour !== null,
+      deliveryLabel: promisedDate(now, price.quote.days).label,
+      unavailable,
+      priceChange: wasPaise !== nowPaise ? { wasPaise, nowPaise } : null,
+    };
+  });
+
+  return {
+    lines,
+    units,
+    subtotalPaise,
+    deliveryLabel: latestDays > 0 ? promisedDate(now, latestDays).label : null,
+    blocked,
+  };
+}

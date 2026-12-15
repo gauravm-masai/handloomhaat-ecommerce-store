@@ -927,5 +927,737 @@
   {
     "key": "pdp.loading",
     "text": "Loading product"
+  },
+  {
+    "key": "cart.title",
+    "text": "Your bag"
+  },
+  {
+    "key": "cart.loading",
+    "text": "Loading your bag"
+  },
+  {
+    "key": "cart.crumb.label",
+    "text": "You are here"
+  },
+  {
+    "key": "cart.crumb",
+    "text": "Bag"
+  },
+  {
+    "key": "cart.count.one",
+    "text": "{n} item"
+  },
+  {
+    "key": "cart.count.other",
+    "text": "{n} items"
+  },
+  {
+    "key": "cart.header.label",
+    "text": "Bag, {n} items"
+  },
+  {
+    "key": "cart.empty.heading",
+    "text": "Your bag is empty"
+  },
+  {
+    "key": "cart.empty.body",
+    "text": "Browse by weave, region or maker and add something you love."
+  },
+  {
+    "key": "cart.empty.cta",
+    "text": "Shop all products"
+  },
+  {
+    "key": "cart.continue",
+    "text": "Continue shopping"
+  },
+  {
+    "key": "cart.line.maker",
+    "text": "by {maker}"
+  },
+  {
+    "key": "cart.line.colour",
+    "text": "Colour: {value}"
+  },
+  {
+    "key": "cart.line.size",
+    "text": "Size: {value}"
+  },
+  {
+    "key": "cart.line.stitching",
+    "text": "Blouse stitching: {details}"
+  },
+  {
+    "key": "cart.line.custom",
+    "text": "Custom colour: {colour}"
+  },
+  {
+    "key": "cart.line.unit",
+    "text": "{price} each"
+  },
+  {
+    "key": "cart.line.delivery",
+    "text": "Delivery by {date}"
+  },
+  {
+    "key": "cart.line.made",
+    "text": "Made to order"
+  },
+  {
+    "key": "cart.line.unavailable",
+    "text": "This item is no longer available. Remove it to continue."
+  },
+  {
+    "key": "cart.line.priceChanged",
+    "text": "The price changed from {was} to {now} since you added it."
+  },
+  {
+    "key": "cart.qty.label",
+    "text": "Quantity"
+  },
+  {
+    "key": "cart.qty.less",
+    "text": "Decrease quantity of {name}"
+  },
+  {
+    "key": "cart.qty.more",
+    "text": "Increase quantity of {name}"
+  },
+  {
+    "key": "cart.qty.max",
+    "text": "You can buy up to {max} of one item."
+  },
+  {
+    "key": "cart.remove",
+    "text": "Remove"
+  },
+  {
+    "key": "cart.remove.aria",
+    "text": "Remove {name} from your bag"
+  },
+  {
+    "key": "cart.removed",
+    "text": "{name} removed from your bag."
+  },
+  {
+    "key": "cart.updated",
+    "text": "Quantity updated."
+  },
+  {
+    "key": "cart.error.update",
+    "text": "We could not update your bag. Please try again."
+  },
+  {
+    "key": "cart.error.gone",
+    "text": "That item is no longer in your bag."
+  },
+  {
+    "key": "cart.error.heading",
+    "text": "We could not open your bag"
+  },
+  {
+    "key": "cart.error.body",
+    "text": "Something went wrong on our side. Your items are safe. Please try again."
+  },
+  {
+    "key": "cart.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "cart.summary.heading",
+    "text": "Order summary"
+  },
+  {
+    "key": "cart.summary.items",
+    "text": "Items ({n})"
+  },
+  {
+    "key": "cart.summary.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "cart.summary.free",
+    "text": "Free"
+  },
+  {
+    "key": "cart.summary.total",
+    "text": "Total"
+  },
+  {
+    "key": "cart.summary.tax",
+    "text": "Prices include GST. Delivery is free."
+  },
+  {
+    "key": "cart.summary.date",
+    "text": "Estimated delivery by {date}"
+  },
+  {
+    "key": "cart.checkout",
+    "text": "Proceed to checkout"
+  },
+  {
+    "key": "cart.checkout.soon",
+    "text": "Checkout is not open yet."
+  },
+  {
+    "key": "cart.checkout.blocked",
+    "text": "Remove unavailable items to continue."
+  },
+  {
+    "key": "pdp.add.done",
+    "text": "Added to your bag."
+  },
+  {
+    "key": "pdp.add.view",
+    "text": "View bag"
+  },
+  {
+    "key": "pdp.add.error",
+    "text": "We could not add this to your bag. Please try again."
+  },
+  {
+    "key": "pdp.add.max",
+    "text": "You already have the most you can buy of this item in your bag."
+  },
+  {
+    "key": "login.title",
+    "text": "Sign in"
+  },
+  {
+    "key": "login.body",
+    "text": "Sign-in is not open yet. Your bag is saved to your account, so you will return to where you were once it is."
+  },
+  {
+    "key": "login.back",
+    "text": "Back to shopping"
+  },
+  {
+    "key": "checkout.title",
+    "text": "Checkout"
+  },
+  {
+    "key": "checkout.loading",
+    "text": "Loading checkout"
+  },
+  {
+    "key": "checkout.crumb.label",
+    "text": "You are here"
+  },
+  {
+    "key": "checkout.crumb",
+    "text": "Checkout"
+  },
+  {
+    "key": "checkout.error.heading",
+    "text": "We could not open checkout"
+  },
+  {
+    "key": "checkout.error.body",
+    "text": "Something went wrong on our side. Your bag is safe. Please try again."
+  },
+  {
+    "key": "checkout.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "checkout.address.heading",
+    "text": "Delivery address"
+  },
+  {
+    "key": "checkout.address.saved",
+    "text": "Choose a saved address"
+  },
+  {
+    "key": "checkout.address.new",
+    "text": "Use a new address"
+  },
+  {
+    "key": "checkout.f.name",
+    "text": "Full name"
+  },
+  {
+    "key": "checkout.f.phone",
+    "text": "Mobile number"
+  },
+  {
+    "key": "checkout.f.phone.help",
+    "text": "10 digits, starting with 6, 7, 8 or 9."
+  },
+  {
+    "key": "checkout.f.line1",
+    "text": "Address line 1"
+  },
+  {
+    "key": "checkout.f.line2",
+    "text": "Address line 2 (optional)"
+  },
+  {
+    "key": "checkout.f.city",
+    "text": "City"
+  },
+  {
+    "key": "checkout.f.state",
+    "text": "State"
+  },
+  {
+    "key": "checkout.f.state.choose",
+    "text": "Choose a state"
+  },
+  {
+    "key": "checkout.f.pincode",
+    "text": "PIN code"
+  },
+  {
+    "key": "checkout.f.save",
+    "text": "Save this address for next time"
+  },
+  {
+    "key": "checkout.billing.different",
+    "text": "My billing address is different from the delivery address"
+  },
+  {
+    "key": "checkout.billing.heading",
+    "text": "Billing address"
+  },
+  {
+    "key": "checkout.err.summary",
+    "text": "Please correct the highlighted fields."
+  },
+  {
+    "key": "checkout.err.required",
+    "text": "Please fill in this field."
+  },
+  {
+    "key": "checkout.err.long",
+    "text": "This is too long."
+  },
+  {
+    "key": "checkout.err.phone",
+    "text": "Enter a 10-digit mobile number starting with 6, 7, 8 or 9."
+  },
+  {
+    "key": "checkout.err.pin",
+    "text": "Enter a valid 6-digit PIN code."
+  },
+  {
+    "key": "checkout.err.format",
+    "text": "Use a number such as 36 or 36.25. Steps are 0.25 inch."
+  },
+  {
+    "key": "checkout.err.range",
+    "text": "This is outside the usual range of {min} to {max} inches."
+  },
+  {
+    "key": "checkout.err.underbust",
+    "text": "Underbust cannot be larger than bust."
+  },
+  {
+    "key": "checkout.err.address",
+    "text": "Choose a saved address or enter a new one."
+  },
+  {
+    "key": "checkout.measure.heading",
+    "text": "Blouse measurements"
+  },
+  {
+    "key": "checkout.measure.intro",
+    "text": "Enter each measurement in inches, in steps of 0.25. They are saved with your order."
+  },
+  {
+    "key": "checkout.measure.for",
+    "text": "For {name}"
+  },
+  {
+    "key": "checkout.m.bust",
+    "text": "Bust"
+  },
+  {
+    "key": "checkout.m.bust.hint",
+    "text": "Around the fullest part of the chest."
+  },
+  {
+    "key": "checkout.m.underbust",
+    "text": "Underbust"
+  },
+  {
+    "key": "checkout.m.underbust.hint",
+    "text": "Around the body just below the bust."
+  },
+  {
+    "key": "checkout.m.waist",
+    "text": "Waist"
+  },
+  {
+    "key": "checkout.m.waist.hint",
+    "text": "Where the blouse ends."
+  },
+  {
+    "key": "checkout.m.shoulder",
+    "text": "Shoulder"
+  },
+  {
+    "key": "checkout.m.shoulder.hint",
+    "text": "Tip to tip across the back."
+  },
+  {
+    "key": "checkout.m.armhole",
+    "text": "Armhole"
+  },
+  {
+    "key": "checkout.m.armhole.hint",
+    "text": "Round the armhole."
+  },
+  {
+    "key": "checkout.m.sleeveLength",
+    "text": "Sleeve length"
+  },
+  {
+    "key": "checkout.m.sleeveLength.hint",
+    "text": "Shoulder to the end of the sleeve."
+  },
+  {
+    "key": "checkout.m.upperArm",
+    "text": "Upper arm"
+  },
+  {
+    "key": "checkout.m.upperArm.hint",
+    "text": "Round the fullest part of the upper arm."
+  },
+  {
+    "key": "checkout.m.frontNeckDepth",
+    "text": "Front neck depth"
+  },
+  {
+    "key": "checkout.m.frontNeckDepth.hint",
+    "text": "Collarbone to where the front neckline dips."
+  },
+  {
+    "key": "checkout.m.backNeckDepth",
+    "text": "Back neck depth"
+  },
+  {
+    "key": "checkout.m.backNeckDepth.hint",
+    "text": "Base of the neck to where the back neckline dips."
+  },
+  {
+    "key": "checkout.m.blouseLength",
+    "text": "Blouse length"
+  },
+  {
+    "key": "checkout.m.blouseLength.hint",
+    "text": "Shoulder to the hem."
+  },
+  {
+    "key": "checkout.gift.heading",
+    "text": "Gifting"
+  },
+  {
+    "key": "checkout.gift.wrap",
+    "text": "Complimentary gift wrapping"
+  },
+  {
+    "key": "checkout.gift.message",
+    "text": "Gift message (optional)"
+  },
+  {
+    "key": "checkout.gift.message.help",
+    "text": "Up to 200 characters."
+  },
+  {
+    "key": "checkout.gift.hide",
+    "text": "Hide prices on the package"
+  },
+  {
+    "key": "checkout.gift.note",
+    "text": "Your invoice always shows prices."
+  },
+  {
+    "key": "checkout.pay.heading",
+    "text": "Payment"
+  },
+  {
+    "key": "checkout.pay.note",
+    "text": "This is a simulated payment. Do not enter real card or bank details; none are asked for."
+  },
+  {
+    "key": "checkout.method.label",
+    "text": "Pay by"
+  },
+  {
+    "key": "checkout.method.UPI",
+    "text": "UPI"
+  },
+  {
+    "key": "checkout.method.CARD",
+    "text": "Credit or debit card"
+  },
+  {
+    "key": "checkout.method.NET_BANKING",
+    "text": "Net banking"
+  },
+  {
+    "key": "checkout.sim.label",
+    "text": "Simulated result"
+  },
+  {
+    "key": "checkout.sim.SUCCESS",
+    "text": "Payment succeeds"
+  },
+  {
+    "key": "checkout.sim.FAILURE",
+    "text": "Payment fails"
+  },
+  {
+    "key": "checkout.pay.button",
+    "text": "Pay {total}"
+  },
+  {
+    "key": "checkout.pay.working",
+    "text": "Processing"
+  },
+  {
+    "key": "checkout.pay.failed",
+    "text": "The payment did not go through. Your bag and details are kept. You can try again."
+  },
+  {
+    "key": "checkout.pay.review",
+    "text": "Something in your bag changed (a price, an item or a setting). Please check the summary and pay again."
+  },
+  {
+    "key": "checkout.pay.unavailable",
+    "text": "An item in your bag is no longer available. Go back to your bag to remove it."
+  },
+  {
+    "key": "checkout.pay.error",
+    "text": "We could not complete this. Please try again."
+  },
+  {
+    "key": "checkout.summary.heading",
+    "text": "Order summary"
+  },
+  {
+    "key": "checkout.summary.edit",
+    "text": "Edit bag"
+  },
+  {
+    "key": "checkout.summary.qty",
+    "text": "Qty {n}"
+  },
+  {
+    "key": "checkout.summary.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "checkout.summary.free",
+    "text": "Free"
+  },
+  {
+    "key": "checkout.summary.total",
+    "text": "Total payable"
+  },
+  {
+    "key": "checkout.summary.tax",
+    "text": "Includes GST of {tax}"
+  },
+  {
+    "key": "checkout.summary.date",
+    "text": "Delivery by {date}"
+  },
+  {
+    "key": "checkout.summary.made",
+    "text": "Made to order"
+  },
+  {
+    "key": "order.title",
+    "text": "Thank you. Your order is placed."
+  },
+  {
+    "key": "order.crumb.label",
+    "text": "You are here"
+  },
+  {
+    "key": "order.crumb",
+    "text": "Order {number}"
+  },
+  {
+    "key": "order.number",
+    "text": "Order {number}"
+  },
+  {
+    "key": "order.placed",
+    "text": "Placed on {date}"
+  },
+  {
+    "key": "order.status.PLACED",
+    "text": "Order placed"
+  },
+  {
+    "key": "order.status.PACKED",
+    "text": "Packed"
+  },
+  {
+    "key": "order.status.SHIPPED",
+    "text": "Shipped"
+  },
+  {
+    "key": "order.status.DELIVERED",
+    "text": "Delivered"
+  },
+  {
+    "key": "order.status.CANCELLED",
+    "text": "Cancelled"
+  },
+  {
+    "key": "order.paid",
+    "text": "Paid {total} by {method}"
+  },
+  {
+    "key": "order.delivery",
+    "text": "Delivery by {date}"
+  },
+  {
+    "key": "order.email",
+    "text": "A confirmation was sent to your email."
+  },
+  {
+    "key": "order.items",
+    "text": "Items"
+  },
+  {
+    "key": "order.ship",
+    "text": "Delivery address"
+  },
+  {
+    "key": "order.bill",
+    "text": "Billing address"
+  },
+  {
+    "key": "order.bill.same",
+    "text": "Same as the delivery address."
+  },
+  {
+    "key": "order.gift",
+    "text": "Gifting"
+  },
+  {
+    "key": "order.gift.wrap",
+    "text": "Gift wrapping included."
+  },
+  {
+    "key": "order.gift.hide",
+    "text": "Prices are hidden on the package."
+  },
+  {
+    "key": "order.gift.message",
+    "text": "Message: {message}"
+  },
+  {
+    "key": "order.measurements",
+    "text": "Measurements (inches)"
+  },
+  {
+    "key": "order.tax",
+    "text": "Includes GST of {tax}"
+  },
+  {
+    "key": "order.total",
+    "text": "Total paid"
+  },
+  {
+    "key": "order.invoice",
+    "text": "View invoice"
+  },
+  {
+    "key": "order.continue",
+    "text": "Continue shopping"
+  },
+  {
+    "key": "order.notfound.heading",
+    "text": "We could not find that order"
+  },
+  {
+    "key": "order.notfound.body",
+    "text": "It may not exist, or it may belong to a different account."
+  },
+  {
+    "key": "invoice.title",
+    "text": "Tax invoice"
+  },
+  {
+    "key": "invoice.number",
+    "text": "Invoice {number}"
+  },
+  {
+    "key": "invoice.order",
+    "text": "Order {number}"
+  },
+  {
+    "key": "invoice.date",
+    "text": "Issued on {date}"
+  },
+  {
+    "key": "invoice.billTo",
+    "text": "Billed to"
+  },
+  {
+    "key": "invoice.shipTo",
+    "text": "Delivered to"
+  },
+  {
+    "key": "invoice.col.item",
+    "text": "Item"
+  },
+  {
+    "key": "invoice.col.qty",
+    "text": "Qty"
+  },
+  {
+    "key": "invoice.col.price",
+    "text": "Price"
+  },
+  {
+    "key": "invoice.col.fees",
+    "text": "Extras"
+  },
+  {
+    "key": "invoice.col.total",
+    "text": "Total"
+  },
+  {
+    "key": "invoice.stitching",
+    "text": "Blouse stitching {amount}"
+  },
+  {
+    "key": "invoice.colour",
+    "text": "Custom colour {colour} {amount}"
+  },
+  {
+    "key": "invoice.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "invoice.free",
+    "text": "Free"
+  },
+  {
+    "key": "invoice.total",
+    "text": "Total"
+  },
+  {
+    "key": "invoice.gst",
+    "text": "Prices include GST at {rate}%. GST included: {tax}"
+  },
+  {
+    "key": "invoice.payment",
+    "text": "Paid by {method}. Payment reference {reference}."
+  },
+  {
+    "key": "invoice.print",
+    "text": "Print or save as PDF"
+  },
+  {
+    "key": "invoice.back",
+    "text": "Back to order"
   }
 ]

@@ -5,6 +5,7 @@
   { "key": "delivery.baseDays", "value": 5 },
   { "key": "delivery.stitchingDays", "value": 7 },
   { "key": "delivery.customColourDays", "value": 15 },
+  { "key": "tax.gstBps", "value": 1800 },
   { "key": "listing.priceBoundsInr", "value": [2000, 5000, 10000] },
   { "key": "listing.pageSize", "value": 24 }
 ]

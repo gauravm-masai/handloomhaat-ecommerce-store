@@ -32,3 +32,12 @@ export const getPolicy = cache(async (): Promise<PricingPolicy> => {
     customColourDays: read("customColourDays"),
   };
 });
+
+/** GST included in every price, in basis points (1800 = 18%). The Finance Manager owns this setting. */
+export const DEFAULT_GST_BPS = 1800;
+
+export const getGstBps = cache(async (): Promise<number> => {
+  const row = await getDb().setting.findUnique({ where: { key: "tax.gstBps" }, select: { value: true } });
+  const parsed = z.number().int().min(0).max(10_000).safeParse(row?.value);
+  return parsed.success ? parsed.data : DEFAULT_GST_BPS;
+});
