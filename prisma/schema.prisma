@@ -718,6 +718,8 @@ model Product {
   funnelEvents  FunnelEvent[]
   offers        OfferProduct[]
   heroSlides    HeroSlide[]
+  stories       Story[]
+  lookPieces    LookPiece[]
 
   @@index([status, weave, state, fabric, id])
   @@index([weaverId, status])
@@ -1737,4 +1739,92 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("newsletter_subscriber")
+}
+
+// ───────────────────── Stories and lookbook ─────────────────────
+// Editorial content owned by the Marketing and Loyalty Manager (PRD-05). A story
+// or look points at catalogue products by id and never copies a name, price or
+// photograph. Cultural heritage has no table of its own: each craft page is built
+// from the weave's taxonomy term and the products that carry that weave.
+
+enum StoryKind {
+  MAKER
+  TECHNIQUE
+  OCCASION
+
+  @@map("story_kind")
+}
+
+// DRAFT is never public. PAUSED hides a published item without losing it.
+enum EditorialStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+
+  @@map("editorial_status")
+}
+
+model Story {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug       String          @unique
+  kind       StoryKind
+  title      String
+  standfirst String // the lead paragraph under the title
+  heading    String // heading of the reading section
+  bodyOne    String          @map("body_one")
+  bodyTwo    String          @map("body_two")
+  productId  String?         @map("product_id") @db.Uuid // its photographs and shop link
+  featured   Boolean         @default(false)
+  position   Int             @default(0)
+  status     EditorialStatus @default(DRAFT)
+  startsAt   DateTime?       @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime?       @map("ends_at") @db.Timestamptz(3)
+  version    Int             @default(1)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  looks   Look[]
+
+  @@index([status, kind, position])
+  @@map("story")
+}
+
+model Look {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String          @unique
+  occasion  String
+  title     String
+  styling   String // the styling note
+  storyId   String?         @map("story_id") @db.Uuid // a related story
+  position  Int             @default(0)
+  status    EditorialStatus @default(DRAFT)
+  startsAt  DateTime?       @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime?       @map("ends_at") @db.Timestamptz(3)
+  version   Int             @default(1)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  story  Story?      @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  pieces LookPiece[]
+
+  @@index([status, position])
+  @@map("look")
+}
+
+// One product in a look, in display order. An optional piece starts selected and
+// can be unticked; a piece that is not optional is always part of the look.
+model LookPiece {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lookId    String  @map("look_id") @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  position  Int     @default(0)
+  optional  Boolean @default(true)
+
+  look    Look    @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([lookId, productId])
+  @@index([productId])
+  @@map("look_piece")
 }

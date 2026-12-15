@@ -4191,5 +4191,528 @@
   {
     "key": "reviews.form.cancel",
     "text": "Cancel"
+  },
+  {
+    "key": "stories.meta.title",
+    "text": "Stories"
+  },
+  {
+    "key": "stories.meta.description",
+    "text": "Maker stories, techniques and occasions from the weavers of HandloomHaat."
+  },
+  {
+    "key": "stories.crumb",
+    "text": "Stories",
+    "href": "/stories"
+  },
+  {
+    "key": "stories.featured.label",
+    "text": "Featured story"
+  },
+  {
+    "key": "stories.featured.read",
+    "text": "Read the story"
+  },
+  {
+    "key": "stories.list.heading",
+    "text": "From the journal"
+  },
+  {
+    "key": "stories.list.heritage",
+    "text": "Explore cultural heritage",
+    "href": "/weaves"
+  },
+  {
+    "key": "stories.filter.label",
+    "text": "Story type"
+  },
+  {
+    "key": "stories.filter.all",
+    "text": "All stories"
+  },
+  {
+    "key": "stories.kind.MAKER",
+    "text": "Maker stories"
+  },
+  {
+    "key": "stories.kind.TECHNIQUE",
+    "text": "Techniques"
+  },
+  {
+    "key": "stories.kind.OCCASION",
+    "text": "Occasions"
+  },
+  {
+    "key": "stories.card.read",
+    "text": "Read story"
+  },
+  {
+    "key": "stories.count.one",
+    "text": "{n} story"
+  },
+  {
+    "key": "stories.count.other",
+    "text": "{n} stories"
+  },
+  {
+    "key": "stories.empty.heading",
+    "text": "No stories here yet"
+  },
+  {
+    "key": "stories.empty.body",
+    "text": "Try another type, or read all the stories."
+  },
+  {
+    "key": "stories.empty.reset",
+    "text": "All stories",
+    "href": "/stories"
+  },
+  {
+    "key": "stories.loading",
+    "text": "Loading stories"
+  },
+  {
+    "key": "stories.error.heading",
+    "text": "We could not load the stories"
+  },
+  {
+    "key": "stories.error.body",
+    "text": "Please try again in a moment."
+  },
+  {
+    "key": "stories.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "stories.unavailable.heading",
+    "text": "We could not find this story"
+  },
+  {
+    "key": "stories.unavailable.body",
+    "text": "It may have been withdrawn, or the address may be wrong."
+  },
+  {
+    "key": "stories.unavailable.link",
+    "text": "All stories",
+    "href": "/stories"
+  },
+  {
+    "key": "stories.detail.meet",
+    "text": "Meet {name}"
+  },
+  {
+    "key": "stories.detail.maker",
+    "text": "From the maker profile"
+  },
+  {
+    "key": "stories.detail.craft",
+    "text": "Explore {weave}"
+  },
+  {
+    "key": "stories.detail.look",
+    "text": "Open the lookbook"
+  },
+  {
+    "key": "stories.detail.shop",
+    "text": "Shop this story"
+  },
+  {
+    "key": "stories.detail.related",
+    "text": "Keep reading"
+  },
+  {
+    "key": "stories.detail.view",
+    "text": "View piece"
+  },
+  {
+    "key": "stories.detail.piece",
+    "text": "The piece in this story"
+  },
+  {
+    "key": "heritage.meta.title",
+    "text": "Cultural heritage"
+  },
+  {
+    "key": "heritage.meta.description",
+    "text": "Explore handloom textiles by place and technique, with the makers and the care each one needs."
+  },
+  {
+    "key": "heritage.crumb",
+    "text": "Cultural heritage",
+    "href": "/weaves"
+  },
+  {
+    "key": "heritage.label",
+    "text": "Cultural heritage"
+  },
+  {
+    "key": "heritage.title",
+    "text": "India through its weaves"
+  },
+  {
+    "key": "heritage.lead",
+    "text": "Explore textiles by place and technique. Look closely at a border, a motif or the way two colours meet."
+  },
+  {
+    "key": "heritage.stories",
+    "text": "Read the stories",
+    "href": "/stories"
+  },
+  {
+    "key": "heritage.regions",
+    "text": "Browse by region",
+    "href": "/regions"
+  },
+  {
+    "key": "heritage.search.label",
+    "text": "Search heritage"
+  },
+  {
+    "key": "heritage.search.placeholder",
+    "text": "Find a weave, place or technique"
+  },
+  {
+    "key": "heritage.search.submit",
+    "text": "Search"
+  },
+  {
+    "key": "heritage.state.label",
+    "text": "State"
+  },
+  {
+    "key": "heritage.state.all",
+    "text": "All states"
+  },
+  {
+    "key": "heritage.clear",
+    "text": "Clear"
+  },
+  {
+    "key": "heritage.count",
+    "text": "{n} of {total} crafts"
+  },
+  {
+    "key": "heritage.results",
+    "text": "Crafts"
+  },
+  {
+    "key": "heritage.card.explore",
+    "text": "Explore the craft"
+  },
+  {
+    "key": "heritage.empty.heading",
+    "text": "No crafts match"
+  },
+  {
+    "key": "heritage.empty.body",
+    "text": "Try another state or technique, or clear the search."
+  },
+  {
+    "key": "heritage.empty.reset",
+    "text": "Show all crafts",
+    "href": "/weaves"
+  },
+  {
+    "key": "heritage.loading",
+    "text": "Loading crafts"
+  },
+  {
+    "key": "heritage.error.heading",
+    "text": "We could not load the crafts"
+  },
+  {
+    "key": "heritage.error.body",
+    "text": "Please try again in a moment."
+  },
+  {
+    "key": "heritage.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "heritage.unavailable.heading",
+    "text": "We could not find this craft"
+  },
+  {
+    "key": "heritage.unavailable.body",
+    "text": "The address may be wrong, or no pieces of this weave are on sale now."
+  },
+  {
+    "key": "heritage.unavailable.link",
+    "text": "All crafts",
+    "href": "/weaves"
+  },
+  {
+    "key": "heritage.craft.technique",
+    "text": "Technique"
+  },
+  {
+    "key": "heritage.craft.process",
+    "text": "How it is made"
+  },
+  {
+    "key": "heritage.craft.where",
+    "text": "Where it is made"
+  },
+  {
+    "key": "heritage.craft.fabric",
+    "text": "Fabric"
+  },
+  {
+    "key": "heritage.craft.materials",
+    "text": "Materials"
+  },
+  {
+    "key": "heritage.craft.care",
+    "text": "Care"
+  },
+  {
+    "key": "heritage.craft.makers",
+    "text": "Meet the makers"
+  },
+  {
+    "key": "heritage.craft.profile",
+    "text": "View maker profile"
+  },
+  {
+    "key": "heritage.craft.stories",
+    "text": "Read the story"
+  },
+  {
+    "key": "heritage.craft.shop",
+    "text": "Shop {weave}"
+  },
+  {
+    "key": "heritage.craft.piece",
+    "text": "A piece to explore"
+  },
+  {
+    "key": "heritage.craft.view",
+    "text": "View piece"
+  },
+  {
+    "key": "heritage.craft.back",
+    "text": "All crafts",
+    "href": "/weaves"
+  },
+  {
+    "key": "regions.meta.title",
+    "text": "Regions"
+  },
+  {
+    "key": "regions.meta.description",
+    "text": "Handloom weaves by state, with the makers and pieces from each."
+  },
+  {
+    "key": "regions.crumb",
+    "text": "Regions",
+    "href": "/regions"
+  },
+  {
+    "key": "regions.label",
+    "text": "Regions"
+  },
+  {
+    "key": "regions.title",
+    "text": "India by state"
+  },
+  {
+    "key": "regions.lead",
+    "text": "Every state here has makers on HandloomHaat. Choose one to see its weaves."
+  },
+  {
+    "key": "regions.weaves",
+    "text": "Weaves"
+  },
+  {
+    "key": "regions.makers",
+    "text": "Makers"
+  },
+  {
+    "key": "regions.card.view",
+    "text": "See the crafts of {state}"
+  },
+  {
+    "key": "regions.empty",
+    "text": "No regions to show yet."
+  },
+  {
+    "key": "regions.loading",
+    "text": "Loading regions"
+  },
+  {
+    "key": "lookbook.meta.title",
+    "text": "Lookbook"
+  },
+  {
+    "key": "lookbook.meta.description",
+    "text": "Shoppable looks: pieces styled together, each photographed and priced on its own."
+  },
+  {
+    "key": "lookbook.crumb",
+    "text": "Lookbook",
+    "href": "/lookbook"
+  },
+  {
+    "key": "lookbook.title",
+    "text": "The lookbook"
+  },
+  {
+    "key": "lookbook.counter",
+    "text": "Look {n} of {total}"
+  },
+  {
+    "key": "lookbook.tabs",
+    "text": "Looks"
+  },
+  {
+    "key": "lookbook.note",
+    "text": "Pieces are shown separately. Select a photograph for product details."
+  },
+  {
+    "key": "lookbook.include",
+    "text": "Include"
+  },
+  {
+    "key": "lookbook.size.label",
+    "text": "Size"
+  },
+  {
+    "key": "lookbook.size.placeholder",
+    "text": "Select size"
+  },
+  {
+    "key": "lookbook.selected.one",
+    "text": "{n} piece selected"
+  },
+  {
+    "key": "lookbook.selected.other",
+    "text": "{n} pieces selected"
+  },
+  {
+    "key": "lookbook.subtotal",
+    "text": "Subtotal"
+  },
+  {
+    "key": "lookbook.add",
+    "text": "Add selected to bag"
+  },
+  {
+    "key": "lookbook.adding",
+    "text": "Adding"
+  },
+  {
+    "key": "lookbook.story",
+    "text": "Read a related story"
+  },
+  {
+    "key": "lookbook.previous",
+    "text": "Previous look"
+  },
+  {
+    "key": "lookbook.next",
+    "text": "Next look"
+  },
+  {
+    "key": "lookbook.view",
+    "text": "View details"
+  },
+  {
+    "key": "lookbook.error.size",
+    "text": "Select a size for {name}."
+  },
+  {
+    "key": "lookbook.error.empty",
+    "text": "Choose at least one piece."
+  },
+  {
+    "key": "lookbook.error.signin",
+    "text": "Taking you to sign in. Your choices are kept."
+  },
+  {
+    "key": "lookbook.error.price",
+    "text": "A price has changed. The new subtotal is {total}. Check it, then add again."
+  },
+  {
+    "key": "lookbook.error.unavailable",
+    "text": "This look has changed. Reload the page to see the current pieces."
+  },
+  {
+    "key": "lookbook.error.limit",
+    "text": "Your bag already holds the most it can of one of these pieces."
+  },
+  {
+    "key": "lookbook.error.invalid",
+    "text": "We could not add these pieces. Please try again."
+  },
+  {
+    "key": "lookbook.success.one",
+    "text": "{n} piece added to your bag."
+  },
+  {
+    "key": "lookbook.success.other",
+    "text": "{n} pieces added to your bag."
+  },
+  {
+    "key": "lookbook.success.bag",
+    "text": "View bag",
+    "href": "/cart"
+  },
+  {
+    "key": "lookbook.shopping.none",
+    "text": "None of the pieces in this look can be bought right now. You can still read about it."
+  },
+  {
+    "key": "lookbook.empty.heading",
+    "text": "No looks to show yet"
+  },
+  {
+    "key": "lookbook.empty.body",
+    "text": "Our stylists are putting the next looks together. Meanwhile, read the stories."
+  },
+  {
+    "key": "lookbook.empty.link",
+    "text": "Read the stories",
+    "href": "/stories"
+  },
+  {
+    "key": "lookbook.loading",
+    "text": "Loading the lookbook"
+  },
+  {
+    "key": "lookbook.error.heading",
+    "text": "We could not load the lookbook"
+  },
+  {
+    "key": "lookbook.error.body",
+    "text": "Please try again in a moment."
+  },
+  {
+    "key": "lookbook.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "lookbook.unavailable.heading",
+    "text": "We could not find this look"
+  },
+  {
+    "key": "lookbook.unavailable.body",
+    "text": "It may have been withdrawn, or the address may be wrong."
+  },
+  {
+    "key": "lookbook.unavailable.link",
+    "text": "Open the lookbook",
+    "href": "/lookbook"
+  },
+  {
+    "key": "regions.error.heading",
+    "text": "We could not load the regions"
+  },
+  {
+    "key": "regions.error.body",
+    "text": "Please try again in a moment."
+  },
+  {
+    "key": "regions.error.retry",
+    "text": "Try again"
   }
 ]

@@ -1,0 +1,99 @@
+{
+  "stories": [
+    {
+      "slug": "before-the-loom-is-dressed",
+      "kind": "MAKER",
+      "title": "Before the loom is dressed",
+      "standfirst": "In Bargarh, Pramila Meher begins a Sambalpuri ikat saree with bundles of yarn and a plan for the pattern.",
+      "heading": "A pattern in waiting",
+      "bodyOne": "Look at the white bands on the Sandhya saree. Follow one across a pleat, then find the line again on the next fold. The repeat gives the black cotton its rhythm.",
+      "bodyTwo": "The order of the bundles matters. Pramila and the binders can check the sequence together while the yarn is still laid out in front of them. The red edge becomes a frame for their work.",
+      "product": "HH-SAR-006",
+      "featured": true
+    },
+    {
+      "slug": "gold-at-the-edge-of-an-onam-morning",
+      "kind": "OCCASION",
+      "title": "Gold at the edge of an Onam morning",
+      "standfirst": "A broad gold border gives the Thumba Kasavu saree a quiet presence at a family lunch.",
+      "heading": "A border in daylight",
+      "bodyOne": "The ivory ground keeps the eye moving towards the gold. Fold the pallu more narrowly and the border becomes a single bright line. Leave it open and the metallic edge has room to catch the light.",
+      "bodyTwo": "For a morning gathering, try a green blouse and small earrings. Let the width of the border guide the rest of the look.",
+      "product": "HH-SAR-005"
+    },
+    {
+      "slug": "the-space-between-the-flowers",
+      "kind": "TECHNIQUE",
+      "title": "The space between the flowers",
+      "standfirst": "Mita Basak uses the empty squares in a sketch to decide how far apart her Jamdani motifs should sit.",
+      "heading": "Reading the spaces",
+      "bodyOne": "On the Shiuli saree, small red flowers sit against white cotton. The spaces between them let the base cloth show through and make each flower easy to pick out.",
+      "bodyTwo": "See how the motifs move closer together when the fabric is pleated. A single, open fold at the shoulder gives the sprigs more room.",
+      "product": "HH-SAR-002"
+    },
+    {
+      "slug": "where-blue-meets-copper",
+      "kind": "TECHNIQUE",
+      "title": "Where blue meets copper",
+      "standfirst": "The edge of a Kanjeevaram saree tells you where two colours meet and how they hold together.",
+      "heading": "Follow the join",
+      "bodyOne": "On Mayil, the copper points reach into the peacock blue silk. Look closely at the boundary, where the body and the contrasting border meet.",
+      "bodyTwo": "Kavitha tests the join on a sampler. The finished border gives you a simple way to check the alignment of the pleats when you drape the saree.",
+      "product": "HH-SAR-031"
+    },
+    {
+      "slug": "a-small-check-in-red-and-black",
+      "kind": "MAKER",
+      "title": "A small check in red and black",
+      "standfirst": "A closer look at the intersecting stripes on Rupa Naik's Mandovi Kunbi saree.",
+      "heading": "Two directions, one repeat",
+      "bodyOne": "Start at the black border. Pick a red stripe and trace it into the cloth. At each crossing, the dark yarn breaks the red into smaller squares.",
+      "bodyTwo": "A solid-coloured blouse lets the small checks stay visible from across the room. For a closer echo of the pattern, choose a blouse with a fine motif.",
+      "product": "HH-SAR-039"
+    },
+    {
+      "slug": "a-diamond-one-dot-at-a-time",
+      "kind": "TECHNIQUE",
+      "title": "A diamond, one dot at a time",
+      "standfirst": "On a navy Tangaliya dupatta, raised white dots trace the outline of a diamond.",
+      "heading": "A pattern you can feel",
+      "bodyOne": "Follow the dots down one side of the diamond. At its widest point the direction changes, and the next few dots draw the eye back towards the centre.",
+      "bodyTwo": "Drape one end over a plain kurta and leave it unfolded. The contrast between the ground cloth and the small raised dots is easiest to see when the whole shape is visible.",
+      "product": "HH-DUP-029"
+    }
+  ],
+  "looks": [
+    {
+      "slug": "evening-gathering",
+      "occasion": "Evening gathering",
+      "title": "Red, black and a measured contrast",
+      "styling": "Pair the red-edged Sandhya with the black Noor blouse. Keep the pallu open to show the white bands across the cotton.",
+      "story": "before-the-loom-is-dressed",
+      "pieces": ["HH-SAR-006", "HH-BLO-023"]
+    },
+    {
+      "slug": "onam-lunch",
+      "occasion": "Onam lunch",
+      "title": "Ivory, gold and bottle green",
+      "styling": "The green Harini blouse draws a clean line against the warm ivory of Thumba. Let the gold border sit flat at the shoulder.",
+      "story": "gold-at-the-edge-of-an-onam-morning",
+      "pieces": ["HH-SAR-005", "HH-BLO-071"]
+    },
+    {
+      "slug": "daytime-celebration",
+      "occasion": "Daytime celebration",
+      "title": "Sky blue with a white layer",
+      "styling": "Pair Aasman's scattered gold dots with the white Bakul dupatta. Let one end fall straight so the kurta's motifs remain visible.",
+      "story": "the-space-between-the-flowers",
+      "pieces": ["HH-KUR-022", "HH-DUP-059"]
+    },
+    {
+      "slug": "wedding-guest",
+      "occasion": "Wedding guest",
+      "title": "Peacock blue with indigo",
+      "styling": "The copper edge of Mayil stands out against a deeper shade of blue. Choose Nisha for a separate ready-made blouse, or wear the saree with its included unstitched piece after tailoring.",
+      "story": "where-blue-meets-copper",
+      "pieces": ["HH-SAR-031", "HH-BLO-073"]
+    }
+  ]
+}

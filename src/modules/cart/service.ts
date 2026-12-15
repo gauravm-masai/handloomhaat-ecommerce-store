@@ -97,6 +97,37 @@ export async function addLine(customerId: string, input: AddInput): Promise<Cart
   });
 }
 
+/**
+ * Add several ready-made pieces at once, each as its own plain line, all in one
+ * transaction: either every piece is added or none is. A piece already in the bag
+ * gets one more unit. Used by the lookbook, where nothing is stitched or recoloured.
+ */
+export async function addPlainLines(customerId: string, items: { variantId: string; pricePaise: number }[]): Promise<CartOutcome> {
+  const config: LineConfig = { stitching: null, customColour: null };
+  const key = configKey(config);
+  return inBagTransaction(customerId, async (tx) => {
+    for (const item of items) {
+      const where = { customerId_variantId_configKey: { customerId, variantId: item.variantId, configKey: key } };
+      const existing = await tx.cartLine.findUnique({ where });
+      if (existing) {
+        if (existing.quantity + 1 > MAX_QUANTITY) throw new BagLimit();
+        await tx.cartLine.update({ where, data: { quantity: { increment: 1 } } });
+      } else {
+        await tx.cartLine.create({
+          data: { customerId, variantId: item.variantId, configKey: key, configSnapshot: config, quantity: 1, firstPricePaise: BigInt(item.pricePaise) },
+        });
+      }
+    }
+    return { ok: true } as const;
+  }).catch((error: unknown) => {
+    if (error instanceof BagLimit) return { ok: false, reason: "limit" } as const;
+    throw error;
+  });
+}
+
+/** Thrown inside the transaction so that nothing is kept when one piece is over the limit. */
+class BagLimit extends Error {}
+
 /** Set a line's quantity. The line must belong to this shopper; another shopper's line looks like a missing one. */
 export async function setQuantity(customerId: string, lineId: string, quantity: number): Promise<CartOutcome> {
   if (quantity < 1 || quantity > MAX_QUANTITY) return { ok: false, reason: "limit" };

@@ -76,6 +76,14 @@
         {
           "label": "Our story",
           "href": "/our-story"
+        },
+        {
+          "label": "Stories",
+          "href": "/stories"
+        },
+        {
+          "label": "Lookbook",
+          "href": "/lookbook"
         }
       ],
       "image": "heroes/19-HH-SAR-006.png"
@@ -113,6 +121,14 @@
         {
           "label": "Our weavers",
           "href": "/weavers"
+        },
+        {
+          "label": "Stories",
+          "href": "/stories"
+        },
+        {
+          "label": "Lookbook",
+          "href": "/lookbook"
         }
       ]
     },
