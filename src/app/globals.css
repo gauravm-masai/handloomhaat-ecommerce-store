@@ -1,1 +1,156 @@
 @import "tailwindcss";
+
+/*
+ * HandloomHaat design tokens. Source of truth: brand/HandloomHaat-Brand-Guide.md.
+ * The eight approved colours are defined here once. Nowhere else may use a hex value.
+ */
+:root {
+  --peacock: #093c3d;
+  --tobacco: #452517;
+  --parchment: #e4cfae;
+  --ivory: #fcf8ef;
+  --gold: #b28a45;
+  --madder: #822f26;
+  --sage: #e3ebe3;
+  --taupe: #62574d;
+
+  /* Semantic roles */
+  --canvas: var(--ivory);
+  --ink: var(--tobacco);
+  --action: var(--peacock);
+  --focus: var(--peacock);
+  --muted: var(--taupe);
+  --field-border: var(--taupe);
+  --error: var(--madder);
+  --success: var(--peacock);
+}
+
+@theme {
+  /* Only the approved palette is available as Tailwind colours. */
+  --color-*: initial;
+  --color-peacock: var(--peacock);
+  --color-tobacco: var(--tobacco);
+  --color-parchment: var(--parchment);
+  --color-ivory: var(--ivory);
+  --color-gold: var(--gold);
+  --color-madder: var(--madder);
+  --color-sage: var(--sage);
+  --color-taupe: var(--taupe);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-action: var(--action);
+  --color-focus: var(--focus);
+  --color-muted: var(--muted);
+  --color-field-border: var(--field-border);
+  --color-error: var(--error);
+  --color-success: var(--success);
+
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-control: 6px;
+  --radius-panel: 12px;
+  --shadow-float: 0 8px 24px rgb(69 37 23 / 0.16);
+
+  --breakpoint-xs: 22.5rem; /* 360px */
+  --container-page: 90rem; /* 1440px */
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* On Peacock, focus outlines switch to Ivory. */
+  [data-surface="peacock"] :focus-visible,
+  [data-surface="peacock"]:focus-visible {
+    outline-color: var(--ivory);
+  }
+
+  a {
+    color: var(--peacock);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Type roles from the brand guide: small screen first, desktop from 1024px.
+ * Sizes are rem on a 16px reference.
+ */
+@utility type-campaign {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 2.25rem;
+  line-height: 2.625rem;
+  @media (min-width: 64rem) {
+    font-size: 3.5rem;
+    line-height: 4rem;
+  }
+}
+
+@utility type-page-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  @media (min-width: 64rem) {
+    font-size: 2.5rem;
+    line-height: 3rem;
+  }
+}
+
+@utility type-section {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  @media (min-width: 64rem) {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+}
+
+@utility type-price {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 64rem) {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+@utility type-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Prose stays within 65 characters per line. */
+@utility measure {
+  max-width: 65ch;
+}

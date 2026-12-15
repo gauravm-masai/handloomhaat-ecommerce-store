@@ -17,6 +17,7 @@ This is Evaluation 1 of the LEAP AI Residency. It must be built from scratch wit
 - `PLAN.md`: build order, daily schedule, demo script.
 - `documents/Product Vision.pdf`: long-term direction. Not all of it is in this build.
 - `product/`: PRD-01 to PRD-08, written by me.
+- `brand/HandloomHaat-Brand-Guide.md`: **source of truth for all visual design**: colours, logo, homepage, typography, spacing, components and accessibility. The approved identity (Heritage Monogram, eight colours, desktop homepage) is final. Define colours only in `src/app/globals.css` and use the Tailwind tokens and shared components in `src/components/ui/`. No hardcoded colours, alternative branding or replacement logos; a test enforces this. Where the guide is silent, its "Implementation defaults" apply. Flag missing artwork instead of inventing it.
 - `engineering/`: `Architecture.md` (structure), `Low-Level-Design.md` (how to build each part; read the relevant sections before coding) and `Coding-Practices.md` (how to work; follow it for every component); later NFRs, brand and style guide. `PLAN.md` says `docs/`; use these two folders.
 - `decisions.md`: my decisions, kept apart from your suggestions.
 - `prompts/`: early prompts, kept as evidence.
