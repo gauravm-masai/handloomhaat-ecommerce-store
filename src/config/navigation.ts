@@ -9,7 +9,7 @@ export const headerLinks: NavLink[] = [
   { label: "Ethnic wear", href: "/ethnic-wear", live: false },
   { label: "Weaves", href: "/weaves", live: false },
   { label: "Regions", href: "/regions", live: false },
-  { label: "Our weavers", href: "/weavers", live: false },
+  { label: "Our weavers", href: "/weavers", live: true },
   { label: "Ask a stylist", href: "/stylist", live: false },
 ];
 
@@ -20,7 +20,7 @@ export const footerGroups: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Weaves", href: "/weaves", live: false },
       { label: "Regions", href: "/regions", live: false },
-      { label: "Our weavers", href: "/weavers", live: false },
+      { label: "Our weavers", href: "/weavers", live: true },
     ],
   },
   { title: "Help", links: [] },

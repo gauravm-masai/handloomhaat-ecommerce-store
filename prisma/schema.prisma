@@ -549,6 +549,30 @@ model MailMessage {
 
 // ──────────────────────────── Catalog ────────────────────────────
 
+// What a picture shows. Taken from the batch manifest (front, detail).
+enum ImageRole {
+  FRONT
+  DETAIL
+  OTHER
+
+  @@map("image_role")
+}
+
+// The stored sizes of one picture. These are image resolutions, not product
+// size or colour variants (those are the Variant model).
+enum ImageVariationKind {
+  THUMBNAIL
+  SMALL
+  MEDIUM
+  LARGE
+  XL
+  XXL
+  ZOOM
+  TRY_ON
+
+  @@map("image_variation_kind")
+}
+
 model Category {
   id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   slug     String  @unique
@@ -615,16 +639,30 @@ model Weaver {
 }
 
 model PortfolioItem {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  weaverId  String   @map("weaver_id") @db.Uuid
-  imageKey  String   @map("image_key")
-  altText   String   @map("alt_text")
-  caption   String?
-  position  Int      @default(0)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  weaverId          String               @map("weaver_id") @db.Uuid
+  identifier        String // the file name without its extension, unique for the weaver
+  altText           String               @map("alt_text")
+  caption           String?
+  position          Int                  @default(0)
+  // baseKey is a folder in the public bucket with one file per variation;
+  // masterKey is the original in the private bucket.
+  baseKey           String               @map("base_key")
+  masterKey         String               @map("master_key")
+  versionHash       String               @map("version_hash")
+  kinds             ImageVariationKind[]
+  sourceChecksum    String               @map("source_checksum")
+  sourceWidth       Int                  @map("source_width")
+  sourceHeight      Int                  @map("source_height")
+  masterBytes       Int                  @map("master_bytes")
+  processingVersion String               @map("processing_version")
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  weaver Weaver @relation(fields: [weaverId], references: [id], onDelete: Cascade)
+  weaver     Weaver           @relation(fields: [weaverId], references: [id], onDelete: Cascade)
+  variations ImageVariation[]
 
+  @@unique([weaverId, identifier])
   @@index([weaverId, position])
   @@map("portfolio_item")
 }
@@ -684,6 +722,7 @@ model Product {
   @@index([status, weave, state, fabric, id])
   @@index([weaverId, status])
   @@index([categoryId])
+  @@index([status, publishedAt])
   @@map("product")
 }
 
@@ -702,6 +741,7 @@ model Variant {
 
   product    Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   images     ProductImage[]
+  inventory  Inventory?
   cartLines  CartLine[]
   orderItems OrderItem[]
 
@@ -710,22 +750,80 @@ model Variant {
   @@map("variant")
 }
 
+// One logical picture of a product. Its stored sizes are the ImageVariation
+// rows; baseKey is the folder that holds them in the public bucket.
 model ProductImage {
-  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId String  @map("product_id") @db.Uuid
-  variantId String? @map("variant_id") @db.Uuid
-  objectKey String  @map("object_key")
-  altText   String  @map("alt_text")
-  position  Int     @default(0) // lowest is the cover
-  isTryOn   Boolean @default(false) @map("is_try_on")
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId         String               @map("product_id") @db.Uuid
+  variantId         String?              @map("variant_id") @db.Uuid
+  identifier        String // the file name without its extension, unique for the product
+  role              ImageRole
+  position          Int                  @default(0) // lowest is the cover
+  altText           String               @map("alt_text")
+  isTryOn           Boolean              @default(false) @map("is_try_on") // the picture sent to virtual try-on
+  baseKey           String               @map("base_key")
+  masterKey         String               @map("master_key")
+  versionHash       String               @map("version_hash")
+  kinds             ImageVariationKind[]
+  sourceChecksum    String               @map("source_checksum")
+  sourceWidth       Int                  @map("source_width") // pixels before any enlarging
+  sourceHeight      Int                  @map("source_height")
+  masterWidth       Int                  @map("master_width")
+  masterHeight      Int                  @map("master_height")
+  masterBytes       Int                  @map("master_bytes")
+  enlarged          Boolean              @default(false)
+  processingVersion String               @map("processing_version")
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  product Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  product    Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant    Variant?         @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variations ImageVariation[]
 
-  @@unique([productId, objectKey])
+  @@unique([productId, identifier])
   @@index([productId, position])
   @@index([variantId])
   @@map("product_image")
+}
+
+// One stored file of a picture: a size, its format and its checksum. Exactly
+// one of productImageId and portfolioItemId is set (checked in the database).
+model ImageVariation {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productImageId    String?            @map("product_image_id") @db.Uuid
+  portfolioItemId   String?            @map("portfolio_item_id") @db.Uuid
+  kind              ImageVariationKind
+  objectKey         String             @unique @map("object_key")
+  width             Int
+  height            Int
+  sizeBytes         Int                @map("size_bytes")
+  mimeType          String             @map("mime_type")
+  checksum          String // SHA-256 of the stored file
+  processingVersion String             @map("processing_version")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  productImage  ProductImage?  @relation(fields: [productImageId], references: [id], onDelete: Cascade)
+  portfolioItem PortfolioItem? @relation(fields: [portfolioItemId], references: [id], onDelete: Cascade)
+
+  @@unique([productImageId, kind])
+  @@unique([portfolioItemId, kind])
+  @@map("image_variation")
+}
+
+// Development stock for the demo. Kept apart from Variant so it can be
+// removed without touching products. Not read by cart or checkout until the
+// stock decision in the catalogue rebuild report is made.
+model Inventory {
+  variantId  String   @id @map("variant_id") @db.Uuid
+  onHand     Int      @map("on_hand")
+  lowStockAt Int      @default(3) @map("low_stock_at")
+  devSeed    Boolean  @default(false) @map("dev_seed")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variant Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@map("inventory")
 }
 
 // ────────────────────────── Cart and wishlist ────────────────────

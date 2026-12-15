@@ -10,6 +10,8 @@ const roots = [
   "src/components/ui",
   "src/components/shop",
   "src/components/product",
+  "src/components/weaver",
+  "src/app/weavers",
   "src/app/page.tsx",
   "src/app/products",
   "src/components/auth",

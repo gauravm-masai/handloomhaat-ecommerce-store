@@ -2,7 +2,11 @@
 // Everything compares before it writes, so a second run of the same file
 // changes nothing and reports "unchanged".
 
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type ImageVariationKind } from "@/generated/prisma/client";
+import { kindOf } from "@/modules/media/image-delivery";
+import { variationKey } from "@/modules/media/image-keys";
+import type { PreparedImage } from "@/modules/media/image-service";
+import type { PortfolioAsset, ProductAsset } from "./assets";
 import { UserError } from "./errors";
 import type { ProductPlan, WeaverPlan } from "./plan";
 import { slugify } from "./slug";
@@ -45,7 +49,11 @@ async function freeSlug(
 
 // ───────────────────────────── Weaver ────────────────────────────────
 
-export async function writeWeaver(tx: Tx, plan: WeaverPlan): Promise<Action> {
+export async function writeWeaver(
+  tx: Tx,
+  plan: WeaverPlan,
+  assetOf: (file: string) => PortfolioAsset | undefined,
+): Promise<Action> {
   const existing = await tx.weaver.findUnique({
     where: { code: plan.code },
     include: { portfolioItems: true },
@@ -77,29 +85,38 @@ export async function writeWeaver(tx: Tx, plan: WeaverPlan): Promise<Action> {
   }
 
   // The file owns the portfolio: pictures dropped from it are removed.
-  const wanted = plan.portfolio.map((item, position) => ({
-    imageKey: weaverKey(plan.code, item.file),
-    altText: item.altText,
-    caption: item.caption,
-    position,
-  }));
-  const current = new Map((existing?.portfolioItems ?? []).map((item) => [item.imageKey, item]));
+  const wanted = plan.portfolio.flatMap((item, position) => {
+    const asset = assetOf(item.file);
+    if (!asset) throw new ConflictError(`portfolio picture ${item.file} was not prepared`);
+    return [{ asset, altText: item.altText, caption: item.caption, position }];
+  });
+  const current = new Map((existing?.portfolioItems ?? []).map((item) => [item.identifier, item]));
   for (const item of wanted) {
-    const found = current.get(item.imageKey);
+    const prepared = item.asset.prepared;
+    const fields = {
+      altText: item.altText,
+      caption: item.caption,
+      position: item.position,
+      ...pictureFields(prepared),
+      sourceWidth: item.asset.sourceWidth,
+      sourceHeight: item.asset.sourceHeight,
+    };
+    const found = current.get(prepared.identifier);
+    let itemId: string;
     if (!found) {
-      await tx.portfolioItem.create({ data: { weaverId, ...item } });
+      itemId = (await tx.portfolioItem.create({ data: { weaverId, identifier: prepared.identifier, ...fields } })).id;
       changed = true;
-    } else if (
-      found.altText !== item.altText ||
-      found.caption !== item.caption ||
-      found.position !== item.position
-    ) {
-      await tx.portfolioItem.update({ where: { id: found.id }, data: item });
-      changed = true;
+    } else {
+      itemId = found.id;
+      if (canon(fields) !== canon(pick(found, fields))) {
+        await tx.portfolioItem.update({ where: { id: found.id }, data: fields });
+        changed = true;
+      }
     }
+    if (await syncVariations(tx, { portfolioItemId: itemId }, prepared)) changed = true;
   }
-  const keep = new Set(wanted.map((item) => item.imageKey));
-  const stale = [...current.values()].filter((item) => !keep.has(item.imageKey));
+  const keep = new Set(wanted.map((item) => item.asset.prepared.identifier));
+  const stale = [...current.values()].filter((item) => !keep.has(item.identifier));
   if (stale.length) {
     await tx.portfolioItem.deleteMany({ where: { id: { in: stale.map((item) => item.id) } } });
     changed = true;
@@ -108,8 +125,55 @@ export async function writeWeaver(tx: Tx, plan: WeaverPlan): Promise<Action> {
   return !existing ? "created" : changed ? "updated" : "unchanged";
 }
 
-export const weaverKey = (weaverCode: string, file: string) => `weavers/${weaverCode}/${file}`;
-export const productKey = (productCode: string, file: string) => `products/${productCode}/${file}`;
+/** The columns every stored picture carries, whoever owns it. */
+function pictureFields(prepared: PreparedImage) {
+  return {
+    baseKey: prepared.baseKey,
+    masterKey: prepared.masterKey,
+    versionHash: prepared.versionHash,
+    kinds: prepared.variations.map((v) => kindOf(v.name) as ImageVariationKind),
+    sourceChecksum: prepared.master.checksum,
+    masterBytes: prepared.master.sizeBytes,
+    processingVersion: prepared.processingVersion,
+  };
+}
+
+/** Makes the stored-file rows of one picture match the prepared picture. Returns true if anything changed. */
+async function syncVariations(
+  tx: Tx,
+  owner: { productImageId: string } | { portfolioItemId: string },
+  prepared: PreparedImage,
+): Promise<boolean> {
+  const where = owner;
+  const existing = new Map((await tx.imageVariation.findMany({ where })).map((row) => [row.kind, row]));
+  let changed = false;
+  for (const file of prepared.variations) {
+    const kind = kindOf(file.name) as ImageVariationKind;
+    const fields = {
+      objectKey: variationKey(prepared.baseKey, file.name),
+      width: file.width,
+      height: file.height,
+      sizeBytes: file.sizeBytes,
+      mimeType: file.mimeType,
+      checksum: file.checksum,
+      processingVersion: prepared.processingVersion,
+    };
+    const found = existing.get(kind);
+    existing.delete(kind);
+    if (!found) {
+      await tx.imageVariation.create({ data: { ...owner, kind, ...fields } });
+      changed = true;
+    } else if (canon(fields) !== canon(pick(found, fields))) {
+      await tx.imageVariation.update({ where: { id: found.id }, data: fields });
+      changed = true;
+    }
+  }
+  if (existing.size) {
+    await tx.imageVariation.deleteMany({ where: { id: { in: [...existing.values()].map((row) => row.id) } } });
+    changed = true;
+  }
+  return changed;
+}
 
 // ───────────────────────────── Product ───────────────────────────────
 
@@ -166,6 +230,19 @@ async function ensureCollections(tx: Tx, names: string[], context: RunContext): 
   return ids;
 }
 
+/** Creates every category and collection the plan needs, once and in file order, before products run side by side. */
+export async function ensureTaxonomy(
+  tx: Tx,
+  plan: { products: ProductPlan[] },
+  orders: Pick<RunContext, "categoryOrder" | "collectionOrder">,
+): Promise<void> {
+  const context = { now: new Date(), productOrder: 0, ...orders };
+  for (const product of plan.products) {
+    await ensureCategory(tx, product.categoryPath, context);
+    await ensureCollections(tx, product.collections, context);
+  }
+}
+
 /** A SKU already used by another product is refused, never moved. */
 export async function skuConflict(tx: Tx, plan: ProductPlan): Promise<string | null> {
   const owners = await tx.variant.findMany({
@@ -180,6 +257,7 @@ export async function writeProduct(
   tx: Tx,
   plan: ProductPlan,
   context: RunContext,
+  assetOf: (file: string) => ProductAsset | undefined,
 ): Promise<ProductResult> {
   const weaver = await tx.weaver.findUnique({ where: { code: plan.weaverCode }, select: { id: true } });
   if (!weaver) throw new ConflictError(`weaver ${plan.weaverCode} is not in the database`);
@@ -294,31 +372,44 @@ export async function writeProduct(
   if (variants.created + variants.updated > 0) changed = true;
 
   // Pictures. The file owns the gallery: pictures dropped from it are removed.
-  const wantedImages = plan.images.map((image) => ({
-    objectKey: productKey(plan.code, image.file),
-    altText: image.altText,
-    position: image.position,
-    variantId: image.variantSku ? (idBySku.get(image.variantSku) ?? null) : null,
-    isTryOn: image.isTryOn,
-  }));
-  const currentImages = new Map((existing?.images ?? []).map((image) => [image.objectKey, image]));
-  for (const image of wantedImages) {
-    const found = currentImages.get(image.objectKey);
+  const wantedImages = plan.images.map((image) => {
+    const asset = assetOf(image.file);
+    if (!asset) throw new ConflictError(`picture ${image.file} was not prepared`);
+    return {
+      asset,
+      fields: {
+        role: asset.role,
+        altText: image.altText,
+        position: image.position,
+        variantId: image.variantSku ? (idBySku.get(image.variantSku) ?? null) : null,
+        isTryOn: image.isTryOn,
+        ...pictureFields(asset.prepared),
+        sourceWidth: asset.sourceWidth,
+        sourceHeight: asset.sourceHeight,
+        masterWidth: asset.prepared.master.width,
+        masterHeight: asset.prepared.master.height,
+        enlarged: asset.enlarged,
+      },
+    };
+  });
+  const currentImages = new Map((existing?.images ?? []).map((image) => [image.identifier, image]));
+  for (const { asset, fields: image } of wantedImages) {
+    const found = currentImages.get(asset.prepared.identifier);
+    let imageId: string;
     if (!found) {
-      await tx.productImage.create({ data: { productId, ...image } });
+      imageId = (await tx.productImage.create({ data: { productId, identifier: asset.prepared.identifier, ...image } })).id;
       changed = true;
-    } else if (
-      found.altText !== image.altText ||
-      found.position !== image.position ||
-      found.variantId !== image.variantId ||
-      found.isTryOn !== image.isTryOn
-    ) {
-      await tx.productImage.update({ where: { id: found.id }, data: image });
-      changed = true;
+    } else {
+      imageId = found.id;
+      if (canon(image) !== canon(pick(found, image))) {
+        await tx.productImage.update({ where: { id: found.id }, data: image });
+        changed = true;
+      }
     }
+    if (await syncVariations(tx, { productImageId: imageId }, asset.prepared)) changed = true;
   }
-  const keepKeys = new Set(wantedImages.map((image) => image.objectKey));
-  const staleImages = [...currentImages.values()].filter((image) => !keepKeys.has(image.objectKey));
+  const keepIds = new Set(wantedImages.map(({ asset }) => asset.prepared.identifier));
+  const staleImages = [...currentImages.values()].filter((image) => !keepIds.has(image.identifier));
   if (staleImages.length) {
     await tx.productImage.deleteMany({ where: { id: { in: staleImages.map((image) => image.id) } } });
     changed = true;

@@ -1,16 +1,20 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { publicProducts } from "@/modules/catalog/visibility";
-import type { CatalogStorage } from "@/modules/catalog/import/storage";
-import type { ImageSource } from "@/modules/catalog/import/images";
+import type { ImageSource } from "./folder-images";
 import sharp from "sharp";
 import { planHeroes, type HeroRejection, type HeroTemplates } from "./heroes";
 import type { CsvRow } from "@/modules/catalog/import/csv";
+
+// Only the upload is needed: hero pictures go in the public bucket.
+export interface HeroStorage {
+  upload(key: string, bytes: Buffer, contentType: string): Promise<void>;
+}
 
 export type HeroReport = { created: number; unchanged: number; rejections: HeroRejection[] };
 
 export async function importHeroes(
   db: PrismaClient,
-  storage: CatalogStorage | null, // null: a dry run
+  storage: HeroStorage | null, // null: a dry run
   images: ImageSource,
   rows: CsvRow[],
   templates: HeroTemplates,

@@ -1939,5 +1939,292 @@
   {
     "key": "auth.editorial.woven",
     "text": "Woven by {name}"
+  },
+  {
+    "key": "weaver.crumb.weavers",
+    "text": "Our weavers",
+    "href": "/weavers"
+  },
+  {
+    "key": "weaver.products.none",
+    "text": "No pieces by {name} are on sale right now."
+  },
+  {
+    "key": "weaver.loading",
+    "text": "Loading the weaver’s page"
+  },
+  {
+    "key": "weaver.error.heading",
+    "text": "We could not load this weaver’s page"
+  },
+  {
+    "key": "weaver.error.body",
+    "text": "Please try again."
+  },
+  {
+    "key": "weaver.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "weaver.unavailable.heading",
+    "text": "We could not find this weaver"
+  },
+  {
+    "key": "weaver.unavailable.body",
+    "text": "The address may be wrong."
+  },
+  {
+    "key": "weaver.unavailable.link",
+    "text": "Back to shop",
+    "href": "/products"
+  },
+  {
+    "key": "directory.label",
+    "text": "Our weavers"
+  },
+  {
+    "key": "directory.title",
+    "text": "Our weavers"
+  },
+  {
+    "key": "directory.body",
+    "text": "Meet the makers behind every piece: where they work, what they weave and the pieces they have made."
+  },
+  {
+    "key": "directory.featured",
+    "text": "Meet the featured weaver"
+  },
+  {
+    "key": "directory.counts.makers.one",
+    "text": "weaver"
+  },
+  {
+    "key": "directory.counts.makers.other",
+    "text": "weavers"
+  },
+  {
+    "key": "directory.counts.states.one",
+    "text": "state"
+  },
+  {
+    "key": "directory.counts.states.other",
+    "text": "states"
+  },
+  {
+    "key": "directory.counts.pieces.one",
+    "text": "piece"
+  },
+  {
+    "key": "directory.counts.pieces.other",
+    "text": "pieces"
+  },
+  {
+    "key": "directory.search.label",
+    "text": "Search weavers"
+  },
+  {
+    "key": "directory.search.placeholder",
+    "text": "Search by name, place or weave"
+  },
+  {
+    "key": "directory.state.label",
+    "text": "Filter by state"
+  },
+  {
+    "key": "directory.state.all",
+    "text": "All states"
+  },
+  {
+    "key": "directory.weave.label",
+    "text": "Filter by weave"
+  },
+  {
+    "key": "directory.weave.all",
+    "text": "All weaves"
+  },
+  {
+    "key": "directory.sort.label",
+    "text": "Sort weavers"
+  },
+  {
+    "key": "directory.sort.name",
+    "text": "Name A to Z"
+  },
+  {
+    "key": "directory.sort.name-desc",
+    "text": "Name Z to A"
+  },
+  {
+    "key": "directory.sort.state",
+    "text": "State, then name"
+  },
+  {
+    "key": "directory.sort.pieces",
+    "text": "Most pieces"
+  },
+  {
+    "key": "directory.view.label",
+    "text": "View"
+  },
+  {
+    "key": "directory.view.grid",
+    "text": "Grid"
+  },
+  {
+    "key": "directory.view.list",
+    "text": "List"
+  },
+  {
+    "key": "directory.clear",
+    "text": "Clear filters"
+  },
+  {
+    "key": "directory.result.one",
+    "text": "{n} weaver"
+  },
+  {
+    "key": "directory.result.other",
+    "text": "{n} weavers"
+  },
+  {
+    "key": "directory.result.filtered",
+    "text": "Showing {n} of {total}"
+  },
+  {
+    "key": "directory.results",
+    "text": "Weavers"
+  },
+  {
+    "key": "directory.pieces.one",
+    "text": "{n} piece"
+  },
+  {
+    "key": "directory.pieces.other",
+    "text": "{n} pieces"
+  },
+  {
+    "key": "directory.nopicture",
+    "text": "No photograph yet"
+  },
+  {
+    "key": "directory.empty.heading",
+    "text": "No matching weavers"
+  },
+  {
+    "key": "directory.empty.body",
+    "text": "Try another name, place or weave, or clear the filters."
+  },
+  {
+    "key": "directory.empty.reset",
+    "text": "Show all weavers"
+  },
+  {
+    "key": "directory.loading",
+    "text": "Loading weavers"
+  },
+  {
+    "key": "directory.error.heading",
+    "text": "We could not load the weavers"
+  },
+  {
+    "key": "directory.error.body",
+    "text": "Your filters are kept. Please try again."
+  },
+  {
+    "key": "directory.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "weaver.hero.label",
+    "text": "Behind the loom"
+  },
+  {
+    "key": "weaver.skills",
+    "text": "Weaves and techniques"
+  },
+  {
+    "key": "weaver.hero.shop",
+    "text": "Shop the collection ↓"
+  },
+  {
+    "key": "weaver.hero.portfolio",
+    "text": "View portfolio"
+  },
+  {
+    "key": "weaver.pieces.label",
+    "text": "From the loom"
+  },
+  {
+    "key": "weaver.pieces.heading",
+    "text": "Shop {name}’s work"
+  },
+  {
+    "key": "weaver.pieces.view",
+    "text": "View product →"
+  },
+  {
+    "key": "weaver.craft.label",
+    "text": "Craft notes"
+  },
+  {
+    "key": "weaver.craft.explore",
+    "text": "Explore the {name} →"
+  },
+  {
+    "key": "weaver.craft.enlarge",
+    "text": "Enlarge ↗"
+  },
+  {
+    "key": "weaver.craft.enlargeLabel",
+    "text": "Enlarge the first portfolio picture"
+  },
+  {
+    "key": "weaver.work.label",
+    "text": "In detail"
+  },
+  {
+    "key": "weaver.work.heading",
+    "text": "Portfolio and textile studies"
+  },
+  {
+    "key": "weaver.work.hint",
+    "text": "Select an image to enlarge"
+  },
+  {
+    "key": "weaver.work.open",
+    "text": "Enlarge: {title}"
+  },
+  {
+    "key": "weaver.work.credit",
+    "text": "All images on this page are AI-generated illustrations (OpenAI), shown for illustration only. They are not photographs of the weaver."
+  },
+  {
+    "key": "weaver.viewer.close",
+    "text": "Close ×"
+  },
+  {
+    "key": "weaver.viewer.previous",
+    "text": "← Previous"
+  },
+  {
+    "key": "weaver.viewer.next",
+    "text": "Next →"
+  },
+  {
+    "key": "weaver.viewer.counter",
+    "text": "{n} of {total}"
+  },
+  {
+    "key": "weaver.viewer.catalogue",
+    "text": "{name} · Catalogue view"
+  },
+  {
+    "key": "weaver.more.heading",
+    "text": "Meet more weavers"
+  },
+  {
+    "key": "weaver.more.all",
+    "text": "All weavers →",
+    "href": "/weavers"
   }
 ]

@@ -4,9 +4,16 @@ import {
   TRY_ON_CONFIG,
 } from "./image-config";
 
+export type ProcessOptions = {
+  /** Also make the try-on file. */
+  tryOn?: boolean;
+  /** "contain" keeps the whole garment in view (products). "cover" fills the frame (textile close-ups). */
+  fit?: "contain" | "cover";
+};
+
 export async function processProductImage(
   input: Buffer,
-  tryOn = false
+  { tryOn = false, fit = "contain" }: ProcessOptions = {}
 ) {
   const source = sharp(input, {
     limitInputPixels: 64_000_000,
@@ -61,7 +68,7 @@ export async function processProductImage(
       .resize({
         width: config.width,
         height: config.height,
-        fit: "contain",
+        fit,
         background: "#FAF7F0",
         withoutEnlargement: true,
       })

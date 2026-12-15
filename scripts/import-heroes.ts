@@ -8,13 +8,19 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { getDb } from "../src/lib/db";
 import { readCsv } from "../src/modules/catalog/import/csv";
-import { createFolderImages } from "../src/modules/catalog/import/images";
-import { createSupabaseStorage } from "../src/modules/catalog/import/storage";
+import { createFolderImages } from "../src/modules/content/import/folder-images";
+import { createSupabaseStorage } from "../src/modules/media/storage";
 import { UserError } from "../src/modules/catalog/import/errors";
 import { HERO_COLUMNS } from "../src/modules/content/import/heroes";
 import { importHeroes } from "../src/modules/content/import/run-heroes";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
+
+/** Hero pictures go in the public bucket. */
+function heroStorage() {
+  const media = createSupabaseStorage();
+  return { upload: (key: string, bytes: Buffer, contentType: string) => media.upload("public", key, bytes, contentType) };
+}
 
 const { values } = parseArgs({
   options: { dir: { type: "string", default: "data/heroes" }, "dry-run": { type: "boolean", default: false } },
@@ -32,7 +38,7 @@ try {
   const db = getDb();
   const report = await importHeroes(
     db,
-    dryRun ? null : createSupabaseStorage(),
+    dryRun ? null : heroStorage(),
     createFolderImages(folder),
     csv.rows,
     templates,

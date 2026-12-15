@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const roots = ["src/app/products", "src/components/shop", "src/components/product"];
+const roots = ["src/app/products", "src/components/shop", "src/components/product", "src/app/weavers", "src/components/weaver"];
 const keys = new Set((JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string }[]).map((r) => r.key));
 
 const files = (path: string): string[] =>
@@ -31,6 +31,7 @@ describe("strings the listing and product pages use", () => {
     const wanted = [
       ...["featured", "price-asc", "price-desc", "name"].map((k) => `listing.sort.${k}`),
       ...["price", "weave", "fabric", "colour", "occasion", "size", "state", "region", "craft", "artisan"].map((k) => `listing.facet.${k}`),
+      ...["name", "name-desc", "state", "pieces"].map((k) => `directory.sort.${k}`),
       ...["bust", "waist", "shoulder", "length"].map((k) => `pdp.size.${k}`),
       ...["design", "neckline", "sleeves", "lining"].map((k) => `pdp.stitching.${k}`),
     ];

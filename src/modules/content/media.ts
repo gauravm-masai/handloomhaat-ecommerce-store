@@ -1,7 +1,9 @@
-// Public address of a picture in the catalogue bucket. Product photos, hero
+// Public address of a file in the catalogue bucket. Product photos, hero
 // pictures and maker studies all live there under their own folder.
 
-export const CATALOG_BUCKET = "handloomhaat-catalog";
+import { PUBLIC_BUCKET } from "@/modules/media/image-config";
+
+export const CATALOG_BUCKET = PUBLIC_BUCKET;
 
 export function mediaUrl(objectKey: string, base = process.env.SUPABASE_URL): string {
   if (!base) throw new Error("SUPABASE_URL is not set");

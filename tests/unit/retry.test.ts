@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { retryTransient } from "@/modules/catalog/import/retry";
+import { retryTransient } from "@/modules/media/retry";
 
 const fast = { delayMs: 0 };
 

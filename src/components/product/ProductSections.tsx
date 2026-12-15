@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -136,7 +137,9 @@ export function MakerPanel({ maker, copy }: { maker: NonNullable<ProductDetail["
             {copy.label} · {maker.location}
           </p>
           <h2 id="maker-name" className="type-section text-peacock">
-            {maker.name}
+            <Link href={maker.href} className="text-peacock underline-offset-4 hover:underline">
+              {maker.name}
+            </Link>
           </h2>
           <p className="type-body measure text-ink">{maker.story}</p>
           <ButtonLink href={maker.shopHref} variant="secondary">

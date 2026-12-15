@@ -1,11 +1,10 @@
-// Reads and checks the picture files on the owner's computer. Only the real
+// Reads and checks single picture files on the owner's computer (hero pictures). Only the real
 // content counts: size, format and pixel size are measured, not trusted from
 // the file name.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import type { Plan, Rejection } from "./plan";
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MIN_SIDE = 200;
@@ -75,64 +74,4 @@ export function createFolderImages(folder: string): ImageSource {
       return { ok: true, contentType };
     },
   };
-}
-
-/**
- * Drops every weaver and product that has a missing or unusable picture, and
- * every product whose weaver was dropped. Each problem is reported.
- */
-export async function checkImages(plan: Plan, images: ImageSource): Promise<Plan> {
-  const results = new Map<string, ImageCheck>();
-  const inspect = async (file: string) => {
-    const known = results.get(file);
-    if (known) return known;
-    const result = await images.inspect(file);
-    results.set(file, result);
-    return result;
-  };
-
-  const rejections: Rejection[] = [...plan.rejections];
-  const rejectedWeavers = [...plan.rejectedWeavers];
-  const rejectedProducts = [...plan.rejectedProducts];
-
-  const weavers = [];
-  for (const weaver of plan.weavers) {
-    const problems: string[] = [];
-    for (const { file } of weaver.portfolio) {
-      const result = await inspect(file);
-      if (!result.ok) problems.push(`portfolio_image_files: ${file} ${result.reason}`);
-    }
-    if (problems.length) {
-      rejections.push({ file: "weavers.csv", row: weaver.row, key: weaver.code, reason: problems.join("; ") });
-      rejectedWeavers.push(weaver.code);
-    } else {
-      weavers.push(weaver);
-    }
-  }
-
-  const products = [];
-  const kept = new Set(weavers.map((weaver) => weaver.code));
-  for (const product of plan.products) {
-    const problems: string[] = [];
-    if (!kept.has(product.weaverCode)) {
-      problems.push(`weaver_code: ${product.weaverCode} was not accepted, see the weaver report`);
-    }
-    for (const { file } of product.images) {
-      const result = await inspect(file);
-      if (!result.ok) problems.push(`image_files: ${file} ${result.reason}`);
-    }
-    if (problems.length) {
-      rejections.push({
-        file: "products.csv",
-        row: product.rows[0] ?? null,
-        key: product.code,
-        reason: problems.join("; "),
-      });
-      rejectedProducts.push(product.code);
-    } else {
-      products.push(product);
-    }
-  }
-
-  return { weavers, products, rejections, rejectedWeavers, rejectedProducts };
 }
