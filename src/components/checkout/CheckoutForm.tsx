@@ -9,9 +9,10 @@ import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
-import { payForOrder, startCheckout } from "@/modules/checkout/actions";
-import { MEASUREMENT_FIELDS, PAYMENT_METHODS, validateCheckout, type AddressData, type Method } from "@/modules/checkout/contracts";
+import { payForOrder, previewOffers, startCheckout } from "@/modules/checkout/actions";
+import { MEASUREMENT_FIELDS, NO_BENEFITS, PAYMENT_METHODS, validateCheckout, type AddressData, type BenefitSelection, type BenefitView, type Method } from "@/modules/checkout/contracts";
 import { AddressFields, EMPTY_ADDRESS, type AddressDraft } from "./AddressFields";
+import { BenefitsPanel } from "./BenefitsPanel";
 
 export type SummaryLine = {
   id: string;
@@ -29,7 +30,7 @@ export type SummaryLine = {
   needsMeasurements: boolean;
 };
 
-export type CheckoutSummary = { lines: SummaryLine[]; totalPaise: number; taxPaise: number; deliveryLabel: string };
+export type CheckoutSummary = { lines: SummaryLine[]; benefits: BenefitView; deliveryLabel: string };
 
 type Saved = AddressData & { id: string };
 const NEW = "new";
@@ -65,6 +66,14 @@ export function CheckoutForm({
   const [hidePrices, setHidePrices] = useState(false);
   const [method, setMethod] = useState<Method>("UPI");
   const [outcome, setOutcome] = useState<"SUCCESS" | "FAILURE">("SUCCESS");
+  // What the shopper asked for and what the server said it is worth. Every amount on screen comes from `view`.
+  const [selection, setSelection] = useState<BenefitSelection>(NO_BENEFITS);
+  const [view, setView] = useState<BenefitView>(summary.benefits);
+  const [rejection, setRejection] = useState<{ code?: string; points?: string; gift?: string }>({});
+  const [benefitBusy, setBenefitBusy] = useState(false);
+  // Only the newest answer is used, so a slow reply to an earlier click cannot overwrite a later one.
+  const asked = useRef(0);
+  const free = view.payablePaise === 0;
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState("");
@@ -83,6 +92,39 @@ export function CheckoutForm({
 
   const stitched = summary.lines.filter((l) => l.needsMeasurements);
 
+  async function changeBenefits(next: BenefitSelection) {
+    attempt.current = null;
+    const mine = ++asked.current;
+    setBenefitBusy(true);
+    setRejection({});
+    setBanner("");
+    try {
+      let answer = await previewOffers(next);
+      if (mine !== asked.current) return;
+      if (!answer.ok) {
+        if (answer.reason === "signin") router.push("/login?next=/checkout");
+        else setBanner(t("benefit.error"));
+        return;
+      }
+      let kept = next;
+      if (answer.view.code.state === "REJECTED") {
+        // A code that cannot be used is not kept: show why, and price the bag again as it was.
+        setRejection({ code: answer.view.code.reason });
+        kept = { ...next, code: selection.code };
+        answer = await previewOffers(kept);
+        if (mine !== asked.current) return;
+        if (!answer.ok) return;
+      }
+      // Keep only what the server accepted: a code removed above, points the bag can no longer take, a coupon with nothing to pay.
+      setSelection({ code: kept.code, points: answer.view.pointsUsed, gift: kept.gift && answer.view.couponPaise > 0 });
+      setView(answer.view);
+    } catch {
+      setBanner(t("benefit.error"));
+    } finally {
+      if (mine === asked.current) setBenefitBusy(false);
+    }
+  }
+
   function raw() {
     const clean = (d: AddressDraft) => ({ ...d });
     return {
@@ -92,6 +134,7 @@ export function CheckoutForm({
       billing: billingOn ? clean(billing) : null,
       gift: { wrap, message: giftMessage, hidePrices },
       measurements: measure,
+      benefits: selection,
     };
   }
 
@@ -114,7 +157,10 @@ export function CheckoutForm({
         const review = await startCheckout(raw());
         if (!review.ok) {
           if (review.reason === "invalid") showErrors(review.errors);
-          else if (review.reason === "signin") router.push("/login?next=/checkout");
+          else if (review.reason === "benefits") {
+            setRejection({ code: review.errors.code, points: review.errors.points, gift: review.errors.gift });
+            setBanner(t("benefit.review"));
+          } else if (review.reason === "signin") router.push("/login?next=/checkout");
           else setBanner(t(review.reason === "empty" ? "pay.review" : "pay.unavailable"));
           if (review.reason === "empty" || review.reason === "unavailable") router.refresh();
           return;
@@ -270,10 +316,12 @@ export function CheckoutForm({
           </div>
         </fieldset>
 
+        <BenefitsPanel t={t} view={view} selection={selection} busy={benefitBusy} rejection={rejection} onChange={changeBenefits} joinHref="/membership" />
+
         <fieldset className={section}>
           <legend className={legend}>{t("pay.heading")}</legend>
-          <p className="type-label mt-2 text-muted">{t("pay.note")}</p>
-          <div className="mt-4 grid gap-6 sm:grid-cols-2">
+          {free ? <p className="type-body mt-2">{t("pay.free")}</p> : <p className="type-label mt-2 text-muted">{t("pay.note")}</p>}
+          <div className={cn("mt-4 grid gap-6 sm:grid-cols-2", free && "hidden")}>
             <div role="radiogroup" aria-label={t("method.label")} className="flex flex-col">
               <p className="type-body mb-1 font-semibold">{t("method.label")}</p>
               {PAYMENT_METHODS.map((m) => (
@@ -294,7 +342,7 @@ export function CheckoutForm({
             </div>
           </div>
           <Button type="submit" pending={working} pendingLabel={t("pay.working")} className="mt-6 w-full">
-            {t("pay.button", { total: formatInr(summary.totalPaise) })}
+            {free ? t("pay.buttonFree") : t("pay.button", { total: formatInr(view.payablePaise) })}
           </Button>
         </fieldset>
       </form>
@@ -325,6 +373,30 @@ export function CheckoutForm({
           ))}
         </ul>
         <dl className="type-body mt-3 flex flex-col gap-2 border-t border-gold pt-3">
+          {view.discountPaise > 0 || view.pointsPaise > 0 || view.couponPaise > 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt>{t("summary.gross")}</dt>
+              <dd className="tabular-nums">{formatInr(view.grossPaise)}</dd>
+            </div>
+          ) : null}
+          {view.discountPaise > 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt>{t("summary.offer")}</dt>
+              <dd className="tabular-nums">−{formatInr(view.discountPaise)}</dd>
+            </div>
+          ) : null}
+          {view.pointsPaise > 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt>{t("summary.points")}</dt>
+              <dd className="tabular-nums">−{formatInr(view.pointsPaise)}</dd>
+            </div>
+          ) : null}
+          {view.couponPaise > 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt>{t("summary.gift")}</dt>
+              <dd className="tabular-nums">−{formatInr(view.couponPaise)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4">
             <dt>{t("summary.delivery")}</dt>
             <dd>{t("summary.free")}</dd>
@@ -332,11 +404,11 @@ export function CheckoutForm({
           <div className="flex justify-between gap-4 font-semibold">
             <dt>{t("summary.total")}</dt>
             <dd className="tabular-nums" aria-live="polite">
-              {formatInr(summary.totalPaise)}
+              {formatInr(view.payablePaise)}
             </dd>
           </div>
         </dl>
-        <p className="type-label mt-2 text-muted">{t("summary.tax", { tax: formatInr(summary.taxPaise) })}</p>
+        <p className="type-label mt-2 text-muted">{t("summary.tax", { tax: formatInr(view.taxPaise) })}</p>
         <p className="type-label mt-1 text-muted">{t("summary.date", { date: summary.deliveryLabel })}</p>
       </aside>
     </div>

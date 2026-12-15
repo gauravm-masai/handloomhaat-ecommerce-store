@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { publicProducts } from "@/modules/catalog/visibility";
@@ -42,9 +43,14 @@ const picture = (image: PictureRow | undefined): Picture | null => toPicture(ima
  * Every published, public product once per request. The homepage sections are
  * all views of this list, so a product is read once and shown consistently.
  */
-export const getCatalogue = cache(async (): Promise<CatalogueEntry[]> => {
+export const getCatalogue = cache(() => loadCatalogue(publicProducts));
+
+/** The member-only pieces, for a signed-in member. A guest is never given this list. */
+export const getMemberCatalogue = cache(() => loadCatalogue({ status: "PUBLISHED", memberOnly: true }));
+
+async function loadCatalogue(where: Prisma.ProductWhereInput): Promise<CatalogueEntry[]> {
   const rows = await getDb().product.findMany({
-    where: publicProducts,
+    where,
     orderBy: [{ publishedAt: "desc" }, { code: "asc" }],
     select: {
       id: true,
@@ -104,4 +110,4 @@ export const getCatalogue = cache(async (): Promise<CatalogueEntry[]> => {
         },
       };
     });
-});
+}

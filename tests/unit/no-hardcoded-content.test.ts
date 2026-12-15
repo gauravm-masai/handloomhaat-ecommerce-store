@@ -25,6 +25,12 @@ const roots = [
   "src/app/help",
   "src/app/returns",
   "src/components/support",
+  "src/app/membership",
+  "src/app/offers",
+  "src/app/reviews",
+  "src/components/membership",
+  "src/components/reviews",
+  "src/components/rewards",
 ];
 
 function files(path: string): string[] {

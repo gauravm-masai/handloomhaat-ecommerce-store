@@ -10,5 +10,14 @@
   { "key": "listing.pageSize", "value": 24 },
   { "key": "privacy.eraseAfterYears", "value": 8 },
   { "key": "fulfilment.packingWaitMinutes", "value": 10 },
-  { "key": "ai.sharedDailyLimit", "value": 20 }
+  { "key": "ai.sharedDailyLimit", "value": 20 },
+  { "key": "loyalty.goldSpendPaise", "value": 2500000 },
+  { "key": "loyalty.platinumSpendPaise", "value": 10000000 },
+  { "key": "loyalty.paisePerPoint", "value": 10000 },
+  { "key": "loyalty.pointValuePaise", "value": 100 },
+  { "key": "loyalty.expiryMonths", "value": 12 },
+  { "key": "loyalty.expiryReminderDays", "value": 30 },
+  { "key": "loyalty.diwaliDate", "value": "2026-11-08" },
+  { "key": "loyalty.giftCouponPaise", "value": 1500000 },
+  { "key": "reviews.summaryMinCount", "value": 3 }
 ]

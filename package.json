@@ -27,7 +27,8 @@
     "import:catalog": "npm run catalog:import --",
     "import:heroes": "tsx --conditions=react-server scripts/import-heroes.ts",
     "demo:resolve-ticket": "tsx --conditions=react-server scripts/demo-resolve-ticket.ts",
-    "seed:content": "tsx --conditions=react-server scripts/seed-content.ts"
+    "seed:content": "tsx --conditions=react-server scripts/seed-content.ts",
+    "seed:offers": "tsx --conditions=react-server scripts/seed-offers.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

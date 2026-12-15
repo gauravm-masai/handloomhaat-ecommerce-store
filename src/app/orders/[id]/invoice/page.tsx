@@ -91,6 +91,28 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
       <dl className="type-body ml-auto mt-4 flex max-w-xs flex-col gap-2">
         <div className="flex justify-between gap-4">
+          <dt>{s.text("invoice.gross")}</dt>
+          <dd className="tabular-nums">{formatInr(invoice.totals.grossPaise)}</dd>
+        </div>
+        {invoice.totals.discountPaise > 0 ? (
+          <div className="flex justify-between gap-4">
+            <dt>{invoice.totals.offerName ? s.text("benefit.summary.offerNamed", { name: invoice.totals.offerName }) : s.text("benefit.summary.offer")}</dt>
+            <dd className="tabular-nums">−{formatInr(invoice.totals.discountPaise)}</dd>
+          </div>
+        ) : null}
+        {invoice.totals.pointsPaise > 0 ? (
+          <div className="flex justify-between gap-4">
+            <dt>{s.text("invoice.points", { points: invoice.totals.pointsUsed })}</dt>
+            <dd className="tabular-nums">−{formatInr(invoice.totals.pointsPaise)}</dd>
+          </div>
+        ) : null}
+        {invoice.totals.couponPaise > 0 ? (
+          <div className="flex justify-between gap-4">
+            <dt>{s.text("benefit.summary.gift")}</dt>
+            <dd className="tabular-nums">−{formatInr(invoice.totals.couponPaise)}</dd>
+          </div>
+        ) : null}
+        <div className="flex justify-between gap-4">
           <dt>{s.text("invoice.delivery")}</dt>
           <dd>{s.text("invoice.free")}</dd>
         </div>
@@ -99,9 +121,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <dd className="tabular-nums">{formatInr(invoice.totalPaise)}</dd>
         </div>
       </dl>
-      <p className="type-label mt-4 text-muted">{s.text("invoice.gst", { rate: invoice.gstBps / 100, tax: formatInr(invoice.taxPaise) })}</p>
+      <p className="type-label mt-4 text-muted">
+        {s.text("invoice.gst", { rate: invoice.gstBps / 100, tax: formatInr(invoice.taxPaise) })} {s.text("invoice.taxBase", { base: formatInr(invoice.totals.taxBasePaise) })}
+      </p>
       <p className="type-label mt-1 text-muted">
-        {s.text("invoice.payment", { method: s.text(`checkout.method.${invoice.payment.method}`), reference: invoice.payment.reference })}
+        {invoice.payment
+          ? s.text("invoice.payment", { method: s.text(`checkout.method.${invoice.payment.method}`), reference: invoice.payment.reference })
+          : s.text("invoice.nothingToPay")}
       </p>
     </Container>
   );

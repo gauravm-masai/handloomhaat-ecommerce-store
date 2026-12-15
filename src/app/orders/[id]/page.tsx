@@ -60,6 +60,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     refund: refundCopy(l),
     helpHref: `/help?order=${order.id}&line=${l.id}`,
     returnLink: l.returnAction ? { href: `/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : "after.line.returnStart") } : null,
+    reviewLink: l.reviewAction
+      ? l.reviewAction === "WRITE"
+        ? { href: `/reviews/write?item=${l.id}`, label: s.text("reviews.order.write") }
+        : { href: `/products/${l.productSlug}/reviews`, label: s.text("reviews.order.view") }
+      : null,
   }));
 
   const headline = cancelled
@@ -148,6 +153,24 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 <div className={row}>
                   <dt>{s.text("after.summary.colour")}</dt>
                   <dd className="tabular-nums">{formatInr(order.summary.colourPaise)}</dd>
+                </div>
+              ) : null}
+              {order.summary.discountPaise > 0 ? (
+                <div className={row}>
+                  <dt>{order.summary.offerName ? s.text("benefit.summary.offerNamed", { name: order.summary.offerName }) : s.text("benefit.summary.offer")}</dt>
+                  <dd className="tabular-nums">−{formatInr(order.summary.discountPaise)}</dd>
+                </div>
+              ) : null}
+              {order.summary.pointsPaise > 0 ? (
+                <div className={row}>
+                  <dt>{s.text("benefit.summary.points")}</dt>
+                  <dd className="tabular-nums">−{formatInr(order.summary.pointsPaise)}</dd>
+                </div>
+              ) : null}
+              {order.summary.couponPaise > 0 ? (
+                <div className={row}>
+                  <dt>{s.text("benefit.summary.gift")}</dt>
+                  <dd className="tabular-nums">−{formatInr(order.summary.couponPaise)}</dd>
                 </div>
               ) : null}
               <div className={row}>

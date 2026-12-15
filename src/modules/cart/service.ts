@@ -5,6 +5,7 @@ import { weaverHref } from "@/modules/content/links";
 import { toPicture, type Picture } from "@/modules/storefront/picture";
 import { getPolicy } from "@/modules/pricing/policy";
 import { promisedDate } from "@/modules/pricing/quote";
+import { isMember } from "@/modules/loyalty/membership";
 import { getProduct } from "@/modules/storefront/product";
 import {
   MAX_QUANTITY,
@@ -66,7 +67,7 @@ function validate(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, 
 
 /** Add a product as configured. The same choices add to the existing line; different choices make a new one. */
 export async function addLine(customerId: string, input: AddInput): Promise<CartOutcome> {
-  const product = await getProduct(input.slug);
+  const product = await getProduct(input.slug, await isMember(customerId));
   const variant = product?.variants.find((v) => v.sku === input.sku);
   if (!product || !variant) return { ok: false, reason: "unavailable" };
   const config = validate(product, input);
@@ -172,6 +173,7 @@ export async function getCart(customerId: string): Promise<CartView> {
     getPolicy(),
   ]);
 
+  const member = await isMember(customerId);
   const now = new Date();
   let latestDays = 0;
   let units = 0;
@@ -187,7 +189,7 @@ export async function getCart(customerId: string): Promise<CartView> {
       !parsed.success ||
       !variant.active ||
       product.status !== "PUBLISHED" ||
-      product.memberOnly ||
+      (product.memberOnly && !member) ||
       (config.stitching !== null && !product.stitchingAllowed) ||
       (config.customColour !== null && !product.customColourAllowed);
 

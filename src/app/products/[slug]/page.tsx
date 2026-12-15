@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackToShop } from "@/components/product/BackToShop";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
+import { PdpReviews } from "@/components/reviews/PdpReviews";
 import { MakerPanel, ProductHeading, ProductInfo, Related } from "@/components/product/ProductSections";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { Container } from "@/components/ui/Container";
+import { getShopperId } from "@/lib/session";
 import { makeTranslate } from "@/lib/translate";
 import { getStrings } from "@/modules/content/strings";
+import { isMember } from "@/modules/loyalty/membership";
+import { getReviewsPage } from "@/modules/reviews/service";
+import { parseReviewQuery } from "@/modules/reviews/rules";
 import { quoteProduct } from "@/modules/pricing/actions";
 import { getPolicy } from "@/modules/pricing/policy";
 import { getProduct, getRelated } from "@/modules/storefront/product";
@@ -18,17 +23,24 @@ export const dynamic = "force-dynamic";
 type Params = { slug: string };
 type SearchParams = Record<string, string | string[] | undefined>;
 
+/** Whether the visitor has joined. A member-only piece exists only for them; for everyone else it is simply not found. */
+async function viewerIsMember() {
+  const customerId = await getShopperId();
+  return customerId ? isMember(customerId) : false;
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
+  const product = await getProduct((await params).slug, await viewerIsMember());
   return product ? { title: product.name, description: product.description ?? undefined } : {};
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const product = await getProduct(slug);
+  const member = await viewerIsMember();
+  const product = await getProduct(slug, member);
   if (!product) notFound();
 
-  const [s, policy, related] = await Promise.all([getStrings(), getPolicy(), getRelated(product)]);
+  const [s, policy, related, reviews] = await Promise.all([getStrings(), getPolicy(), getRelated(product), getReviewsPage(slug, parseReviewQuery({}), member)]);
   const variant = typeof query.variant === "string" ? query.variant : null;
 
   // The first price is worked out here, so the page is complete before any script runs.
@@ -86,7 +98,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               product={product}
               t={t}
               hasCustom={hasCustom}
-              reviewsLine={product.rating ? s.text("pdp.rating", { average: product.rating.average.toFixed(1), n: product.rating.count }) : s.text("pdp.reviews.none")}
+              reviews={reviews ? <PdpReviews page={reviews} s={s} /> : <p className="type-body">{s.text("pdp.reviews.none")}</p>}
             />
           }
         />

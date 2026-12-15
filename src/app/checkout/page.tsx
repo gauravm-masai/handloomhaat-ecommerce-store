@@ -49,7 +49,7 @@ export default async function CheckoutPage() {
       />
       <h1 className="type-page-title mb-6 text-peacock">{s.text("checkout.title")}</h1>
       <CheckoutForm
-        summary={{ lines, totalPaise: page.pricing.totalPaise, taxPaise: page.pricing.taxPaise, deliveryLabel: page.deliveryLabel }}
+        summary={{ lines, benefits: page.benefits, deliveryLabel: page.deliveryLabel }}
         saved={page.addresses}
         copy={s.group("checkout")}
         bagHref="/cart"

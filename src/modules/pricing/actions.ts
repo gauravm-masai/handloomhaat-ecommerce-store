@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { publicProducts } from "@/modules/catalog/visibility";
+import { productsFor } from "@/modules/catalog/visibility";
+import { getShopperId } from "@/lib/session";
+import { isMember } from "@/modules/loyalty/membership";
 import { getPolicy } from "./policy";
 import { isIndianPin, promisedDate, quote, type Quote } from "./quote";
 
@@ -28,8 +30,10 @@ export async function quoteProduct(raw: unknown): Promise<QuoteResult> {
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { slug, sku, stitching, customColour, pin } = parsed.data;
 
+  // A member-only piece can be priced only for a member; for anyone else it does not exist.
+  const customerId = await getShopperId();
   const product = await getDb().product.findFirst({
-    where: { ...publicProducts, slug },
+    where: { ...productsFor(customerId ? await isMember(customerId) : false), slug },
     select: {
       stitchingAllowed: true,
       customColourAllowed: true,

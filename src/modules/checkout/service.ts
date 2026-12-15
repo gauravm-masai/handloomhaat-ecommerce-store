@@ -9,7 +9,10 @@ import { getGstBps, getPolicy } from "@/modules/pricing/policy";
 import { promisedDate } from "@/modules/pricing/quote";
 import {
   addressSchema,
+  benefitSelectionSchema,
   giftSchema,
+  NO_BENEFITS,
+  type BenefitView,
   validateCheckout,
   MEASUREMENT_FIELDS,
   PAYMENT_METHODS,
@@ -18,6 +21,9 @@ import {
 } from "./contracts";
 import { getPackingWaitMs } from "@/modules/fulfilment/settings";
 import { priceBag, type Pricing } from "./pricing";
+import { shareProportional } from "@/modules/pricing/benefits";
+import { spendGiftCoupon, spendPoints } from "@/modules/loyalty/service";
+import { lockLimitedOffers, recordRedemption } from "@/modules/offers/service";
 
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 
@@ -36,6 +42,8 @@ const storedInput = z.object({
   billing: addressSchema.nullable(),
   gift: giftSchema,
   measurements: z.record(z.string(), z.record(z.string(), z.number())),
+  // Older attempts had no benefits; they read as none.
+  benefits: benefitSelectionSchema.default(NO_BENEFITS),
 });
 const storedQuote = z.object({ input: storedInput });
 
@@ -44,7 +52,24 @@ const storedQuote = z.object({ input: storedInput });
 export type ReviewResult =
   | { ok: true; attemptId: string; totalPaise: number; taxPaise: number; deliveryLabel: string }
   | { ok: false; reason: "empty" | "unavailable" }
-  | { ok: false; reason: "invalid"; errors: Record<string, string> };
+  | { ok: false; reason: "invalid"; errors: Record<string, string> }
+  /** The code, points or gift coupon asked for cannot be used. The errors are keyed "code", "points" or "gift". */
+  | { ok: false; reason: "benefits"; errors: Record<string, string> };
+
+/** The benefits the form asked for, read leniently: anything unreadable is treated as none and caught by the form check. */
+function askedBenefits(raw: unknown) {
+  const parsed = benefitSelectionSchema.safeParse((typeof raw === "object" && raw !== null ? (raw as { benefits?: unknown }).benefits : undefined) ?? {});
+  return parsed.success ? parsed.data : NO_BENEFITS;
+}
+
+/** What is wrong with the benefits the shopper asked for: a rejected code, or points or a coupon that cannot be used. */
+function benefitErrors(b: Pricing["benefits"]): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (b.code.state === "REJECTED") errors.code = b.code.reason;
+  if (b.selection.points > b.pointsUsed) errors.points = b.pointsLimit === 0 ? "none" : "limit";
+  if (b.selection.gift && b.couponPaise === 0) errors.gift = "unavailable";
+  return errors;
+}
 
 /**
  * Checks the form against the bag and freezes the price the shopper is about to
@@ -55,7 +80,7 @@ export async function reviewCheckout(customerId: string, raw: unknown): Promise<
   const [policy, gstBps] = await Promise.all([getPolicy(), getGstBps()]);
   return getDb().$transaction(async (tx): Promise<ReviewResult> => {
     await lock(tx, customerId);
-    const priced = await priceBag(tx, customerId, policy, gstBps);
+    const priced = await priceBag(tx, customerId, policy, gstBps, askedBenefits(raw));
     if (!priced.ok) return priced;
 
     const stitched = priced.pricing.lines.filter((l) => l.config.stitching).map((l) => ({ id: l.cartLineId, sleeveless: l.sleeveless }));
@@ -73,6 +98,10 @@ export async function reviewCheckout(customerId: string, raw: unknown): Promise<
     }
     if (!delivery) return { ok: false, reason: "invalid", errors: { address: "required" } };
 
+    // A code that cannot be used, or more points than may be spent, is told to the shopper now, not silently dropped.
+    const problems = benefitErrors(priced.pricing.benefits);
+    if (Object.keys(problems).length > 0) return { ok: false, reason: "benefits", errors: problems };
+
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: customerId }, select: { cartVersion: true } });
     await tx.checkoutAttempt.updateMany({ where: { customerId, status: "OPEN", purpose: "PURCHASE" }, data: { status: "SUPERSEDED" } });
     const attempt = await tx.checkoutAttempt.create({
@@ -81,8 +110,8 @@ export async function reviewCheckout(customerId: string, raw: unknown): Promise<
         cartVersion: customer.cartVersion,
         quoteHash: priced.hash,
         quoteJson: json({
-          totalPaise: priced.pricing.totalPaise,
-          input: { delivery, saveAddress: data.addressId === null && data.saveAddress, billing: data.billing, gift: data.gift, measurements: quarters },
+          totalPaise: priced.pricing.payablePaise,
+          input: { delivery, saveAddress: data.addressId === null && data.saveAddress, billing: data.billing, gift: data.gift, measurements: quarters, benefits: data.benefits },
         }),
       },
       select: { id: true },
@@ -90,11 +119,43 @@ export async function reviewCheckout(customerId: string, raw: unknown): Promise<
     return {
       ok: true,
       attemptId: attempt.id,
-      totalPaise: priced.pricing.totalPaise,
+      totalPaise: priced.pricing.payablePaise,
       taxPaise: priced.pricing.taxPaise,
       deliveryLabel: promisedDate(new Date(), priced.pricing.days).label,
     };
   });
+}
+
+/** What the checkout shows for a chosen code, points and gift coupon, priced now. Nothing is saved or spent. */
+export async function previewBenefits(customerId: string, raw: unknown): Promise<{ ok: true; view: BenefitView } | { ok: false }> {
+  const parsed = benefitSelectionSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false };
+  const [policy, gstBps] = await Promise.all([getPolicy(), getGstBps()]);
+  const priced = await priceBag(getDb(), customerId, policy, gstBps, parsed.data);
+  return priced.ok ? { ok: true, view: benefitView(priced.pricing) } : { ok: false };
+}
+
+export function benefitView(pricing: Pricing): BenefitView {
+  const b = pricing.benefits;
+  return {
+    member: b.member,
+    tier: b.tier,
+    grossPaise: pricing.grossPaise,
+    discountPaise: b.discountPaise,
+    pointsPaise: b.pointsPaise,
+    couponPaise: b.couponPaise,
+    payablePaise: pricing.payablePaise,
+    taxPaise: pricing.taxPaise,
+    pointsUsed: b.pointsUsed,
+    pointsLimit: b.pointsLimit,
+    pointsAvailable: b.pointsAvailable,
+    giftBalancePaise: b.giftBalancePaise,
+    giftLimitPaise: b.couponLimitPaise,
+    winner: b.winner ? { name: b.winner.name, code: b.winner.code, savingPaise: b.winner.savingPaise } : null,
+    excluded: b.excluded ? { name: b.excluded.name, code: b.excluded.code, savingPaise: b.excluded.savingPaise } : null,
+    code: b.code.state === "REJECTED" ? { state: "REJECTED", reason: b.code.reason } : { state: b.code.state },
+    lines: pricing.lines.map((l) => ({ id: l.cartLineId, discountPaise: l.discountPaise, pointsPaise: l.pointsPaise, couponPaise: l.couponPaise, payablePaise: l.paidPaise })),
+  };
 }
 
 // ──────────────────────────── Confirm ─────────────────────────────
@@ -134,6 +195,8 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
 
   return getDb().$transaction(async (tx): Promise<Confirmation> => {
     await lock(tx, customerId);
+    // Offers with a total limit are shared by every shopper, so they are held (in ID order) while use is counted.
+    await lockLimitedOffers(tx);
 
     const attempt = await tx.checkoutAttempt.findFirst({ where: { id: attemptId, customerId, purpose: "PURCHASE" }, include: { order: true } });
     if (!attempt) return { kind: "invalid" };
@@ -150,16 +213,24 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
 
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: customerId }, select: { cartVersion: true, email: true } });
     if (customer.cartVersion !== attempt.cartVersion) return { kind: "review", reason: "CART_CHANGED" };
-    const priced = await priceBag(tx, customerId, policy, gstBps);
-    if (!priced.ok) return { kind: "review", reason: "UNAVAILABLE" };
-    if (priced.hash !== attempt.quoteHash) return { kind: "review", reason: "QUOTE_CHANGED" };
     const quote = storedQuote.safeParse(attempt.quoteJson);
     if (!quote.success) return { kind: "invalid" };
     const { input } = quote.data;
+    // The bag is priced again with the offer, points and coupon the shopper reviewed. If the code expired, a limit was
+    // reached or the balance moved, the price differs from the reviewed one and the shopper is sent back to review it.
+    const priced = await priceBag(tx, customerId, policy, gstBps, input.benefits);
+    if (!priced.ok) return { kind: "review", reason: "UNAVAILABLE" };
+    if (priced.hash !== attempt.quoteHash) return { kind: "review", reason: "QUOTE_CHANGED" };
     const { pricing } = priced;
+    const { benefits } = pricing;
 
-    await tx.paymentAttempt.create({ data: { checkoutAttemptId: attempt.id, reference, method, amountPaise: BigInt(pricing.totalPaise), outcome } });
-    if (outcome === "FAILURE") return { kind: "failed", reference };
+    // Nothing is taken from a shopper who owes nothing: no payment is simulated and none is recorded.
+    // A failed payment writes only its own record. No points, coupon or offer use is taken until the order succeeds.
+    const owes = pricing.payablePaise > 0;
+    if (owes) {
+      await tx.paymentAttempt.create({ data: { checkoutAttemptId: attempt.id, reference, method, amountPaise: BigInt(pricing.payablePaise), outcome } });
+      if (outcome === "FAILURE") return { kind: "failed", reference };
+    }
 
     const now = new Date();
     const promised = promisedDate(now, pricing.days);
@@ -170,18 +241,38 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
         purchasedCartVersion: attempt.cartVersion,
         confirmedAt: now,
         addressSnapshot: json({ delivery: input.delivery, billing: input.billing }),
-        policySnapshot: json({ pricing: pricing.policy, gstBps: pricing.gstBps }),
+        policySnapshot: json({
+          pricing: pricing.policy,
+          gstBps: pricing.gstBps,
+          benefits: {
+            offer: benefits.winner ? { id: benefits.winner.offerId, name: benefits.winner.name, code: benefits.winner.code } : null,
+            pointValuePaise: benefits.pointValuePaise,
+            pointsUsed: benefits.pointsUsed,
+          },
+        }),
         giftWrap: input.gift.wrap,
         giftMessage: input.gift.wrap && input.gift.message ? input.gift.message : null,
         hidePrices: input.gift.wrap && input.gift.hidePrices,
         promisedDate: new Date(promised.iso),
         // Ready pieces are packed after the wait. An order with a made-to-order piece waits for the weaver instead.
         nextDueAt: pricing.lines.some((l) => l.config.stitching !== null || l.config.customColour !== null) ? null : new Date(now.getTime() + packingWaitMs),
-        totalPaise: BigInt(pricing.totalPaise),
+        totalPaise: BigInt(pricing.payablePaise),
         items: {
           create: pricing.lines.map((l) => {
             const customised = l.config.stitching !== null || l.config.customColour !== null;
-            const each = { basePaise: l.unitBasePaise, stitchingPaise: l.stitchingPaise / l.quantity, colourPaise: l.colourPaise / l.quantity };
+            // Each unit carries an equal share of the line's benefits, to the paise, so a partial return can be worked out later.
+            const units = Array.from({ length: l.quantity }, () => 1);
+            const discountEach = shareProportional(l.discountPaise, units);
+            const pointsEach = shareProportional(l.pointsPaise, units);
+            const couponEach = shareProportional(l.couponPaise, units);
+            const each = units.map((_, i) => ({
+              basePaise: l.unitBasePaise,
+              stitchingPaise: l.stitchingPaise / l.quantity,
+              colourPaise: l.colourPaise / l.quantity,
+              discountPaise: discountEach[i],
+              pointsPaise: pointsEach[i],
+              couponPaise: couponEach[i],
+            }));
             return {
               lineNumber: l.lineNumber,
               productId: l.productId,
@@ -200,17 +291,32 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
               unitPricePaise: BigInt(l.unitBasePaise),
               stitchingPaise: BigInt(l.stitchingPaise),
               colourPaise: BigInt(l.colourPaise),
+              discountPaise: BigInt(l.discountPaise),
+              pointsPaise: BigInt(l.pointsPaise),
+              couponPaise: BigInt(l.couponPaise),
               taxPaise: BigInt(l.taxPaise),
-              paidPaise: BigInt(l.totalPaise),
-              unitAllocations: json(Array.from({ length: l.quantity }, () => each)),
+              paidPaise: BigInt(l.paidPaise),
+              unitAllocations: json(each),
               // One production job per made-to-order line, due on the order's promised date.
               ...(customised ? { productionJob: { create: { weaverId: l.weaverId, dueDate: new Date(promised.iso) } } } : {}),
             };
           }),
         },
       },
-      select: { id: true, orderNumber: true },
+      select: { id: true, orderNumber: true, items: { select: { id: true, lineNumber: true } } },
     });
+
+    // Offer, points and gift coupon are used once, together with the order. The unique keys make a repeat add nothing.
+    if (benefits.winner) await recordRedemption(tx, { offerId: benefits.winner.offerId, orderId: order.id, customerId, discountPaise: benefits.discountPaise });
+    if (benefits.membershipId && benefits.pointsUsed > 0) {
+      const perLine = pricing.lines.flatMap((l) => {
+        const item = order.items.find((i) => i.lineNumber === l.lineNumber);
+        return item && l.pointsPaise > 0 ? [{ orderItemId: item.id, points: l.pointsPaise / benefits.pointValuePaise }] : [];
+      });
+      // The shopper's row is held and the balance was just read in this transaction, so this cannot be short; if it is, undo everything.
+      if (!(await spendPoints(tx, benefits.membershipId, perLine, now))) throw new Error("Points balance changed during checkout");
+    }
+    if (benefits.giftCouponId) await spendGiftCoupon(tx, benefits.giftCouponId, order.id, benefits.couponPaise);
 
     const billTo = input.billing ?? input.delivery;
     const number = invoiceLabel(Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }).format(now)), order.orderNumber);
@@ -219,14 +325,26 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
         orderId: order.id,
         invoiceNumber: number,
         taxPaise: BigInt(pricing.taxPaise),
-        totalPaise: BigInt(pricing.totalPaise),
+        totalPaise: BigInt(pricing.payablePaise),
         issuedAt: now,
         snapshot: json({
           orderNumber: orderLabel(order.orderNumber),
           billTo,
           shipTo: input.delivery,
           gstBps: pricing.gstBps,
-          payment: { method, reference },
+          payment: owes ? { method, reference } : null,
+          // The invoice shows tax on the amount after the offer; points and the gift coupon only change how it was paid.
+          totals: {
+            grossPaise: pricing.grossPaise,
+            discountPaise: benefits.discountPaise,
+            offerName: benefits.winner?.name ?? null,
+            offerCode: benefits.winner?.code ?? null,
+            pointsPaise: benefits.pointsPaise,
+            pointsUsed: benefits.pointsUsed,
+            couponPaise: benefits.couponPaise,
+            taxBasePaise: pricing.grossPaise - benefits.discountPaise,
+            payablePaise: pricing.payablePaise,
+          },
           lines: pricing.lines.map((l) => ({
             name: l.name,
             weaverName: l.weaverName,
@@ -239,13 +357,17 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
             stitchingPaise: l.stitchingPaise,
             colourPaise: l.colourPaise,
             totalPaise: l.totalPaise,
+            discountPaise: l.discountPaise,
+            pointsPaise: l.pointsPaise,
+            couponPaise: l.couponPaise,
+            paidPaise: l.paidPaise,
             taxPaise: l.taxPaise,
           })),
         }),
       },
     });
     await tx.orderEvent.create({
-      data: { orderId: order.id, eventKey: `order:${order.id}:placed`, type: "PLACED", actorKind: "CUSTOMER", actorId: customerId, data: json({ totalPaise: pricing.totalPaise }) },
+      data: { orderId: order.id, eventKey: `order:${order.id}:placed`, type: "PLACED", actorKind: "CUSTOMER", actorId: customerId, data: json({ totalPaise: pricing.payablePaise }) },
     });
     // The Mail Outbox stands in for email. One message per order, however often confirmation is opened.
     await tx.mailMessage.create({
@@ -254,7 +376,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
         recipient: customer.email,
         template: "order-confirmation",
         subject: `Your HandloomHaat order ${orderLabel(order.orderNumber)} is confirmed`,
-        body: `Thank you for your order ${orderLabel(order.orderNumber)}. Paid ${pricing.totalPaise / 100} rupees by ${method}. Delivery by ${promised.label}. Invoice ${number}.`,
+        body: `Thank you for your order ${orderLabel(order.orderNumber)}. ${owes ? `Paid ${pricing.payablePaise / 100} rupees by ${method}.` : "Nothing was left to pay."} Delivery by ${promised.label}. Invoice ${number}.`,
       },
     });
     if (input.saveAddress) {
@@ -272,7 +394,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
 
 /** The bag priced for the checkout page, with the shopper's saved addresses. Null when there is nothing to buy. */
 export async function getCheckoutPage(customerId: string): Promise<
-  | { ok: true; pricing: Pricing; deliveryLabel: string; addresses: (AddressData & { id: string })[]; hasPrefill: boolean }
+  | { ok: true; pricing: Pricing; benefits: BenefitView; deliveryLabel: string; addresses: (AddressData & { id: string })[]; hasPrefill: boolean }
   | { ok: false; reason: "empty" | "unavailable" }
 > {
   const db = getDb();
@@ -283,7 +405,7 @@ export async function getCheckoutPage(customerId: string): Promise<
     const parsed = addressSchema.safeParse({ ...r, line2: r.line2 ?? "" });
     return parsed.success ? [{ id: r.id, ...parsed.data }] : [];
   });
-  return { ok: true, pricing: priced.pricing, deliveryLabel: promisedDate(new Date(), priced.pricing.days).label, addresses, hasPrefill: addresses.length > 0 };
+  return { ok: true, pricing: priced.pricing, benefits: benefitView(priced.pricing), deliveryLabel: promisedDate(new Date(), priced.pricing.days).label, addresses, hasPrefill: addresses.length > 0 };
 }
 
 export type OrderLineView = {
@@ -388,7 +510,19 @@ const invoiceSnapshot = z.object({
   billTo: invoiceAddress,
   shipTo: invoiceAddress,
   gstBps: z.number(),
-  payment: z.object({ method: z.enum(PAYMENT_METHODS), reference: z.string() }),
+  // Null when the order had nothing left to pay.
+  payment: z.object({ method: z.enum(PAYMENT_METHODS), reference: z.string() }).nullable(),
+  totals: z.object({
+    grossPaise: z.number(),
+    discountPaise: z.number(),
+    offerName: z.string().nullable(),
+    offerCode: z.string().nullable(),
+    pointsPaise: z.number(),
+    pointsUsed: z.number(),
+    couponPaise: z.number(),
+    taxBasePaise: z.number(),
+    payablePaise: z.number(),
+  }),
   lines: z.array(
     z.object({
       name: z.string(),
@@ -402,6 +536,10 @@ const invoiceSnapshot = z.object({
       stitchingPaise: z.number(),
       colourPaise: z.number(),
       totalPaise: z.number(),
+      discountPaise: z.number(),
+      pointsPaise: z.number(),
+      couponPaise: z.number(),
+      paidPaise: z.number(),
       taxPaise: z.number(),
     }),
   ),
@@ -425,4 +563,19 @@ export async function getInvoice(customerId: string, orderId: string): Promise<I
     totalPaise: Number(row.totalPaise),
     taxPaise: Number(row.taxPaise),
   };
+}
+
+// ───────────────────── The bag as the Offers page sees it ────────────
+
+export type BagBenefits = { lines: { name: string; quantity: number; totalPaise: number }[]; view: BenefitView };
+
+/**
+ * The shopper's real bag with only the automatic offers applied, priced by the same
+ * function as checkout. Null when the bag is empty or has something that can no longer be bought.
+ */
+export async function getBagBenefits(customerId: string): Promise<BagBenefits | null> {
+  const [policy, gstBps] = await Promise.all([getPolicy(), getGstBps()]);
+  const priced = await priceBag(getDb(), customerId, policy, gstBps);
+  if (!priced.ok) return null;
+  return { lines: priced.pricing.lines.map((l) => ({ name: l.name, quantity: l.quantity, totalPaise: l.totalPaise })), view: benefitView(priced.pricing) };
 }

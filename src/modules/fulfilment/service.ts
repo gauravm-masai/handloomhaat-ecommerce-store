@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { creditDelivery, runLoyaltyWork } from "@/modules/loyalty/service";
 import { advanceDueReturns } from "@/modules/returns/advance";
 import { getPackingWaitMs } from "./settings";
 import { nextStep, STEP_MS, type ShippingStatus } from "./rules";
@@ -69,6 +70,8 @@ export async function advanceOrder(orderId: string, now: Date = new Date()): Pro
           skipDuplicates: true,
         });
       }
+      // Points and tier spend are credited when the order arrives, in this same transaction, once per line.
+      if (step.kind === "DELIVERED") await creditDelivery(tx, orderId, due);
       due = step.kind === "DELIVERED" ? null : new Date(due.getTime() + STEP_MS);
       taken++;
     }
@@ -100,7 +103,12 @@ export async function advanceDueWork(now: Date = new Date()): Promise<{ orders: 
     }
   }
   const returns = await advanceDueReturns(now);
-  return { orders: due.length, steps: steps + returns.steps, failed: failed + returns.failed };
+  // Gift coupons for members who qualified, points that ran out, and the one reminder before they do.
+  const loyalty = await runLoyaltyWork(now).catch((error) => {
+    console.error("runLoyaltyWork failed", error);
+    return null;
+  });
+  return { orders: due.length, steps: steps + returns.steps + (loyalty ? loyalty.coupons + loyalty.expired + loyalty.reminders : 0), failed: failed + returns.failed + (loyalty ? 0 : 1) };
 }
 
 export type ReadyOutcome = { ok: true; started: boolean } | { ok: false; reason: "not_found" | "cancelled" };

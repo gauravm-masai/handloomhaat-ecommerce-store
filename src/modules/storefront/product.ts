@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { publicProducts } from "@/modules/catalog/visibility";
+import { productsFor } from "@/modules/catalog/visibility";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type Picture, type ProductCard } from "./catalogue";
 import { sizeUrl, toPicture } from "./picture";
@@ -75,10 +75,10 @@ export type ProductDetail = {
 };
 
 /** A public product by its address, or null when it does not exist or may not be shown. */
-export const getProduct = cache(async (slug: string): Promise<ProductDetail | null> => {
+export const getProduct = cache(async (slug: string, isMember = false): Promise<ProductDetail | null> => {
   const db = getDb();
   const p = await db.product.findFirst({
-    where: { ...publicProducts, slug },
+    where: { ...productsFor(isMember), slug },
     include: {
       variants: { where: { active: true }, orderBy: [{ colour: "asc" }, { createdAt: "asc" }] },
       images: { orderBy: { position: "asc" } },

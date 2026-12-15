@@ -27,6 +27,8 @@ export type ItemView = {
   helpHref: string;
   /** The returns page, with the request button's words, when this line can be returned or has a request. */
   returnLink: { href: string; label: string } | null;
+  /** Writing a review, or reading the one already written, from this delivered line. */
+  reviewLink: { href: string; label: string } | null;
 };
 
 type Copy = Record<string, string>;
@@ -142,6 +144,11 @@ export function TrackItems({ orderId, items, canCancelAll, method, copy }: { ord
                 {item.returnLink ? (
                   <Link href={item.returnLink.href} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
                     {item.returnLink.label}
+                  </Link>
+                ) : null}
+                {item.reviewLink ? (
+                  <Link href={item.reviewLink.href} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+                    {item.reviewLink.label}
                   </Link>
                 ) : null}
                 <Link href={item.helpHref} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">

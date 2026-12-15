@@ -37,6 +37,9 @@ export type TrackedLine = {
   refund: { status: RefundState; amountPaise: number } | null;
   /** What the returns page can do for this line: start a request, or show the one that exists. */
   returnAction: "START" | "VIEW" | null;
+  /** A delivered line can be reviewed once: WRITE until it is, then VIEW. Null while it cannot be. */
+  reviewAction: "WRITE" | "VIEW" | null;
+  productSlug: string;
 };
 
 export type TrackedOrder = {
@@ -52,7 +55,17 @@ export type TrackedOrder = {
   lines: TrackedLine[];
   /** All lines can be cancelled together. */
   canCancelAll: boolean;
-  summary: { subtotalPaise: number; stitchingPaise: number; colourPaise: number; totalPaise: number; taxPaise: number };
+  summary: {
+    subtotalPaise: number;
+    stitchingPaise: number;
+    colourPaise: number;
+    discountPaise: number;
+    pointsPaise: number;
+    couponPaise: number;
+    offerName: string | null;
+    totalPaise: number;
+    taxPaise: number;
+  };
   payment: { method: (typeof PAYMENT_METHODS)[number] } | null;
   delivery: AddressData;
   invoiceNumber: string | null;
@@ -63,6 +76,10 @@ export type TrackedOrder = {
 export type OrderChoice = { id: string; number: string; stage: Stage };
 
 const snapshot = z.object({ delivery: addressSchema, billing: addressSchema.nullable() });
+const offerNameOf = (policy: unknown): string | null => {
+  const parsed = z.object({ benefits: z.object({ offer: z.object({ name: z.string() }).nullable() }) }).safeParse(policy);
+  return parsed.success ? (parsed.data.benefits.offer?.name ?? null) : null;
+};
 const itemConfig = lineConfigSchema.extend({ measurements: z.record(z.string(), z.number()).nullable().optional() });
 const itemProduct = z.object({ colour: z.string(), size: z.string(), imageKey: z.string().nullable() });
 
@@ -100,7 +117,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
   const order = await db.order.findFirst({
     where: { id: orderId, customerId },
     include: {
-      items: { orderBy: { lineNumber: "asc" }, include: { productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { include: { refundRequest: { select: { status: true } } } } } },
+      items: { orderBy: { lineNumber: "asc" }, include: { product: { select: { slug: true } }, review: { select: { id: true } }, productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { include: { refundRequest: { select: { status: true } } } } } },
       events: { where: { type: { in: ["PACKING_STARTED", "DELIVERED"] } }, select: { type: true, occurredAt: true } },
       invoice: { select: { invoiceNumber: true, taxPaise: true } },
       checkoutAttempt: { include: { payments: { where: { outcome: "SUCCESS" }, take: 1 } } },
@@ -138,6 +155,9 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       cancelled: item.cancelledQuantity >= item.quantity,
       cancelBlock: cancelBlock(facts, item, now),
       returnAction: item.returnRequests.length > 0 ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "START" : null,
+      // Only a delivered line that was not cancelled can be reviewed, and only once.
+      reviewAction: item.review ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "WRITE" : null,
+      productSlug: item.product.slug,
       refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(item.paidPaise) } : null,
     };
   });
@@ -161,6 +181,10 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       subtotalPaise: order.items.reduce((s, i) => s + Number(i.unitPricePaise) * i.quantity, 0),
       stitchingPaise: order.items.reduce((s, i) => s + Number(i.stitchingPaise), 0),
       colourPaise: order.items.reduce((s, i) => s + Number(i.colourPaise), 0),
+      discountPaise: order.items.reduce((s, i) => s + Number(i.discountPaise), 0),
+      pointsPaise: order.items.reduce((s, i) => s + Number(i.pointsPaise), 0),
+      couponPaise: order.items.reduce((s, i) => s + Number(i.couponPaise), 0),
+      offerName: offerNameOf(order.policySnapshot),
       totalPaise: Number(order.totalPaise),
       taxPaise: Number(order.invoice?.taxPaise ?? 0),
     },

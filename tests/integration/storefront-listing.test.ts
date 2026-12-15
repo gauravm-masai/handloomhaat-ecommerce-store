@@ -8,6 +8,8 @@ import { parseListingQuery } from "@/modules/storefront/listing-query";
 import { getProduct, getRelated } from "@/modules/storefront/product";
 
 vi.mock("server-only", () => ({}));
+// No request here, so nobody is signed in.
+vi.mock("@/lib/session", () => ({ getShopperId: async () => null }));
 // React's per-request cache is only available while rendering; outside it, call straight through.
 vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
 if (existsSync(".env")) process.loadEnvFile(".env");

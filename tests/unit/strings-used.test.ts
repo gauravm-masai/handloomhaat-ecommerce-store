@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const roots = ["src/app/orders", "src/components/orders", "src/app/help", "src/app/returns", "src/components/support", "src/app/products", "src/components/shop", "src/components/product", "src/app/weavers", "src/components/weaver"];
+const roots = ["src/app/orders", "src/components/orders", "src/app/help", "src/app/returns", "src/components/support", "src/app/products", "src/components/shop", "src/components/product", "src/app/weavers", "src/components/weaver", "src/app/membership", "src/app/offers", "src/app/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards"];
 const keys = new Set((JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string }[]).map((r) => r.key));
 
 const files = (path: string): string[] =>

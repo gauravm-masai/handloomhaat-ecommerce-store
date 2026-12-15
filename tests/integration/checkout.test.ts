@@ -41,7 +41,8 @@ beforeAll(async () => {
   [anna, ben] = await Promise.all([make("anna"), make("ben")]);
   const pick = async (stitchingAllowed: boolean) =>
     db.product.findFirstOrThrow({
-      where: { status: "PUBLISHED", memberOnly: false, stitchingAllowed, weaverId: { not: null }, variants: { some: { active: true, size: "" } } },
+      // Pieces no automatic offer covers (one needing no code), so a live offer cannot change the prices these tests expect.
+      where: { status: "PUBLISHED", memberOnly: false, stitchingAllowed, offers: { none: { offer: { code: null } } }, collections: { none: { collection: { offers: { some: { offer: { code: null } } } } } }, weaverId: { not: null }, variants: { some: { active: true, size: "" } } },
       include: { variants: { where: { active: true, size: "" }, take: 1 } },
     });
   const s = await pick(true);

@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { advanceOrder } from "@/modules/fulfilment/service";
+import { restoreForCancelled } from "@/modules/loyalty/service";
 import { cancelBlock, type ShippingStatus } from "@/modules/fulfilment/rules";
 
 export const cancelInput = z.object({
@@ -80,6 +81,9 @@ export async function cancelLines(customerId: string, raw: unknown, now: Date = 
         data: { orderId, eventKey: `cancel:${line.id}`, type: "ITEM_CANCELLED", actorKind: "CUSTOMER", actorId: customerId, occurredAt: now, data: { refundRequestId: refund.id } },
       });
     }
+
+    // Points and gift coupon the lines used go back, once. Offer use stays counted: the offer was used on a confirmed order.
+    await restoreForCancelled(tx, orderId, lines.map((l) => l.id), now);
 
     // The order is cancelled only when no line is left to ship.
     const stillActive = order.items.some((i) => !itemIds.includes(i.id) && i.cancelledQuantity < i.quantity);

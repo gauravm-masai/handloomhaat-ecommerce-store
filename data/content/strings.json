@@ -3278,5 +3278,918 @@
   {
     "key": "support.loading",
     "text": "Loading support"
+  },
+  {
+    "key": "rewards.error.heading",
+    "text": "We could not load this page"
+  },
+  {
+    "key": "rewards.error.body",
+    "text": "Nothing on your account was changed. Please try again."
+  },
+  {
+    "key": "rewards.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "rewards.loading",
+    "text": "Loading"
+  },
+  {
+    "key": "membership.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "membership.crumb",
+    "text": "Membership"
+  },
+  {
+    "key": "membership.eyebrow",
+    "text": "HandloomHaat membership"
+  },
+  {
+    "key": "membership.title.member",
+    "text": "{tier} membership"
+  },
+  {
+    "key": "membership.title.guest",
+    "text": "Join our community"
+  },
+  {
+    "key": "membership.spent",
+    "text": "You have spent {amount} on qualifying purchases this year."
+  },
+  {
+    "key": "membership.progress",
+    "text": "Annual progress"
+  },
+  {
+    "key": "membership.until",
+    "text": "{amount} until {tier}"
+  },
+  {
+    "key": "membership.highest",
+    "text": "You have reached the highest tier."
+  },
+  {
+    "key": "membership.cta.offers",
+    "text": "Explore offers"
+  },
+  {
+    "key": "membership.cta.statement",
+    "text": "Points statement"
+  },
+  {
+    "key": "membership.guest.body",
+    "text": "Discover member-only textiles and earn points when your orders are delivered. Start with Silver and move up as you shop."
+  },
+  {
+    "key": "membership.join",
+    "text": "Join Silver"
+  },
+  {
+    "key": "membership.joining",
+    "text": "Joining"
+  },
+  {
+    "key": "membership.join.error",
+    "text": "We could not enrol you just now. Please try again."
+  },
+  {
+    "key": "membership.signin",
+    "text": "Sign in to join"
+  },
+  {
+    "key": "membership.metrics",
+    "text": "Your membership at a glance"
+  },
+  {
+    "key": "membership.points",
+    "text": "Available points"
+  },
+  {
+    "key": "membership.points.worth",
+    "text": "Worth {amount} at checkout"
+  },
+  {
+    "key": "membership.expiry",
+    "text": "Next expiry"
+  },
+  {
+    "key": "membership.expiry.points",
+    "text": "{points} points expire"
+  },
+  {
+    "key": "membership.expiry.none",
+    "text": "No expiring points"
+  },
+  {
+    "key": "membership.gift",
+    "text": "Diwali gift coupon"
+  },
+  {
+    "key": "membership.gift.until",
+    "text": "Valid until {date}"
+  },
+  {
+    "key": "membership.collection",
+    "text": "Member collection"
+  },
+  {
+    "key": "membership.collection.browse",
+    "text": "Browse the collection"
+  },
+  {
+    "key": "membership.collection.title",
+    "text": "Member-only collection"
+  },
+  {
+    "key": "membership.collection.empty",
+    "text": "No member-only pieces are on offer right now."
+  },
+  {
+    "key": "membership.tiers",
+    "text": "Membership tiers"
+  },
+  {
+    "key": "membership.tiers.reset",
+    "text": "Qualifying spend starts again every 1 January"
+  },
+  {
+    "key": "membership.tier.SILVER",
+    "text": "Silver"
+  },
+  {
+    "key": "membership.tier.GOLD",
+    "text": "Gold"
+  },
+  {
+    "key": "membership.tier.PLATINUM",
+    "text": "Platinum"
+  },
+  {
+    "key": "membership.tier.yours",
+    "text": "Your tier"
+  },
+  {
+    "key": "membership.tier.start",
+    "text": "On joining"
+  },
+  {
+    "key": "membership.tier.spend",
+    "text": "Annual spend"
+  },
+  {
+    "key": "membership.tier.from0",
+    "text": "Start at ₹0"
+  },
+  {
+    "key": "membership.tier.from",
+    "text": "{amount} and above"
+  },
+  {
+    "key": "membership.tier.SILVER.body",
+    "text": "Member-only pieces and one point for every ₹100 of eligible spend."
+  },
+  {
+    "key": "membership.tier.GOLD.body",
+    "text": "Silver benefits, and access to offers made for Gold members."
+  },
+  {
+    "key": "membership.tier.PLATINUM.body",
+    "text": "Gold benefits, and a Diwali gift coupon each year."
+  },
+  {
+    "key": "membership.rules.title",
+    "text": "How points, tiers and the Diwali gift coupon work"
+  },
+  {
+    "key": "membership.rules.points",
+    "text": "You earn one point for every ₹100 you pay for pieces without a discount, when the order is delivered. Each point is worth ₹1 at checkout and lasts {months} months. Pieces with a discount, stitching, custom colour and anything paid with the gift coupon earn no points. On 1 January everyone returns to Silver; unexpired points and your history stay."
+  },
+  {
+    "key": "membership.rules.coupon",
+    "text": "Platinum members receive one gift coupon of {amount} each year. It is valid until 31 December, or for 30 days from when it is issued if that is later. Use it across several orders on pieces without a discount, and on their stitching and custom colour. It has no cash value, and a refund of anything it paid goes back to the coupon."
+  },
+  {
+    "key": "membership.statement.title",
+    "text": "Points statement"
+  },
+  {
+    "key": "membership.statement.note",
+    "text": "Every point earned, used, restored, reversed or expired, with your balance after each."
+  },
+  {
+    "key": "membership.statement.empty",
+    "text": "Nothing here yet. Your first points appear when an eligible order is delivered."
+  },
+  {
+    "key": "membership.statement.date",
+    "text": "Date"
+  },
+  {
+    "key": "membership.statement.activity",
+    "text": "Activity"
+  },
+  {
+    "key": "membership.statement.points",
+    "text": "Points"
+  },
+  {
+    "key": "membership.statement.balance",
+    "text": "Balance"
+  },
+  {
+    "key": "membership.statement.foot",
+    "text": "1 point = ₹1. Points expire {months} months after they are earned."
+  },
+  {
+    "key": "membership.account",
+    "text": "Back to my account"
+  },
+  {
+    "key": "membership.kind.EARN",
+    "text": "Earned on delivery"
+  },
+  {
+    "key": "membership.kind.REDEEM",
+    "text": "Used at checkout"
+  },
+  {
+    "key": "membership.kind.RESTORE",
+    "text": "Restored after a cancellation"
+  },
+  {
+    "key": "membership.kind.REVERSE",
+    "text": "Reversed after a refund"
+  },
+  {
+    "key": "membership.kind.ADJUST",
+    "text": "Adjusted by HandloomHaat"
+  },
+  {
+    "key": "membership.kind.EXPIRE",
+    "text": "Expired"
+  },
+  {
+    "key": "membership.account.heading",
+    "text": "Membership"
+  },
+  {
+    "key": "membership.account.joined",
+    "text": "You are a {tier} member with {points} points available."
+  },
+  {
+    "key": "membership.account.none",
+    "text": "Join for member-only pieces, offers and points on every delivered order."
+  },
+  {
+    "key": "membership.account.link",
+    "text": "See membership",
+    "href": "/membership"
+  },
+  {
+    "key": "offers.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "offers.crumb",
+    "text": "Offers"
+  },
+  {
+    "key": "offers.title",
+    "text": "Offers for you"
+  },
+  {
+    "key": "offers.intro",
+    "text": "Only the largest eligible offer applies to an order. Offers take a discount from the pieces they cover; stitching and custom colour are never discounted."
+  },
+  {
+    "key": "offers.list",
+    "text": "Current offers"
+  },
+  {
+    "key": "offers.empty.heading",
+    "text": "No offers right now"
+  },
+  {
+    "key": "offers.empty.body",
+    "text": "New offers appear here when a campaign begins."
+  },
+  {
+    "key": "offers.empty.cta",
+    "text": "Shop all pieces"
+  },
+  {
+    "key": "offers.code",
+    "text": "Code {code}"
+  },
+  {
+    "key": "offers.automatic",
+    "text": "Applied automatically"
+  },
+  {
+    "key": "offers.membersOnly",
+    "text": "Members"
+  },
+  {
+    "key": "offers.tierOnly",
+    "text": "{tier} and above"
+  },
+  {
+    "key": "offers.percent",
+    "text": "{percent}% off"
+  },
+  {
+    "key": "offers.fixed",
+    "text": "{amount} off"
+  },
+  {
+    "key": "offers.cap",
+    "text": "Up to {amount} off"
+  },
+  {
+    "key": "offers.min",
+    "text": "Minimum spend on covered pieces: {amount}"
+  },
+  {
+    "key": "offers.covers.all",
+    "text": "Covers every piece"
+  },
+  {
+    "key": "offers.covers.collections",
+    "text": "Covers the collections: {names}"
+  },
+  {
+    "key": "offers.covers.some",
+    "text": "Covers selected pieces"
+  },
+  {
+    "key": "offers.excludes",
+    "text": "Not valid on stitching or custom colour. Pieces with a discount cannot also use points or the gift coupon."
+  },
+  {
+    "key": "offers.dates",
+    "text": "{from} to {to}"
+  },
+  {
+    "key": "offers.applied",
+    "text": "Applied to your bag"
+  },
+  {
+    "key": "offers.notApplied",
+    "text": "Not applied to your bag"
+  },
+  {
+    "key": "offers.autoNote",
+    "text": "Applied at checkout when your bag qualifies"
+  },
+  {
+    "key": "offers.enterAtCheckout",
+    "text": "Enter the code at checkout"
+  },
+  {
+    "key": "offers.view",
+    "text": "View covered pieces"
+  },
+  {
+    "key": "offers.bag.title",
+    "text": "Your bag"
+  },
+  {
+    "key": "offers.bag.guest",
+    "text": "Sign in to see how these offers apply to your bag."
+  },
+  {
+    "key": "offers.bag.signin",
+    "text": "Sign in"
+  },
+  {
+    "key": "offers.bag.empty",
+    "text": "Your bag is empty, or something in it can no longer be bought."
+  },
+  {
+    "key": "offers.bag.qty",
+    "text": "× {n}"
+  },
+  {
+    "key": "offers.bag.gross",
+    "text": "Pieces and extras"
+  },
+  {
+    "key": "offers.bag.discount",
+    "text": "Offer: {name}"
+  },
+  {
+    "key": "offers.bag.noOffer",
+    "text": "No offer applies yet"
+  },
+  {
+    "key": "offers.bag.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "offers.bag.free",
+    "text": "Free"
+  },
+  {
+    "key": "offers.bag.payable",
+    "text": "Payable"
+  },
+  {
+    "key": "offers.bag.note",
+    "text": "Codes, points and the gift coupon are added at checkout. Nothing is spent here."
+  },
+  {
+    "key": "offers.bag.checkout",
+    "text": "Go to checkout"
+  },
+  {
+    "key": "offers.bag.join",
+    "text": "Join membership for more offers"
+  },
+  {
+    "key": "checkout.benefit.heading",
+    "text": "Offers and rewards"
+  },
+  {
+    "key": "checkout.benefit.working",
+    "text": "Checking"
+  },
+  {
+    "key": "checkout.benefit.code.label",
+    "text": "Offer code"
+  },
+  {
+    "key": "checkout.benefit.code.apply",
+    "text": "Apply"
+  },
+  {
+    "key": "checkout.benefit.code.remove",
+    "text": "Remove code"
+  },
+  {
+    "key": "checkout.benefit.code.applied",
+    "text": "{name} applied: {amount} off."
+  },
+  {
+    "key": "checkout.benefit.code.excluded",
+    "text": "That code is valid, but a larger offer already applies. Only one offer can be used on an order."
+  },
+  {
+    "key": "checkout.benefit.auto",
+    "text": "{name} applied automatically: {amount} off."
+  },
+  {
+    "key": "checkout.benefit.excluded",
+    "text": "{name} ({amount}) was not used because a larger offer applies."
+  },
+  {
+    "key": "checkout.benefit.reject.INVALID",
+    "text": "Enter a valid offer code."
+  },
+  {
+    "key": "checkout.benefit.reject.EXPIRED",
+    "text": "This offer has expired."
+  },
+  {
+    "key": "checkout.benefit.reject.NOT_STARTED",
+    "text": "This offer has not started yet."
+  },
+  {
+    "key": "checkout.benefit.reject.SIGN_IN",
+    "text": "Sign in to use this offer."
+  },
+  {
+    "key": "checkout.benefit.reject.MEMBERS_ONLY",
+    "text": "This offer is for members. Join membership to use it."
+  },
+  {
+    "key": "checkout.benefit.reject.TIER",
+    "text": "This offer needs a higher membership tier."
+  },
+  {
+    "key": "checkout.benefit.reject.EXHAUSTED",
+    "text": "This offer has reached its limit."
+  },
+  {
+    "key": "checkout.benefit.reject.USED",
+    "text": "You have already used this offer as many times as it allows."
+  },
+  {
+    "key": "checkout.benefit.reject.NO_ELIGIBLE_ITEM",
+    "text": "No piece in your bag qualifies for this offer."
+  },
+  {
+    "key": "checkout.benefit.reject.MINIMUM",
+    "text": "The pieces this offer covers are below its minimum spend."
+  },
+  {
+    "key": "checkout.benefit.points.heading",
+    "text": "Points"
+  },
+  {
+    "key": "checkout.benefit.points.nobalance",
+    "text": "You have no points to use yet. They are added when an order is delivered."
+  },
+  {
+    "key": "checkout.benefit.points.none",
+    "text": "No points can be used on this bag. Pieces with a discount cannot use points."
+  },
+  {
+    "key": "checkout.benefit.points.available",
+    "text": "{points} points available, worth {amount}."
+  },
+  {
+    "key": "checkout.benefit.points.limit",
+    "text": "You can use up to {max} on this bag."
+  },
+  {
+    "key": "checkout.benefit.points.label",
+    "text": "Points to use"
+  },
+  {
+    "key": "checkout.benefit.points.use",
+    "text": "Use points"
+  },
+  {
+    "key": "checkout.benefit.points.remove",
+    "text": "Remove points"
+  },
+  {
+    "key": "checkout.benefit.points.err",
+    "text": "Choose a whole number from 0 to {max}."
+  },
+  {
+    "key": "checkout.benefit.points.applied",
+    "text": "{points} points used: {amount} off."
+  },
+  {
+    "key": "checkout.benefit.gift.heading",
+    "text": "Diwali gift coupon"
+  },
+  {
+    "key": "checkout.benefit.gift.available",
+    "text": "{amount} left on your gift coupon."
+  },
+  {
+    "key": "checkout.benefit.gift.none",
+    "text": "The gift coupon cannot be used on this bag. It is for pieces without a discount."
+  },
+  {
+    "key": "checkout.benefit.gift.applied",
+    "text": "Gift coupon used: {amount}."
+  },
+  {
+    "key": "checkout.benefit.gift.use",
+    "text": "Use gift coupon"
+  },
+  {
+    "key": "checkout.benefit.gift.remove",
+    "text": "Remove gift coupon"
+  },
+  {
+    "key": "checkout.benefit.join",
+    "text": "Members earn points on delivered orders and can spend them here."
+  },
+  {
+    "key": "checkout.benefit.join.link",
+    "text": "Join membership"
+  },
+  {
+    "key": "checkout.benefit.error",
+    "text": "We could not check that just now. Please try again."
+  },
+  {
+    "key": "checkout.benefit.review",
+    "text": "Please check the offer, points or coupon below."
+  },
+  {
+    "key": "checkout.summary.gross",
+    "text": "Pieces and extras"
+  },
+  {
+    "key": "checkout.summary.offer",
+    "text": "Offer"
+  },
+  {
+    "key": "checkout.summary.points",
+    "text": "Points"
+  },
+  {
+    "key": "checkout.summary.gift",
+    "text": "Gift coupon"
+  },
+  {
+    "key": "checkout.pay.free",
+    "text": "Nothing is left to pay on this order, so no payment is needed."
+  },
+  {
+    "key": "checkout.pay.buttonFree",
+    "text": "Place order"
+  },
+  {
+    "key": "benefit.summary.offer",
+    "text": "Offer"
+  },
+  {
+    "key": "benefit.summary.offerNamed",
+    "text": "Offer: {name}"
+  },
+  {
+    "key": "benefit.summary.points",
+    "text": "Points used"
+  },
+  {
+    "key": "benefit.summary.gift",
+    "text": "Gift coupon"
+  },
+  {
+    "key": "invoice.gross",
+    "text": "Pieces and extras"
+  },
+  {
+    "key": "invoice.points",
+    "text": "Points used ({points})"
+  },
+  {
+    "key": "invoice.taxBase",
+    "text": "GST is worked out on {base}, the amount after any offer; points and the gift coupon only change how it was paid."
+  },
+  {
+    "key": "invoice.nothingToPay",
+    "text": "Nothing was left to pay, so there was no payment."
+  },
+  {
+    "key": "reviews.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "reviews.crumb",
+    "text": "Reviews"
+  },
+  {
+    "key": "reviews.eyebrow",
+    "text": "Product reviews"
+  },
+  {
+    "key": "reviews.back",
+    "text": "Back to the product"
+  },
+  {
+    "key": "reviews.thanks",
+    "text": "Thank you. Your review is published."
+  },
+  {
+    "key": "reviews.list",
+    "text": "Reviews ({n})"
+  },
+  {
+    "key": "reviews.none",
+    "text": "No reviews yet. Reviews come only from customers who have received this piece."
+  },
+  {
+    "key": "reviews.noMatch",
+    "text": "No reviews match these filters."
+  },
+  {
+    "key": "reviews.clear",
+    "text": "Clear filters"
+  },
+  {
+    "key": "reviews.more",
+    "text": "Show more reviews"
+  },
+  {
+    "key": "reviews.ratings",
+    "text": "Customer ratings"
+  },
+  {
+    "key": "reviews.average",
+    "text": "Average rating {average} out of 5"
+  },
+  {
+    "key": "reviews.basedOn.one",
+    "text": "Based on {n} review"
+  },
+  {
+    "key": "reviews.basedOn.other",
+    "text": "Based on {n} reviews"
+  },
+  {
+    "key": "reviews.bar",
+    "text": "{n} stars: {count} reviews. Show these only."
+  },
+  {
+    "key": "reviews.stars",
+    "text": "{n} out of 5 stars"
+  },
+  {
+    "key": "reviews.verified",
+    "text": "Verified purchase"
+  },
+  {
+    "key": "reviews.former",
+    "text": "Former customer"
+  },
+  {
+    "key": "reviews.readAll",
+    "text": "Read all {n} reviews"
+  },
+  {
+    "key": "reviews.say.title",
+    "text": "Customers say"
+  },
+  {
+    "key": "reviews.say.label",
+    "text": "AI-generated from customer reviews"
+  },
+  {
+    "key": "reviews.gate.signin",
+    "text": "Sign in to review"
+  },
+  {
+    "key": "reviews.gate.write",
+    "text": "Write a review"
+  },
+  {
+    "key": "reviews.gate.done",
+    "text": "Thank you for your review."
+  },
+  {
+    "key": "reviews.gate.notYet",
+    "text": "You can review this piece after it has been delivered to you."
+  },
+  {
+    "key": "reviews.photo.open",
+    "text": "Enlarge review photo"
+  },
+  {
+    "key": "reviews.photo.title",
+    "text": "Review photo"
+  },
+  {
+    "key": "reviews.photo.close",
+    "text": "Close"
+  },
+  {
+    "key": "reviews.photo.alt",
+    "text": "Photo from a customer review"
+  },
+  {
+    "key": "reviews.order.write",
+    "text": "Write a review"
+  },
+  {
+    "key": "reviews.order.view",
+    "text": "Read your review"
+  },
+  {
+    "key": "reviews.write.crumb",
+    "text": "Write a review"
+  },
+  {
+    "key": "reviews.write.title",
+    "text": "Review your purchase"
+  },
+  {
+    "key": "reviews.write.for",
+    "text": "{name} · order {number} · delivered"
+  },
+  {
+    "key": "reviews.write.done",
+    "text": "You have already reviewed this piece. Thank you."
+  },
+  {
+    "key": "reviews.write.notDelivered",
+    "text": "You can review this piece once it has been delivered."
+  },
+  {
+    "key": "reviews.write.orders",
+    "text": "Back to my orders"
+  },
+  {
+    "key": "reviews.filter.filters",
+    "text": "Filter reviews"
+  },
+  {
+    "key": "reviews.filter.filter.rating",
+    "text": "Filter by rating"
+  },
+  {
+    "key": "reviews.filter.filter.all",
+    "text": "All ratings"
+  },
+  {
+    "key": "reviews.filter.filter.stars",
+    "text": "{n} stars"
+  },
+  {
+    "key": "reviews.filter.filter.sort",
+    "text": "Sort reviews"
+  },
+  {
+    "key": "reviews.filter.sort.recent",
+    "text": "Newest first"
+  },
+  {
+    "key": "reviews.filter.sort.high",
+    "text": "Highest first"
+  },
+  {
+    "key": "reviews.filter.sort.low",
+    "text": "Lowest first"
+  },
+  {
+    "key": "reviews.filter.filter.photos",
+    "text": "Photos only"
+  },
+  {
+    "key": "reviews.form.err.summary",
+    "text": "Please complete the highlighted parts of the form."
+  },
+  {
+    "key": "reviews.form.err.upload",
+    "text": "We could not upload your photos. What you wrote is kept; please send it again."
+  },
+  {
+    "key": "reviews.form.err.notAllowed",
+    "text": "You can review a piece only after it has been delivered to you, and only once."
+  },
+  {
+    "key": "reviews.form.err.error",
+    "text": "We could not save your review. What you wrote is kept; please try again."
+  },
+  {
+    "key": "reviews.form.err.rating.rating",
+    "text": "Choose a rating from 1 to 5 stars."
+  },
+  {
+    "key": "reviews.form.err.body.body",
+    "text": "Write a few words about the piece."
+  },
+  {
+    "key": "reviews.form.err.body.long",
+    "text": "Your review is too long."
+  },
+  {
+    "key": "reviews.form.err.photos.many",
+    "text": "Choose at most 3 photos."
+  },
+  {
+    "key": "reviews.form.err.photos.type",
+    "text": "Choose JPEG, PNG or WebP pictures."
+  },
+  {
+    "key": "reviews.form.err.photos.size",
+    "text": "Each photo must be 3 MB or smaller."
+  },
+  {
+    "key": "reviews.form.err.photos.empty",
+    "text": "One of the photos is empty."
+  },
+  {
+    "key": "reviews.form.rating.label",
+    "text": "Your rating for {name}"
+  },
+  {
+    "key": "reviews.form.rating.option",
+    "text": "{n} out of 5 stars"
+  },
+  {
+    "key": "reviews.form.body.label",
+    "text": "What did you think?"
+  },
+  {
+    "key": "reviews.form.body.placeholder",
+    "text": "Share your experience of the fabric, the fit or the occasion."
+  },
+  {
+    "key": "reviews.form.body.count",
+    "text": "{n} of {max} characters"
+  },
+  {
+    "key": "reviews.form.photos.label",
+    "text": "Add photos (optional)"
+  },
+  {
+    "key": "reviews.form.photos.help",
+    "text": "JPEG, PNG or WebP, up to {max} photos of 3 MB each. Photos are shown with your review."
+  },
+  {
+    "key": "reviews.form.photos.ready",
+    "text": "{n} photos ready to send."
+  },
+  {
+    "key": "reviews.form.submit",
+    "text": "Submit review"
+  },
+  {
+    "key": "reviews.form.submitting",
+    "text": "Sending"
+  },
+  {
+    "key": "reviews.form.cancel",
+    "text": "Cancel"
   }
 ]

@@ -89,6 +89,43 @@ export const giftSchema = z.object({
 
 const measurementsSchema = z.record(z.string(), z.record(z.string(), z.string().max(12)));
 
+// ──────────────────────────── Benefits ────────────────────────────
+// What the shopper asks for. The server decides what it is worth.
+
+export const benefitSelectionSchema = z.object({
+  /** An offer code as typed; empty for none. */
+  code: z.string().trim().max(40, "long").default(""),
+  /** Whole points to spend. */
+  points: z.number().int("whole").min(0, "whole").max(10_000_000, "limit").default(0),
+  /** Whether to pay with the Diwali gift coupon. */
+  gift: z.boolean().default(false),
+});
+export type BenefitSelection = z.infer<typeof benefitSelectionSchema>;
+export const NO_BENEFITS: BenefitSelection = { code: "", points: 0, gift: false };
+
+/** What the checkout page shows about benefits. Built on the server; the browser only displays it. */
+export type BenefitView = {
+  member: boolean;
+  tier: "SILVER" | "GOLD" | "PLATINUM" | null;
+  grossPaise: number;
+  discountPaise: number;
+  pointsPaise: number;
+  couponPaise: number;
+  payablePaise: number;
+  taxPaise: number;
+  pointsUsed: number;
+  pointsLimit: number;
+  pointsAvailable: number;
+  giftBalancePaise: number;
+  giftLimitPaise: number;
+  winner: { name: string; code: string | null; savingPaise: number } | null;
+  excluded: { name: string; code: string | null; savingPaise: number } | null;
+  /** NONE, APPLIED, EXCLUDED, or REJECTED with the reason code. */
+  code: { state: "NONE" | "APPLIED" | "EXCLUDED" | "REJECTED"; reason?: string };
+  /** Each bag line's share of the benefits, so the summary can show them. */
+  lines: { id: string; discountPaise: number; pointsPaise: number; couponPaise: number; payablePaise: number }[];
+};
+
 export const checkoutInputSchema = z.object({
   /** An owned saved address, or null when a new one is entered. */
   addressId: z.uuid().nullable(),
@@ -99,6 +136,8 @@ export const checkoutInputSchema = z.object({
   gift: giftSchema,
   /** Per cart line, the measurement text as typed. */
   measurements: measurementsSchema,
+  /** Offer code, points and gift coupon. Optional: leaving it out asks for none. */
+  benefits: benefitSelectionSchema.default(NO_BENEFITS),
 });
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 

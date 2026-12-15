@@ -36,6 +36,18 @@ export async function purgeShopper(db: PrismaClient, customerId: string) {
   await db.refundLine.deleteMany({ where: { orderItemId: { in: items } } });
   await db.refundRequest.deleteMany({ where: { orderId: { in: orders } } });
   await db.returnRequest.deleteMany({ where: { id: { in: returns } } });
+  // Rewards and reviews: reviews, offer uses, then the points and coupon ledgers (a spend points at the lot it spent), then the membership.
+  await db.review.deleteMany({ where: { customerId } });
+  await db.offerRedemption.deleteMany({ where: { customerId } });
+  const membership = await db.membership.findUnique({ where: { customerId }, select: { id: true } });
+  if (membership) {
+    const coupons = (await db.giftCoupon.findMany({ where: { membershipId: membership.id }, select: { id: true } })).map((c) => c.id);
+    await db.couponEntry.deleteMany({ where: { giftCouponId: { in: coupons } } });
+    await db.giftCoupon.deleteMany({ where: { membershipId: membership.id } });
+    await db.pointsEntry.deleteMany({ where: { membershipId: membership.id, sourceLotId: { not: null } } });
+    await db.pointsEntry.deleteMany({ where: { membershipId: membership.id } });
+    await db.membership.delete({ where: { id: membership.id } });
+  }
   await db.productionJob.deleteMany({ where: { orderItemId: { in: items } } });
   await db.orderItem.deleteMany({ where: { orderId: { in: orders } } });
   await db.order.deleteMany({ where: { customerId } });

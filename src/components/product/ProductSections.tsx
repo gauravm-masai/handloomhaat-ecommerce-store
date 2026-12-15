@@ -64,12 +64,13 @@ function Facts({ rows }: { rows: [string, string | null | undefined][] }) {
 export function ProductInfo({
   product,
   t,
-  reviewsLine,
+  reviews,
   hasCustom,
 }: {
   product: ProductDetail;
   t: (key: string) => string;
-  reviewsLine: string;
+  /** The reviews section, built on the server from the same data as the full reviews page. */
+  reviews: ReactNode;
   hasCustom: boolean;
 }) {
   const origin = [product.state, product.region].filter(Boolean).join(", ");
@@ -115,9 +116,7 @@ export function ProductInfo({
           {hasCustom ? <li>{t("terms.custom")}</li> : null}
         </ul>
       </Disclosure>
-      <Disclosure title={t("reviews.heading")}>
-        <p className="type-body">{reviewsLine}</p>
-      </Disclosure>
+      <Disclosure title={t("reviews.heading")}>{reviews}</Disclosure>
     </div>
   );
 }
