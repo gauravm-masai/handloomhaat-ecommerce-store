@@ -14,5 +14,7 @@ export default defineConfig([
     "poc/**",
     "playwright-report/**",
     "test-results/**",
+    // Not part of the storefront build; kept out of lint.
+    "scripts/generate-zoom57.cjs",
   ]),
 ]);

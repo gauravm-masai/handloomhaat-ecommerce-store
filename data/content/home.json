@@ -93,6 +93,12 @@
         "weaver",
         "WV006"
       ]
+    ],
+    "auth.editorial": [
+      [
+        "product",
+        "HH-SAR-001"
+      ]
     ]
   },
   "heroFallback": {

@@ -1,15 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { testDb } from "../support/db";
+import { registerShopper, removeShoppers } from "../support/shopper";
 
-// Runs as the shared demo shopper (ALLOW_DEMO_SHOPPER=1 in .env) until real sign-in exists.
+// Each test signs in as a new shopper made through the Create account form.
 const ARUNA = "/products/aruna-kanjeevaram-saree";
 // Offers blouse stitching; the Aruna saree does not.
 const STITCHABLE = "/products/nimbu-kota-doria-saree";
 
-test.beforeEach(async () => {
-  const db = testDb();
-  const demo = await db.customer.findUnique({ where: { email: "demo.shopper@handloomhaat.invalid" } });
-  if (demo) await db.cartLine.deleteMany({ where: { customerId: demo.id } });
+const made: string[] = [];
+test.beforeEach(async ({ page }) => {
+  made.push(await registerShopper(page));
+});
+test.afterAll(async () => {
+  await removeShoppers(made);
 });
 
 for (const width of [360, 768, 1440]) {

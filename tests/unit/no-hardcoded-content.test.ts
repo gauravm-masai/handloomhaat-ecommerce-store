@@ -12,6 +12,12 @@ const roots = [
   "src/components/product",
   "src/app/page.tsx",
   "src/app/products",
+  "src/components/auth",
+  "src/components/account",
+  "src/app/login",
+  "src/app/account",
+  "src/app/forgot-password",
+  "src/app/reset-password",
 ];
 
 function files(path: string): string[] {

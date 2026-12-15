@@ -1121,18 +1121,6 @@
     "text": "You already have the most you can buy of this item in your bag."
   },
   {
-    "key": "login.title",
-    "text": "Sign in"
-  },
-  {
-    "key": "login.body",
-    "text": "Sign-in is not open yet. Your bag is saved to your account, so you will return to where you were once it is."
-  },
-  {
-    "key": "login.back",
-    "text": "Back to shopping"
-  },
-  {
     "key": "checkout.title",
     "text": "Checkout"
   },
@@ -1659,5 +1647,297 @@
   {
     "key": "invoice.back",
     "text": "Back to order"
+  },
+  {
+    "key": "auth.email.label",
+    "text": "Email"
+  },
+  {
+    "key": "auth.password.label",
+    "text": "Password"
+  },
+  {
+    "key": "auth.password.show",
+    "text": "Show password"
+  },
+  {
+    "key": "auth.password.hide",
+    "text": "Hide password"
+  },
+  {
+    "key": "auth.password.help",
+    "text": "At least 8 characters. Avoid common passwords such as “password123”."
+  },
+  {
+    "key": "auth.confirm.label",
+    "text": "Confirm password"
+  },
+  {
+    "key": "auth.name.label",
+    "text": "Full name"
+  },
+  {
+    "key": "auth.dob.label",
+    "text": "Date of birth"
+  },
+  {
+    "key": "auth.dob.help",
+    "text": "We ask this to confirm you are an adult for the virtual try-on. It is not shown to anyone."
+  },
+  {
+    "key": "auth.signin.title",
+    "text": "Sign in"
+  },
+  {
+    "key": "auth.signin.intro",
+    "text": "Welcome back. Sign in to see your bag and orders."
+  },
+  {
+    "key": "auth.signin.submit",
+    "text": "Sign in"
+  },
+  {
+    "key": "auth.signin.pending",
+    "text": "Signing in…"
+  },
+  {
+    "key": "auth.signin.forgot",
+    "text": "Forgot your password?"
+  },
+  {
+    "key": "auth.signin.new",
+    "text": "New to HandloomHaat?"
+  },
+  {
+    "key": "auth.signin.create",
+    "text": "Create an account"
+  },
+  {
+    "key": "auth.signin.failed",
+    "text": "We could not sign you in. Check your email and password and try again. After 10 failed attempts in a row, sign-in pauses for 15 minutes."
+  },
+  {
+    "key": "auth.register.title",
+    "text": "Create your account"
+  },
+  {
+    "key": "auth.register.intro",
+    "text": "One account for your bag, orders and saved details. Browsing needs no account."
+  },
+  {
+    "key": "auth.register.submit",
+    "text": "Create account"
+  },
+  {
+    "key": "auth.register.pending",
+    "text": "Creating account…"
+  },
+  {
+    "key": "auth.register.have",
+    "text": "Already have an account?"
+  },
+  {
+    "key": "auth.register.signin",
+    "text": "Sign in"
+  },
+  {
+    "key": "auth.error.name",
+    "text": "Enter your full name."
+  },
+  {
+    "key": "auth.error.email",
+    "text": "Enter a valid email address, such as name@example.com."
+  },
+  {
+    "key": "auth.error.taken",
+    "text": "This email already has an account, active or closed, and cannot be used again. Sign in instead, or use a different email."
+  },
+  {
+    "key": "auth.error.birthDate.invalid",
+    "text": "Enter your date of birth as day, month and year."
+  },
+  {
+    "key": "auth.error.birthDate.future",
+    "text": "Your date of birth cannot be in the future."
+  },
+  {
+    "key": "auth.error.password.short",
+    "text": "Use at least 8 characters."
+  },
+  {
+    "key": "auth.error.password.long",
+    "text": "Use no more than 128 characters."
+  },
+  {
+    "key": "auth.error.password.common",
+    "text": "That password is too common. Choose one that is harder to guess."
+  },
+  {
+    "key": "auth.error.confirm",
+    "text": "The two passwords do not match."
+  },
+  {
+    "key": "auth.forgot.title",
+    "text": "Forgot your password?"
+  },
+  {
+    "key": "auth.forgot.intro",
+    "text": "Enter your email. If it belongs to an account, we send a reset link to the Mail Outbox."
+  },
+  {
+    "key": "auth.forgot.submit",
+    "text": "Send reset link"
+  },
+  {
+    "key": "auth.forgot.pending",
+    "text": "Sending…"
+  },
+  {
+    "key": "auth.forgot.back",
+    "text": "Back to sign in"
+  },
+  {
+    "key": "auth.forgot.sent",
+    "text": "If that email belongs to an account, a reset link is on its way. The link works once and expires in 30 minutes."
+  },
+  {
+    "key": "auth.reset.title",
+    "text": "Choose a new password"
+  },
+  {
+    "key": "auth.reset.new",
+    "text": "New password"
+  },
+  {
+    "key": "auth.reset.submit",
+    "text": "Save new password"
+  },
+  {
+    "key": "auth.reset.pending",
+    "text": "Saving…"
+  },
+  {
+    "key": "auth.reset.done",
+    "text": "Your password is changed and you are signed out everywhere. Sign in with the new one."
+  },
+  {
+    "key": "auth.reset.signin",
+    "text": "Go to sign in"
+  },
+  {
+    "key": "auth.reset.invalid",
+    "text": "This link has expired or was already used. Ask for a new one."
+  },
+  {
+    "key": "auth.reset.again",
+    "text": "Ask for a new link"
+  },
+  {
+    "key": "auth.account.title",
+    "text": "My account"
+  },
+  {
+    "key": "auth.account.crumb.label",
+    "text": "You are here"
+  },
+  {
+    "key": "auth.account.hello",
+    "text": "Signed in as {name}."
+  },
+  {
+    "key": "auth.account.signout",
+    "text": "Sign out"
+  },
+  {
+    "key": "auth.account.profile.title",
+    "text": "Your details"
+  },
+  {
+    "key": "auth.account.profile.save",
+    "text": "Save details"
+  },
+  {
+    "key": "auth.account.profile.saving",
+    "text": "Saving…"
+  },
+  {
+    "key": "auth.account.profile.saved",
+    "text": "Your details are saved."
+  },
+  {
+    "key": "auth.account.profile.email.help",
+    "text": "Your email is your sign-in and cannot be changed here."
+  },
+  {
+    "key": "auth.account.profile.dob.help",
+    "text": "Your date of birth cannot be changed here."
+  },
+  {
+    "key": "auth.account.password.title",
+    "text": "Change password"
+  },
+  {
+    "key": "auth.account.password.current",
+    "text": "Current password"
+  },
+  {
+    "key": "auth.account.password.submit",
+    "text": "Change password"
+  },
+  {
+    "key": "auth.account.password.pending",
+    "text": "Changing…"
+  },
+  {
+    "key": "auth.account.password.done",
+    "text": "Your password is changed. Other devices have been signed out."
+  },
+  {
+    "key": "auth.account.password.wrong",
+    "text": "That is not your current password."
+  },
+  {
+    "key": "auth.account.close.title",
+    "text": "Close your account"
+  },
+  {
+    "key": "auth.account.close.warning",
+    "text": "Closing your account signs you out everywhere and you cannot sign in again. You also cannot register again with the same email. Your orders and invoices are kept, and all your data is deleted after {years} years. Reviews you wrote stay, shown as “Former customer”."
+  },
+  {
+    "key": "auth.account.close.confirm",
+    "text": "I understand and want to close my account."
+  },
+  {
+    "key": "auth.account.close.confirm.required",
+    "text": "Tick the box to confirm."
+  },
+  {
+    "key": "auth.account.close.submit",
+    "text": "Close my account"
+  },
+  {
+    "key": "auth.account.close.pending",
+    "text": "Closing…"
+  },
+  {
+    "key": "auth.account.close.open",
+    "text": "You cannot close your account while an order is on its way or a return or refund is open. Try again once it is finished."
+  },
+  {
+    "key": "mail.reset.subject",
+    "text": "Reset your HandloomHaat password"
+  },
+  {
+    "key": "mail.reset.body",
+    "text": "Use this link to choose a new password:\n{link}\n\nIt works once and expires in {minutes} minutes. If you did not ask for it, you can ignore this message."
+  },
+  {
+    "key": "auth.editorial.separator",
+    "text": " / "
+  },
+  {
+    "key": "auth.editorial.woven",
+    "text": "Woven by {name}"
   }
 ]

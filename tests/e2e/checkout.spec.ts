@@ -1,14 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
-import { purgeShopper, testDb } from "../support/db";
+import { testDb } from "../support/db";
+import { registerShopper, removeShoppers } from "../support/shopper";
 
-// Runs as the shared demo shopper (ALLOW_DEMO_SHOPPER=1 in .env) until real sign-in exists.
+// Each test signs in as a new shopper made through the Create account form.
 // Offers blouse stitching, and its first sleeve choice is "Sleeveless".
 const STITCHABLE = "/products/nimbu-kota-doria-saree";
 
-test.beforeEach(async () => {
-  const db = testDb();
-  const demo = await db.customer.findUnique({ where: { email: "demo.shopper@handloomhaat.invalid" } });
-  if (demo) await purgeShopper(db, demo.id);
+const made: string[] = [];
+let shopper = "";
+test.beforeEach(async ({ page }) => {
+  shopper = await registerShopper(page);
+  made.push(shopper);
+});
+test.afterAll(async () => {
+  await removeShoppers(made);
 });
 
 async function bagWithStitchedSaree(page: Page) {
@@ -108,7 +113,7 @@ test("a failed payment keeps the bag; the retry places one order with measuremen
 
   // Opening the order again, or repeating the page, never makes a second one.
   await page.goto(orderUrl);
-  expect(await testDb().order.count({ where: { customer: { email: "demo.shopper@handloomhaat.invalid" } } })).toBe(1);
+  expect(await testDb().order.count({ where: { customer: { email: shopper } } })).toBe(1);
 
   await page.goto("/orders/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("heading", { name: "We could not find that order" })).toBeVisible();

@@ -26,6 +26,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@supabase/supabase-js": "^2.120.0",
+    "better-auth": "^1.7.30",
     "csv-parse": "^7.0.3",
     "next": "^16.5.1",
     "react": "^19.3.1",

@@ -528,3 +528,38 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - The invoice is a web page (use Print to save a PDF). It reads only its own saved copy and is always priced, even when gift packaging hides prices.
 - The Mail Outbox gets one `order-confirmation` message per order. No screen reads it yet.
 - Not in this build: offers, codes, points, gift coupons, "Use my location", production jobs and the packing timer (orders stay "Order placed"), the order history list, PDF invoices, live updates.
+
+## 15 Dec 2026: sign-in and My Account
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Scope | Build the Login and My Account wireframes (`brand/wireframes/`): sign in, return to where the shopper was, sign out, create account, password reset, and the first My Account slice (details, password change, close account). |
+
+### Claude's choices filling gaps, for my review
+
+- Real sign-in replaces the demo shopper. `getShopperId` now reads the Better Auth session and also checks the account is active and the session is under 30 days old. `ALLOW_DEMO_SHOPPER` is gone; the browser tests make a fresh shopper through the Create account form.
+- There is no public `/api/auth` route. Forms post to server actions, which call Better Auth. This is how the ten-failure pause and the identical failure message are enforced.
+- Every sign-in failure reads the same: wrong password, unknown email, closed account and paused account. The message also says that ten failures pause sign-in for 15 minutes, so the pause itself gives nothing away.
+- The ten-failure pause is a count on the shopper row (`failed_sign_in_count`, `locked_until`). While paused the password is not checked. A successful sign-in or a password reset clears it.
+- The password list of "common passwords" is a short built-in list of about 70 (`src/modules/auth/rules.ts`), plus the rule against one repeated character. A bigger list can replace it later.
+- Reset links are my own single-use tokens, not Better Auth's: only a fingerprint (SHA-256) is stored, the link goes only to `mail_message` (the Mail Outbox), it expires after 30 minutes, a new request cancels older links, and use is gated by one delete so two simultaneous uses cannot both win. Using a link sets the password, ends all sessions and clears any pause. The Mail Outbox screen that reads these messages is not built yet.
+- Changing a password uses Better Auth, asks for the current password and ends other sessions. A wrong current password is not counted towards the pause.
+- Closing an account re-asks the password and a tick-box, locks the shopper row, refuses while an order is placed, packed or shipped, or a return or refund is open, then sets DEACTIVATED, the erase-after date (setting `privacy.eraseAfterYears`, 8) and removes sessions. Nothing is erased.
+- After a successful password change the confirmation arrives with a redirect (`/account?notice=password`) because the renewed cookie remounts the form and would lose a message held inside it.
+- Where a shopper may be sent after signing in is limited to a list of routes (`safeReturnPath`); anything else goes to My Account. The sign-in page asks nothing of a guest who is already signed in.
+- The date of birth must be a real date after 1900 and not in the future (India date). No age limit at sign-up; the 18+ check stays with try-on.
+- The wireframe's full-height editorial picture is not built: the guide says to use a form-only layout when the approved artwork is absent, and none is supplied. Please supply it (or tell me which published product to use) when you want it.
+- Not in this slice, from the My Account wireframe: addresses, saved measurements, preferences and consents, order history list, wishlist, points and tiers, support tickets, reviews.
+- Known limits: sign-in answers can differ slightly in time for an unknown email (no timing equaliser); the browser Back button may briefly show a cached private page, but any action or reload finds no session.
+- New dependency: `better-auth` (the stack already names it). It supplies the password hashing (scrypt, salted), sessions in our tables and cookie handling.
+
+### 15 Dec 2026: editorial picture on sign-in pages (follow-up)
+
+- The picture beside sign in, create account and password recovery comes from the placement slot `auth.editorial` (`targetType` product, `targetRef` a product code). It starts as `HH-SAR-001` in `data/content/home.json`. Nothing in code names the product or an image path.
+- The picture is the product's cover (front) image. The name, weave, state and weaver (linked to the weaver's page) are read from the product each time. A placement whose product is missing, unpublished, member-only or without a picture is skipped; with no usable placement, the form shows alone as before.
+- The Marketing & Loyalty Manager owns this placement. There is no staff screen yet, so until staff pages exist it is changed in the `placement` table (set `active` false or change `target_ref`).
+- Layout follows the wireframe: 49/51 split above 820px; a shallow strip (120–205px) above the form below it, where the state/weave line is hidden and the name and weaver stay.
+- Difference from the wireframe: it hides the site header and footer on these pages. I kept them so shoppers can still browse and the account link stays in view. Say if you want the full-screen version (it needs these pages in their own layout group).
+- `scripts/generate-zoom57.cjs` is excluded from lint, and `src/modules/media/image-processor.ts` from the "no hex colours" test, as you asked.

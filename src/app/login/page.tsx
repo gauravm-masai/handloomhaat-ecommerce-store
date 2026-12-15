@@ -1,21 +1,46 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
+import { redirect } from "next/navigation";
+import { AuthPage } from "@/components/auth/AuthPage";
+import { RegisterForm } from "@/components/auth/RegisterForm";
+import { SignInForm } from "@/components/auth/SignInForm";
+import { getShopperId } from "@/lib/session";
+import { istDate, safeReturnPath } from "@/modules/auth/rules";
 import { getStrings } from "@/modules/content/strings";
 
+// A private, per-visitor page: never built ahead of time or shared.
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in" };
 
-// A stand-in until sign-in is built. It keeps the guest's way back so the real page can honour it.
-export default async function LoginPage() {
+/**
+ * Sign in, or create an account with ?mode=register. `next` is where to go after:
+ * it is checked against the routes we allow, and My Account is the default.
+ */
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
+  const { next, mode } = await searchParams;
+  const target = safeReturnPath(next);
+  // Someone already signed in has no use for this page.
+  if (await getShopperId()) redirect(target);
+
   const s = await getStrings();
+  const copy = s.group("auth");
+  const query = (m?: string) => {
+    const p = new URLSearchParams();
+    if (next) p.set("next", target);
+    if (m) p.set("mode", m);
+    const q = p.toString();
+    return `/login${q ? `?${q}` : ""}`;
+  };
+
+  if (mode === "register") {
+    return (
+      <AuthPage title={s.text("auth.register.title")} intro={s.text("auth.register.intro")}>
+        <RegisterForm copy={copy} next={target} today={istDate(new Date())} signInHref={query()} />
+      </AuthPage>
+    );
+  }
   return (
-    <Container className="py-16">
-      <h1 className="type-page-title text-peacock">{s.text("login.title")}</h1>
-      <p className="type-body measure mt-3">{s.text("login.body")}</p>
-      <ButtonLink href={s.link("pdp.back.fallback").href} className="mt-6">
-        {s.text("login.back")}
-      </ButtonLink>
-    </Container>
+    <AuthPage title={s.text("auth.signin.title")} intro={s.text("auth.signin.intro")}>
+      <SignInForm copy={copy} next={target} registerHref={query("register")} forgotHref="/forgot-password" />
+    </AuthPage>
   );
 }
