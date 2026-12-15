@@ -1,0 +1,931 @@
+[
+  {
+    "key": "common.pieces.one",
+    "text": "{n} piece"
+  },
+  {
+    "key": "common.pieces.other",
+    "text": "{n} pieces"
+  },
+  {
+    "key": "common.from",
+    "text": "From"
+  },
+  {
+    "key": "header.nav",
+    "text": "Main"
+  },
+  {
+    "key": "header.menu",
+    "text": "Menu"
+  },
+  {
+    "key": "header.stylist",
+    "text": "Ask a stylist",
+    "href": "/stylist"
+  },
+  {
+    "key": "header.search",
+    "text": "Search",
+    "href": "/search"
+  },
+  {
+    "key": "header.account",
+    "text": "Account",
+    "href": "/account"
+  },
+  {
+    "key": "header.wishlist",
+    "text": "Wishlist",
+    "href": "/wishlist"
+  },
+  {
+    "key": "header.bag",
+    "text": "Bag",
+    "href": "/cart"
+  },
+  {
+    "key": "footer.nav",
+    "text": "Footer"
+  },
+  {
+    "key": "footer.tagline",
+    "text": "Handloom sarees and ethnic wear, by weave, region and maker."
+  },
+  {
+    "key": "footer.legal",
+    "text": "© {year} HandloomHaat. Demo store: makers are fictional; payment and delivery are simulated."
+  },
+  {
+    "key": "footer.top",
+    "text": "Back to top"
+  },
+  {
+    "key": "footer.newsletter.heading",
+    "text": "Stay in touch"
+  },
+  {
+    "key": "footer.newsletter.body",
+    "text": "New collections and maker stories."
+  },
+  {
+    "key": "footer.newsletter.label",
+    "text": "Email address"
+  },
+  {
+    "key": "footer.newsletter.placeholder",
+    "text": "you@example.com"
+  },
+  {
+    "key": "footer.newsletter.submit",
+    "text": "Subscribe"
+  },
+  {
+    "key": "footer.newsletter.pending",
+    "text": "Subscribing…"
+  },
+  {
+    "key": "footer.newsletter.subscribed",
+    "text": "Thank you. Your email is on the list."
+  },
+  {
+    "key": "footer.newsletter.duplicate",
+    "text": "This email is already on the list."
+  },
+  {
+    "key": "footer.newsletter.invalid",
+    "text": "Enter a valid email address, such as name@example.com."
+  },
+  {
+    "key": "footer.newsletter.failed",
+    "text": "We could not save your email. Please try again."
+  },
+  {
+    "key": "home.hero.region",
+    "text": "Featured campaigns"
+  },
+  {
+    "key": "home.hero.previous",
+    "text": "Previous slide"
+  },
+  {
+    "key": "home.hero.next",
+    "text": "Next slide"
+  },
+  {
+    "key": "home.hero.pause",
+    "text": "Pause slides"
+  },
+  {
+    "key": "home.hero.play",
+    "text": "Play slides"
+  },
+  {
+    "key": "home.hero.slide",
+    "text": "Slide {n} of {total}"
+  },
+  {
+    "key": "home.hero.label.inspire",
+    "text": "The handloom edit"
+  },
+  {
+    "key": "home.hero.label.discover",
+    "text": "Discover"
+  },
+  {
+    "key": "home.hero.label.connect",
+    "text": "Behind the loom"
+  },
+  {
+    "key": "home.weaves.heading",
+    "text": "Explore by weave and fabric"
+  },
+  {
+    "key": "home.weaves.tabs",
+    "text": "Explore textiles by"
+  },
+  {
+    "key": "home.weaves.tab.weave",
+    "text": "By weave"
+  },
+  {
+    "key": "home.weaves.tab.fabric",
+    "text": "By fabric"
+  },
+  {
+    "key": "home.weaves.viewAll",
+    "text": "View all weaves →",
+    "href": "/weaves"
+  },
+  {
+    "key": "home.fabrics.viewAll",
+    "text": "View all fabrics →",
+    "href": "/fabrics"
+  },
+  {
+    "key": "home.weaves.shop",
+    "text": "Shop now"
+  },
+  {
+    "key": "home.weaves.craft",
+    "text": "Discover the craft"
+  },
+  {
+    "key": "home.shop.heading",
+    "text": "In the shop"
+  },
+  {
+    "key": "home.shop.tabs",
+    "text": "Show"
+  },
+  {
+    "key": "home.shop.tab.arrivals",
+    "text": "New arrivals"
+  },
+  {
+    "key": "home.shop.tab.picks",
+    "text": "Editor’s picks"
+  },
+  {
+    "key": "home.shop.all",
+    "text": "Shop all →",
+    "href": "/products"
+  },
+  {
+    "key": "home.categories.heading",
+    "text": "Shop by category"
+  },
+  {
+    "key": "home.categories.all",
+    "text": "All categories →",
+    "href": "/categories"
+  },
+  {
+    "key": "home.stylist.label",
+    "text": "Personal styling"
+  },
+  {
+    "key": "home.stylist.heading",
+    "text": "What are you dressing for?"
+  },
+  {
+    "key": "home.stylist.body",
+    "text": "Start with an occasion, a fabric or a budget. Find a shortlist of pieces that work together."
+  },
+  {
+    "key": "home.stylist.cta",
+    "text": "Ask a stylist",
+    "href": "/stylist"
+  },
+  {
+    "key": "home.occasions.heading",
+    "text": "Dress for the occasion"
+  },
+  {
+    "key": "home.occasions.tabs",
+    "text": "Occasion"
+  },
+  {
+    "key": "home.occasions.shop",
+    "text": "Shop {name}"
+  },
+  {
+    "key": "home.occasions.view",
+    "text": "View piece"
+  },
+  {
+    "key": "home.regions.heading",
+    "text": "India, through its weaves"
+  },
+  {
+    "key": "home.regions.choose",
+    "text": "Choose a state"
+  },
+  {
+    "key": "home.regions.shop",
+    "text": "Shop {name}"
+  },
+  {
+    "key": "home.regions.meet",
+    "text": "Meet the makers"
+  },
+  {
+    "key": "home.regions.makers",
+    "text": "Makers:"
+  },
+  {
+    "key": "home.colours.heading",
+    "text": "Discover your colour"
+  },
+  {
+    "key": "home.colours.tabs",
+    "text": "Colour"
+  },
+  {
+    "key": "home.colours.all",
+    "text": "All colours →",
+    "href": "/products"
+  },
+  {
+    "key": "home.colours.shop",
+    "text": "Shop {name}"
+  },
+  {
+    "key": "home.maker.label",
+    "text": "Behind the loom"
+  },
+  {
+    "key": "home.maker.meet",
+    "text": "Meet our weavers",
+    "href": "/weavers"
+  },
+  {
+    "key": "home.maker.region",
+    "text": "Explore by region",
+    "href": "/regions"
+  },
+  {
+    "key": "home.regions.mapCredit",
+    "text": "Map outline adapted from Datameet and Highcharts, CC BY 2.5 India. Illustrative only."
+  },
+  {
+    "key": "listing.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "listing.crumb.home",
+    "text": "HandloomHaat",
+    "href": "/"
+  },
+  {
+    "key": "listing.crumb.shop",
+    "text": "Shop",
+    "href": "/products"
+  },
+  {
+    "key": "listing.label",
+    "text": "The handloom edit"
+  },
+  {
+    "key": "listing.title.default",
+    "text": "Shop all handlooms"
+  },
+  {
+    "key": "listing.title.search",
+    "text": "Search results for “{q}”"
+  },
+  {
+    "key": "listing.subtitle.some",
+    "text": "Explore {weaves} from {states} across India."
+  },
+  {
+    "key": "listing.subtitle.weaves.one",
+    "text": "{n} weave"
+  },
+  {
+    "key": "listing.subtitle.weaves.other",
+    "text": "{n} weaves"
+  },
+  {
+    "key": "listing.subtitle.states.one",
+    "text": "{n} state"
+  },
+  {
+    "key": "listing.subtitle.states.other",
+    "text": "{n} states"
+  },
+  {
+    "key": "listing.subtitle.none",
+    "text": "Try changing a filter to discover more pieces."
+  },
+  {
+    "key": "listing.count.one",
+    "text": "{n} product"
+  },
+  {
+    "key": "listing.count.other",
+    "text": "{n} products"
+  },
+  {
+    "key": "listing.results",
+    "text": "Product results"
+  },
+  {
+    "key": "listing.sort.label",
+    "text": "Sort products"
+  },
+  {
+    "key": "listing.sort.featured",
+    "text": "Featured"
+  },
+  {
+    "key": "listing.sort.price-asc",
+    "text": "Price: low to high"
+  },
+  {
+    "key": "listing.sort.price-desc",
+    "text": "Price: high to low"
+  },
+  {
+    "key": "listing.sort.name",
+    "text": "Name A–Z"
+  },
+  {
+    "key": "listing.collection.label",
+    "text": "Collection"
+  },
+  {
+    "key": "listing.collection.all",
+    "text": "All collections"
+  },
+  {
+    "key": "listing.search.label",
+    "text": "Search the collection"
+  },
+  {
+    "key": "listing.search.placeholder",
+    "text": "Search the collection"
+  },
+  {
+    "key": "listing.filters.open",
+    "text": "Filters"
+  },
+  {
+    "key": "listing.filters.heading",
+    "text": "Filters"
+  },
+  {
+    "key": "listing.filters.clear",
+    "text": "Clear all"
+  },
+  {
+    "key": "listing.filters.applied",
+    "text": "Applied filters"
+  },
+  {
+    "key": "listing.filters.remove",
+    "text": "Remove filter: {name}"
+  },
+  {
+    "key": "listing.filters.loading",
+    "text": "Updating results"
+  },
+  {
+    "key": "listing.facet.price",
+    "text": "Price"
+  },
+  {
+    "key": "listing.facet.weave",
+    "text": "Weave"
+  },
+  {
+    "key": "listing.facet.fabric",
+    "text": "Fabric"
+  },
+  {
+    "key": "listing.facet.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "listing.facet.occasion",
+    "text": "Occasion"
+  },
+  {
+    "key": "listing.facet.size",
+    "text": "Size"
+  },
+  {
+    "key": "listing.facet.state",
+    "text": "State"
+  },
+  {
+    "key": "listing.facet.region",
+    "text": "Region"
+  },
+  {
+    "key": "listing.facet.craft",
+    "text": "Craft"
+  },
+  {
+    "key": "listing.facet.artisan",
+    "text": "Weaver"
+  },
+  {
+    "key": "listing.price.under",
+    "text": "Under {max}"
+  },
+  {
+    "key": "listing.price.between",
+    "text": "{min} – {max}"
+  },
+  {
+    "key": "listing.price.over",
+    "text": "{min} and above"
+  },
+  {
+    "key": "listing.more",
+    "text": "Show more"
+  },
+  {
+    "key": "listing.more.status",
+    "text": "Showing {shown} of {total}"
+  },
+  {
+    "key": "listing.empty.heading",
+    "text": "No matching pieces"
+  },
+  {
+    "key": "listing.empty.body",
+    "text": "Remove a filter or try another weave, colour or maker."
+  },
+  {
+    "key": "listing.empty.reset",
+    "text": "Show all handlooms"
+  },
+  {
+    "key": "listing.error.heading",
+    "text": "We could not load the products"
+  },
+  {
+    "key": "listing.error.body",
+    "text": "Your filters are kept. Please try again."
+  },
+  {
+    "key": "listing.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "listing.loading",
+    "text": "Loading products"
+  },
+  {
+    "key": "listing.quick.open",
+    "text": "Quick view"
+  },
+  {
+    "key": "listing.quick.label",
+    "text": "Quick view: {name}"
+  },
+  {
+    "key": "listing.quick.close",
+    "text": "Close quick view"
+  },
+  {
+    "key": "listing.quick.sizes",
+    "text": "Sizes"
+  },
+  {
+    "key": "listing.quick.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "listing.quick.maker",
+    "text": "By {name}"
+  },
+  {
+    "key": "listing.quick.other",
+    "text": "See another view"
+  },
+  {
+    "key": "listing.quick.full",
+    "text": "View full details"
+  },
+  {
+    "key": "pdp.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "pdp.back",
+    "text": "Back to shop"
+  },
+  {
+    "key": "pdp.back.fallback",
+    "text": "Back to shop",
+    "href": "/products"
+  },
+  {
+    "key": "pdp.maker.by",
+    "text": "Woven by"
+  },
+  {
+    "key": "pdp.rating",
+    "text": "Rated {average} out of 5 from {n} reviews"
+  },
+  {
+    "key": "pdp.from",
+    "text": "From"
+  },
+  {
+    "key": "pdp.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "pdp.size",
+    "text": "Size"
+  },
+  {
+    "key": "pdp.size.guide",
+    "text": "Size guide"
+  },
+  {
+    "key": "pdp.size.guide.heading",
+    "text": "Size guide"
+  },
+  {
+    "key": "pdp.size.guide.note",
+    "text": "Garment measurements in inches."
+  },
+  {
+    "key": "pdp.size.bust",
+    "text": "Bust"
+  },
+  {
+    "key": "pdp.size.waist",
+    "text": "Waist"
+  },
+  {
+    "key": "pdp.size.shoulder",
+    "text": "Shoulder"
+  },
+  {
+    "key": "pdp.size.length",
+    "text": "Length"
+  },
+  {
+    "key": "pdp.size.required",
+    "text": "Select a size first."
+  },
+  {
+    "key": "pdp.size.close",
+    "text": "Close size guide"
+  },
+  {
+    "key": "pdp.dimensions",
+    "text": "Dimensions"
+  },
+  {
+    "key": "pdp.stitching.label",
+    "text": "Add blouse stitching"
+  },
+  {
+    "key": "pdp.stitching.fee",
+    "text": "+ {fee}"
+  },
+  {
+    "key": "pdp.stitching.note",
+    "text": "Stitched to your measurements and made to order."
+  },
+  {
+    "key": "pdp.stitching.design",
+    "text": "Design"
+  },
+  {
+    "key": "pdp.stitching.neckline",
+    "text": "Neckline"
+  },
+  {
+    "key": "pdp.stitching.sleeves",
+    "text": "Sleeves"
+  },
+  {
+    "key": "pdp.stitching.lining",
+    "text": "Lining"
+  },
+  {
+    "key": "pdp.stitching.measure",
+    "text": "You will give your measurements after you sign in. They are saved with the order."
+  },
+  {
+    "key": "pdp.custom.label",
+    "text": "Custom colour"
+  },
+  {
+    "key": "pdp.custom.fee",
+    "text": "+ {fee}"
+  },
+  {
+    "key": "pdp.custom.note",
+    "text": "Woven to order in a colour you choose. Adds {percent}% of the price and {days} days."
+  },
+  {
+    "key": "pdp.custom.choose",
+    "text": "Colour for the custom piece"
+  },
+  {
+    "key": "pdp.custom.required",
+    "text": "Choose a colour for the custom piece."
+  },
+  {
+    "key": "pdp.custom.none",
+    "text": "Choose a colour"
+  },
+  {
+    "key": "pdp.quote.label",
+    "text": "Price breakdown"
+  },
+  {
+    "key": "pdp.quote.base",
+    "text": "Product"
+  },
+  {
+    "key": "pdp.quote.stitching",
+    "text": "Blouse stitching"
+  },
+  {
+    "key": "pdp.quote.custom",
+    "text": "Custom colour"
+  },
+  {
+    "key": "pdp.quote.total",
+    "text": "Total"
+  },
+  {
+    "key": "pdp.quote.tax",
+    "text": "Prices include GST. Delivery is free."
+  },
+  {
+    "key": "pdp.quote.error",
+    "text": "We could not update the price. Please try again."
+  },
+  {
+    "key": "pdp.quote.updating",
+    "text": "Updating price"
+  },
+  {
+    "key": "pdp.add",
+    "text": "Add to bag"
+  },
+  {
+    "key": "pdp.add.total",
+    "text": "{total}"
+  },
+  {
+    "key": "pdp.add.unavailable",
+    "text": "Signing in and the bag are not open yet, so this cannot be added. Your choices are valid."
+  },
+  {
+    "key": "pdp.delivery.label",
+    "text": "Delivery PIN code"
+  },
+  {
+    "key": "pdp.delivery.placeholder",
+    "text": "Enter delivery PIN code"
+  },
+  {
+    "key": "pdp.delivery.check",
+    "text": "Check delivery"
+  },
+  {
+    "key": "pdp.delivery.invalid",
+    "text": "Enter a valid six-digit PIN code."
+  },
+  {
+    "key": "pdp.delivery.date",
+    "text": "Free delivery by {date}"
+  },
+  {
+    "key": "pdp.delivery.estimate",
+    "text": "Free delivery in about {days} days. Enter your PIN code for the date."
+  },
+  {
+    "key": "pdp.delivery.made",
+    "text": "Made to order, so it takes longer."
+  },
+  {
+    "key": "pdp.passport.heading",
+    "text": "Craft passport"
+  },
+  {
+    "key": "pdp.passport.product",
+    "text": "Product"
+  },
+  {
+    "key": "pdp.passport.origin",
+    "text": "Origin"
+  },
+  {
+    "key": "pdp.passport.weaver",
+    "text": "Weaver"
+  },
+  {
+    "key": "pdp.passport.craft",
+    "text": "Craft"
+  },
+  {
+    "key": "pdp.passport.weave",
+    "text": "Weave"
+  },
+  {
+    "key": "pdp.passport.technique",
+    "text": "Technique"
+  },
+  {
+    "key": "pdp.passport.materials",
+    "text": "Materials"
+  },
+  {
+    "key": "pdp.passport.process",
+    "text": "Process"
+  },
+  {
+    "key": "pdp.passport.dimensions",
+    "text": "Dimensions"
+  },
+  {
+    "key": "pdp.passport.care",
+    "text": "Care"
+  },
+  {
+    "key": "pdp.passport.note",
+    "text": "The weavers shown are fictional and no certificates are claimed."
+  },
+  {
+    "key": "pdp.details.heading",
+    "text": "Details and care"
+  },
+  {
+    "key": "pdp.details.specifications",
+    "text": "Details"
+  },
+  {
+    "key": "pdp.details.occasion",
+    "text": "Occasion"
+  },
+  {
+    "key": "pdp.details.fabric",
+    "text": "Fabric"
+  },
+  {
+    "key": "pdp.details.neckline",
+    "text": "Neckline"
+  },
+  {
+    "key": "pdp.details.sleeves",
+    "text": "Sleeves"
+  },
+  {
+    "key": "pdp.details.back",
+    "text": "Back"
+  },
+  {
+    "key": "pdp.details.lining",
+    "text": "Lining"
+  },
+  {
+    "key": "pdp.details.closure",
+    "text": "Closure"
+  },
+  {
+    "key": "pdp.terms.heading",
+    "text": "Delivery and returns"
+  },
+  {
+    "key": "pdp.terms.delivery",
+    "text": "Delivery is free. Ready pieces are packed 10 minutes after you confirm, and you can cancel until then."
+  },
+  {
+    "key": "pdp.terms.returns",
+    "text": "Return within 7 days of delivery. We exchange for the same product only."
+  },
+  {
+    "key": "pdp.terms.custom",
+    "text": "Pieces with stitching or a custom colour are made to order and cannot be cancelled."
+  },
+  {
+    "key": "pdp.reviews.heading",
+    "text": "Customer reviews"
+  },
+  {
+    "key": "pdp.reviews.none",
+    "text": "No reviews yet. Reviews come only from customers who have received this piece."
+  },
+  {
+    "key": "pdp.maker.label",
+    "text": "Meet the weaver"
+  },
+  {
+    "key": "pdp.maker.explore",
+    "text": "Explore this weaver’s work"
+  },
+  {
+    "key": "pdp.related.heading",
+    "text": "You may also like"
+  },
+  {
+    "key": "pdp.gallery.label",
+    "text": "Product photographs"
+  },
+  {
+    "key": "pdp.gallery.thumbs",
+    "text": "Choose a photograph"
+  },
+  {
+    "key": "pdp.gallery.show",
+    "text": "Show photograph {n} of {total}"
+  },
+  {
+    "key": "pdp.gallery.open",
+    "text": "Open full-screen gallery"
+  },
+  {
+    "key": "pdp.gallery.counter",
+    "text": "{n} / {total}"
+  },
+  {
+    "key": "pdp.gallery.previous",
+    "text": "Previous photograph"
+  },
+  {
+    "key": "pdp.gallery.next",
+    "text": "Next photograph"
+  },
+  {
+    "key": "pdp.gallery.close",
+    "text": "Close gallery"
+  },
+  {
+    "key": "pdp.gallery.zoom",
+    "text": "Zoom in"
+  },
+  {
+    "key": "pdp.gallery.unzoom",
+    "text": "Zoom out"
+  },
+  {
+    "key": "pdp.gallery.note",
+    "text": "Catalogue illustrations. The piece you receive may differ slightly."
+  },
+  {
+    "key": "pdp.gallery.missing",
+    "text": "No photograph is available for this piece."
+  },
+  {
+    "key": "pdp.unavailable.heading",
+    "text": "This piece is not available"
+  },
+  {
+    "key": "pdp.unavailable.body",
+    "text": "It may have been withdrawn or the address is wrong."
+  },
+  {
+    "key": "pdp.unavailable.link",
+    "text": "Back to shop",
+    "href": "/products"
+  },
+  {
+    "key": "pdp.error.heading",
+    "text": "We could not load this piece"
+  },
+  {
+    "key": "pdp.error.body",
+    "text": "Please try again."
+  },
+  {
+    "key": "pdp.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "pdp.loading",
+    "text": "Loading product"
+  }
+]

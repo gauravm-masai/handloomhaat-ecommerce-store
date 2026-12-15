@@ -1,0 +1,38 @@
+import type { SVGProps } from "react";
+
+/** Plain outline icons for utility controls. Always paired with a text or aria label by the caller. */
+const PATHS = {
+  search: "M17 10.25a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 1 1 13.5 0ZM15.05 15.05 21 21",
+  account: "M16 7.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5",
+  wishlist: "M12 20.5C9 18 2.75 13.8 2.75 9a5 5 0 0 1 9.25-2.6A5 5 0 0 1 21.25 9C21.25 13.8 15 18 12 20.5Z",
+  bag: "M5 8h14l1.2 11a1.75 1.75 0 0 1-1.75 2H5.55a1.75 1.75 0 0 1-1.75-2ZM8.5 10V6.5a3.5 3.5 0 0 1 7 0V10",
+  sparkle: "M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM18.5 2v6M15.5 5h6",
+  chevron: "M5.5 9 12 15.5 18.5 9",
+  prev: "M14.75 5.5 8.25 12l6.5 6.5",
+  next: "M9.25 5.5 15.75 12l-6.5 6.5",
+  play: "M7 4.5v15L19.5 12Z",
+  pause: "M8.25 5v14M15.75 5v14",
+  up: "m6 15 6-6 6 6",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...rest}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

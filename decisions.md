@@ -464,3 +464,30 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 ### Claude's choices filling gaps, for my review
 
 - Each size of a product can store its measurements, so the page can show what a size means.
+
+## 15 Dec 2026: homepage
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Content source | Nothing shopper-facing is written in components. All text, links, pictures and ordering come from the database, each stored once and reused. Wireframes only show how to present content. |
+| Build scope | Build the whole homepage in one go with starter data in the tables. Manager screens are built next, and edits are tested end to end then. |
+| Live updates | A change shows on the next page load, including in a new browser. Revision tracking and server-sent events are out of scope for this build. |
+| UI text | Keep the simplest option: one table of text by key, English only. |
+| Hero | Three stories (Inspire, Discover, Connect), timed rotation, two actions. The page design decides this; the brand guide covers style only. All 20 hero rows are published: there is no draft state. |
+| Unbuilt pages | Links to pages that do not exist yet stay as they are, so a 404 shows what is still to build. |
+| Newsletter | An email goes into its own table. Nothing else is linked and nothing is sent in this build. |
+| Map | Use the outline file I supplied (`public/maps/india-outline.svg`, adapted from Datameet and Highcharts, CC BY 2.5 India, marked "illustrative only"). It is an outline without state shapes, so each state has a marker; the state list stays as the accessible equivalent. I have not checked the outline against the Survey of India. |
+| Icons and portrait | Use the icon set and the Pramila Meher portrait I supplied. The portrait is her first portfolio picture. |
+| Menu pictures, scrolling header, 404 | Add all three. Every page is rendered on request so a menu edit shows on the next load, including the 404 page. |
+| Roles | PRD-02 to PRD-05 decide who may edit what. No new permissions are invented for the homepage. |
+
+### Claude's choices filling gaps, for my review
+
+- Weave, fabric, state, region, occasion and colour stay as text on products. A `taxonomy_term` row, matched by kind and exact name, holds the shared wording and picture. Real foreign keys would have meant changing the catalogue import.
+- Hero story types were assigned by reading the images and their text: 11 Inspire, 7 Discover, 2 Connect (`data/heroes/hero-campaigns.csv`, column `story_type`).
+- A first visit opens on the brand slide ("Woven by hand, rooted in place."). A cookie `hh_visited` marks a returning visitor. Later visits rotate the three stories by day (India time).
+- The starter descriptions in `data/content/terms.json` are my wording for review. Nothing about a real maker is claimed.
+- Marker positions come from each state's weaving centre (`data/content/map.json`) placed by a straight scale onto the outline; they say "around here", not exact location. Menu pictures reuse hero pictures until you supply others.
+- The product card has no wishlist or quick view yet; both need features that are not built.

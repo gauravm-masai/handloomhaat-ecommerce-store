@@ -1,0 +1,115 @@
+{
+  "sections": [
+    "weaves",
+    "shop",
+    "categories",
+    "stylist",
+    "occasions",
+    "regions",
+    "colours",
+    "maker"
+  ],
+  "placements": {
+    "home.weaves": [
+      [
+        "term",
+        "WEAVE:Kanjeevaram"
+      ],
+      [
+        "term",
+        "WEAVE:Banarasi"
+      ],
+      [
+        "term",
+        "WEAVE:Chanderi"
+      ],
+      [
+        "term",
+        "WEAVE:Pochampally Ikat"
+      ]
+    ],
+    "home.fabrics": [
+      [
+        "term",
+        "FABRIC:Silk"
+      ],
+      [
+        "term",
+        "FABRIC:Cotton"
+      ],
+      [
+        "term",
+        "FABRIC:Silk Cotton"
+      ],
+      [
+        "term",
+        "FABRIC:Wool"
+      ]
+    ],
+    "home.editors-picks": [
+      [
+        "product",
+        "HH-SAR-001"
+      ],
+      [
+        "product",
+        "HH-SAR-011"
+      ],
+      [
+        "product",
+        "HH-SAR-002"
+      ],
+      [
+        "product",
+        "HH-KUR-013"
+      ]
+    ],
+    "home.categories": [
+      [
+        "category",
+        "sarees"
+      ],
+      [
+        "category",
+        "women"
+      ],
+      [
+        "category",
+        "men"
+      ],
+      [
+        "category",
+        "accessories"
+      ]
+    ],
+    "home.stylist": [
+      [
+        "product",
+        "HH-SAR-012"
+      ]
+    ],
+    "home.maker": [
+      [
+        "weaver",
+        "WV006"
+      ]
+    ]
+  },
+  "heroFallback": {
+    "code": "handloom-edit",
+    "imageFile": "01-HH-SAR-001.png",
+    "story": "INSPIRE",
+    "label": "The handloom edit",
+    "headline": "Woven by hand, rooted in place.",
+    "body": "Discover Indian textiles by weave, region and maker.",
+    "primaryLabel": "Shop by weave",
+    "primaryKind": "PATH",
+    "primaryRef": "#weaves",
+    "secondaryLabel": "Shop new arrivals",
+    "secondaryKind": "PATH",
+    "secondaryRef": "#shop"
+  },
+  "heroTemplates": {
+    "discoverPrimaryLabel": "Explore {weave}"
+  }
+}

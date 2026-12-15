@@ -1,0 +1,46 @@
+// The storefront shows no words of its own: every label, heading and message
+// comes from the database. This fails if a component adds a literal.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const roots = [
+  "src/components/home",
+  "src/components/layout",
+  "src/components/ui",
+  "src/components/shop",
+  "src/components/product",
+  "src/app/page.tsx",
+  "src/app/products",
+];
+
+function files(path: string): string[] {
+  if (statSync(path).isFile()) return [path];
+  return readdirSync(path).flatMap((n) => files(join(path, n)));
+}
+
+// Text between tags, and attributes that are read aloud or shown.
+const TEXT_NODE = />\s*([^<>{}\n]*[A-Za-z]{2,}[^<>{}\n]*)\s*</g;
+const ATTRIBUTE = /\b(?:aria-label|alt|title|placeholder)="([^"{]*[A-Za-z]{2,}[^"]*)"/g;
+
+// Fixed accessibility mechanics owned by code, not content.
+const ALLOWED = new Set<string>();
+// Components in ui/ that are demonstrations of the design system, not storefront copy.
+const SKIP = [/Field\.tsx$/, /SkipLink\.tsx$/, /Logo\.tsx$/];
+
+describe("storefront components hold no literal copy", () => {
+  const found = roots
+    .flatMap(files)
+    .filter((f) => f.endsWith(".tsx") && !SKIP.some((s) => s.test(f)))
+    .flatMap((f) => {
+      const text = readFileSync(f, "utf8");
+      return [...text.matchAll(TEXT_NODE), ...text.matchAll(ATTRIBUTE)]
+        .map((m) => `${f}: ${m[1].trim()}`)
+        // Code that merely sits between a ">" and a "<" is not text.
+        .filter((line) => !/[()[\]=;?]|: Promise/.test(line))
+        .filter((line) => !ALLOWED.has(line));
+    });
+  it("finds none", () => {
+    expect(found).toEqual([]);
+  });
+});

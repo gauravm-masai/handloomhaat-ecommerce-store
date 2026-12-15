@@ -1,0 +1,149 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/cn";
+import type { NavEntry } from "@/modules/content/nav";
+
+const linkClass = "type-body rounded-control px-2 py-2 font-medium text-peacock no-underline hover:underline";
+
+/**
+ * Centred navigation with column menus. A menu opens on hover, click, Enter or
+ * Space; Escape closes it and returns focus to its button; a click elsewhere
+ * closes it too. The same links appear in a simple menu on small screens.
+ */
+export function MegaNav({
+  entries,
+  label,
+  menuLabel,
+  phoneLinks,
+}: {
+  entries: NavEntry[];
+  label: string;
+  menuLabel: string;
+  /** Header actions that leave the row on a phone and appear in the menu instead. */
+  phoneLinks: { label: string; href: string }[];
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (open === null) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      buttons.current[open]?.focus();
+      setOpen(null);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <div ref={root} className="hidden lg:block" onMouseLeave={() => setOpen(null)} onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
+      }}>
+        <nav aria-label={label}>
+          <ul className="flex items-center gap-1">
+            {entries.map((entry, i) => {
+              const hasMenu = entry.columns.length > 0;
+              return (
+                <li key={entry.label} onMouseEnter={() => setOpen(hasMenu ? i : null)}>
+                  {hasMenu ? (
+                    <button
+                      ref={(el) => {
+                        buttons.current[i] = el;
+                      }}
+                      type="button"
+                      aria-expanded={open === i}
+                      aria-controls={`menu-${i}`}
+                      onClick={() => setOpen(open === i ? null : i)}
+                      className={cn(linkClass, "inline-flex items-center gap-1")}
+                    >
+                      {entry.label}
+                      <Icon name="chevron" width={16} height={16} className={cn("transition-transform", open === i && "rotate-180")} />
+                    </button>
+                  ) : entry.href ? (
+                    <Link href={entry.href} className={linkClass}>
+                      {entry.label}
+                    </Link>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        {entries.map((entry, i) =>
+          entry.columns.length > 0 ? (
+            <div
+              key={entry.label}
+              id={`menu-${i}`}
+              hidden={open !== i}
+              className="absolute inset-x-0 top-full z-40 border-b border-gold bg-ivory shadow-float"
+            >
+              <div className="mx-auto grid max-w-page grid-cols-5 gap-8 px-8 py-8">
+                {entry.columns.map((column) => (
+                  <div key={column.heading} className={column.links.length > 8 ? "col-span-2" : undefined}>
+                    <h2 className="type-label mb-3 font-semibold uppercase tracking-widest text-madder">{column.heading}</h2>
+                    <ul className={cn("flex flex-col", column.links.length > 8 && "lg:block lg:columns-2 lg:gap-8")}>
+                      {column.links.map((l) => (
+                        <li key={l.href}>
+                          <Link href={l.href} onClick={() => setOpen(null)} className="type-body inline-block py-1 text-peacock no-underline hover:underline">
+                            {l.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {entry.href ? (
+                  <div className="flex flex-col gap-3">
+                    {entry.picture ? (
+                      <Link href={entry.href} onClick={() => setOpen(null)} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] w-48 overflow-hidden rounded-panel bg-sage">
+                        <Image src={entry.picture.url} alt="" fill sizes="192px" className="object-cover" />
+                      </Link>
+                    ) : null}
+                    <Link href={entry.href} onClick={() => setOpen(null)} className="type-body font-semibold text-peacock underline underline-offset-4">
+                      {entry.label} →
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null,
+        )}
+      </div>
+
+      {/* Small screens: the same top-level links in a simple menu. */}
+      <details className="relative lg:hidden">
+        <summary className="type-body flex min-h-11 cursor-pointer items-center rounded-control border border-peacock px-4 font-semibold text-peacock">
+          {menuLabel}
+        </summary>
+        <nav aria-label={label} className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-panel border border-field-border bg-ivory p-2 shadow-float">
+          {entries.flatMap((entry) =>
+            entry.href ? [
+              <Link key={entry.label} href={entry.href} className={cn(linkClass, "min-h-11")}>
+                {entry.label}
+              </Link>,
+            ] : [],
+          )}
+          {phoneLinks.map((l) => (
+            <Link key={l.href} href={l.href} className={cn(linkClass, "min-h-11 sm:hidden")}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      </details>
+    </>
+  );
+}

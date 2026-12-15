@@ -1,0 +1,67 @@
+[
+  {
+    "kind": "WEAVE",
+    "name": "Kanjeevaram",
+    "description": "Silk from Kanchipuram, Tamil Nadu, known for contrast borders joined to the body with interlocked wefts."
+  },
+  {
+    "kind": "WEAVE",
+    "name": "Banarasi",
+    "description": "Silk brocade from Varanasi, Uttar Pradesh, woven with gold-tone zari patterns."
+  },
+  {
+    "kind": "WEAVE",
+    "name": "Chanderi",
+    "description": "Light, sheer cloth from Chanderi, Madhya Pradesh, with a soft drape."
+  },
+  {
+    "kind": "WEAVE",
+    "name": "Pochampally Ikat",
+    "description": "Ikat from Telangana, where the pattern is tied and dyed into the yarn before weaving."
+  },
+  {
+    "kind": "FABRIC",
+    "name": "Silk",
+    "description": "Smooth and lustrous, with a rich drape for weddings and festive days."
+  },
+  {
+    "kind": "FABRIC",
+    "name": "Cotton",
+    "description": "Breathable and soft, suited to everyday wear and warm weather."
+  },
+  {
+    "kind": "FABRIC",
+    "name": "Silk Cotton",
+    "description": "A blend with the sheen of silk and the ease of cotton."
+  },
+  {
+    "kind": "FABRIC",
+    "name": "Wool",
+    "description": "Warm handwoven wool for the cold months."
+  },
+  {
+    "kind": "OCCASION",
+    "name": "Wedding",
+    "description": "Silks and rich borders for the ceremony and the days around it."
+  },
+  {
+    "kind": "OCCASION",
+    "name": "Festive",
+    "description": "Colour and gold for festival days and family gatherings."
+  },
+  {
+    "kind": "OCCASION",
+    "name": "Everyday",
+    "description": "Light handloom to wear through an ordinary day."
+  },
+  {
+    "kind": "OCCASION",
+    "name": "Casual",
+    "description": "Easy pieces for relaxed days out."
+  },
+  {
+    "kind": "OCCASION",
+    "name": "Winter",
+    "description": "Layers woven to keep out the cold."
+  }
+]

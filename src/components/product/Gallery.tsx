@@ -1,0 +1,177 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/cn";
+import type { Translate } from "@/lib/translate";
+
+export type GalleryImage = { url: string; alt: string };
+
+// Zoom never goes beyond what the picture can show sharply, and never beyond this.
+const MAX_ZOOM = 3;
+const MIN_USEFUL_ZOOM = 1.25;
+
+/**
+ * Photographs in a 4:5 frame that always shows the whole picture. Thumbnails
+ * sit beside it on wide screens and below it on phones. The main picture opens
+ * a full-screen view with arrow keys, Escape and zoom. The first picture loads
+ * first; the others load when they are chosen.
+ */
+export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate }) {
+  const [index, setIndex] = useState(0);
+  const [full, setFull] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const total = images.length;
+
+  if (total === 0) {
+    return (
+      <div className="flex aspect-[4/5] items-center justify-center rounded-panel bg-sage p-6 text-center">
+        <p className="type-body text-muted">{t("gallery.missing")}</p>
+      </div>
+    );
+  }
+
+  const go = (to: number) => setIndex((to + total) % total);
+  const arrows = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    go(index + (event.key === "ArrowRight" ? 1 : -1));
+  };
+  const current = images[index];
+
+  return (
+    <div role="group" aria-label={t("gallery.label")} onKeyDown={arrows} className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:flex-row-reverse lg:items-start">
+      <div className="min-w-0 flex-1">
+        <button
+          ref={opener}
+          type="button"
+          onClick={() => setFull(true)}
+          aria-label={t("gallery.open")}
+          className="relative block aspect-[4/5] w-full overflow-hidden rounded-panel bg-sage"
+        >
+          <Image src={current.url} alt={current.alt} fill priority={index === 0} sizes="(min-width: 1024px) 40vw, 94vw" className="object-contain" />
+          <span className="type-label absolute bottom-3 right-3 rounded-control bg-ivory px-2 py-1 text-ink">{t("gallery.counter", { n: index + 1, total })}</span>
+        </button>
+        <p className="type-label mt-2 text-muted">{t("gallery.note")}</p>
+      </div>
+      {total > 1 ? (
+        <ul aria-label={t("gallery.thumbs")} className="flex gap-2 overflow-x-auto lg:w-20 lg:shrink-0 lg:flex-col lg:overflow-visible">
+          {images.map((image, i) => (
+            <li key={image.url} className="w-16 shrink-0 lg:w-full">
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-pressed={i === index}
+                aria-label={t("gallery.show", { n: i + 1, total })}
+                className={cn("relative block aspect-[4/5] w-full overflow-hidden rounded-control border-2 bg-sage", i === index ? "border-peacock" : "border-transparent")}
+              >
+                <Image src={image.url} alt="" fill sizes="5rem" loading="lazy" className="object-contain" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {full ? (
+        <FullScreen
+          images={images}
+          index={index}
+          onIndex={go}
+          onClose={() => {
+            setFull(false);
+            opener.current?.focus();
+          }}
+          t={t}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryImage[]; index: number; onIndex: (i: number) => void; onClose: () => void; t: Translate }) {
+  const dialog = useRef<HTMLDialogElement | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [ratio, setRatio] = useState(1);
+  const frame = useRef<HTMLDivElement>(null);
+  const image = images[index];
+  const scale = Math.min(MAX_ZOOM, ratio);
+  const canZoom = scale >= MIN_USEFUL_ZOOM;
+
+  // Opens as soon as it is built; the browser traps focus and Escape closes it.
+  const mount = (node: HTMLDialogElement | null) => {
+    dialog.current = node;
+    if (node && !node.open) node.showModal();
+  };
+
+  const keys = (event: KeyboardEvent) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      setZoomed(false);
+      onIndex(index + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  };
+
+  const move = (by: number) => {
+    setZoomed(false);
+    setRatio(1);
+    onIndex(index + by);
+  };
+
+  return (
+    <dialog
+      ref={mount}
+      aria-label={t("gallery.label")}
+      onClose={onClose}
+      onKeyDown={keys}
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-ivory p-0 text-ink backdrop:bg-peacock"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-3 p-3">
+          <p className="type-label text-muted">{t("gallery.counter", { n: index + 1, total: images.length })}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={!canZoom}
+              onClick={() => setZoomed((z) => !z)}
+              aria-pressed={zoomed}
+              className="type-body min-h-11 rounded-control border border-peacock px-4 font-semibold text-peacock disabled:opacity-60"
+            >
+              {zoomed ? t("gallery.unzoom") : t("gallery.zoom")}
+            </button>
+            <button type="button" onClick={() => dialog.current?.close()} className="type-body min-h-11 rounded-control border border-peacock bg-peacock px-4 font-semibold text-ivory">
+              {t("gallery.close")}
+            </button>
+          </div>
+        </div>
+        <div ref={frame} className={cn("relative min-h-0 flex-1", zoomed ? "overflow-auto" : "overflow-hidden")}>
+          <div className={cn("relative", zoomed ? "" : "h-full w-full")} style={zoomed ? { width: `${scale * 100}%`, aspectRatio: "4 / 5", minHeight: "100%" } : undefined}>
+            {/* Original size, so the zoom has real detail to show. */}
+            <Image
+              key={image.url}
+              src={image.url}
+              alt={image.alt}
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-contain"
+              onLoad={(e) => {
+                const shown = e.currentTarget.clientWidth || 1;
+                setRatio(e.currentTarget.naturalWidth / shown);
+              }}
+            />
+          </div>
+        </div>
+        {images.length > 1 ? (
+          <div className="flex justify-between gap-3 p-3">
+            <button type="button" onClick={() => move(-1)} aria-label={t("gallery.previous")} className="flex size-11 items-center justify-center rounded-control border border-peacock text-peacock">
+              <Icon name="prev" />
+            </button>
+            <button type="button" onClick={() => move(1)} aria-label={t("gallery.next")} className="flex size-11 items-center justify-center rounded-control border border-peacock text-peacock">
+              <Icon name="next" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </dialog>
+  );
+}

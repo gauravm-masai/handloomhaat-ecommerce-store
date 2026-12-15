@@ -609,6 +609,7 @@ model Weaver {
   orderItems     OrderItem[]
   productionJobs ProductionJob[]
   earnings       EarningEntry[]
+  heroSlides     HeroSlide[]
 
   @@map("weaver")
 }
@@ -678,6 +679,7 @@ model Product {
   summaries     ReviewSummary[]
   funnelEvents  FunnelEvent[]
   offers        OfferProduct[]
+  heroSlides    HeroSlide[]
 
   @@index([status, weave, state, fabric, id])
   @@index([weaverId, status])
@@ -1452,4 +1454,187 @@ model FunnelEvent {
   @@index([productId])
   @@index([campaignId])
   @@map("funnel_event")
+}
+
+// ───────────────────── Storefront content (homepage) ─────────────────────
+// Every word, link and picture the storefront shows lives here once, owned by
+// the Marketing and Loyalty Manager (PRD-05). Catalog facts stay in the catalog
+// tables and are only referenced.
+
+enum TaxonomyKind {
+  WEAVE
+  FABRIC
+  COLOUR
+  STATE
+  REGION
+  OCCASION
+
+  @@map("taxonomy_kind")
+}
+
+enum HeroStory {
+  INSPIRE // a piece to wear
+  DISCOVER // a weave, fabric or collection to explore
+  CONNECT // a maker or craft
+
+  @@map("hero_story")
+}
+
+enum LinkKind {
+  PRODUCT // the slide's product
+  WEAVER // the slide's maker
+  TERM // a taxonomy term, ref is "KIND:Name"
+  PATH // a page of the site, ref is the path
+
+  @@map("link_kind")
+}
+
+enum NavMenu {
+  HEADER
+  FOOTER
+
+  @@map("nav_menu")
+}
+
+// A column of a menu filled from live data instead of typed links.
+enum NavSource {
+  WEAVE
+  FABRIC
+  OCCASION
+  STATE
+  REGION
+  COLOUR
+  COLLECTION
+  CATEGORY
+
+  @@map("nav_source")
+}
+
+// A picture that is not a product photo, with its alt text and the point that
+// must stay in view when it is cropped (percent from the top left).
+model MediaAsset {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  objectKey String   @unique @map("object_key")
+  altText   String   @map("alt_text")
+  focalX    Int      @default(50) @map("focal_x")
+  focalY    Int      @default(50) @map("focal_y")
+  width     Int
+  height    Int
+  credit    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  terms      TaxonomyTerm[]
+  heroSlides HeroSlide[]
+  navItems   NavItem[]
+
+  @@map("media_asset")
+}
+
+// What the storefront says about a weave, fabric, colour, state, region or
+// occasion. `name` is the exact value products carry, so products never repeat
+// this text. A missing image falls back to a product photo with that value.
+model TaxonomyTerm {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind        TaxonomyKind
+  name        String
+  slug        String
+  description String?
+  mediaId     String?      @map("media_id") @db.Uuid
+  position    Int          @default(0)
+  visible     Boolean      @default(true)
+  // Where a state's marker sits on the India outline, as a percent of its width and height.
+  mapX        Float?       @map("map_x")
+  mapY        Float?       @map("map_y")
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@unique([kind, name])
+  @@unique([kind, slug])
+  @@map("taxonomy_term")
+}
+
+model HeroSlide {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String    @unique
+  story          HeroStory
+  mediaId        String    @map("media_id") @db.Uuid
+  productId      String?   @map("product_id") @db.Uuid
+  weaverId       String?   @map("weaver_id") @db.Uuid
+  theme          String?
+  label          String? // empty: the story's own label from ui_string
+  headline       String
+  body           String
+  primaryLabel   String    @map("primary_label")
+  primaryKind    LinkKind  @map("primary_kind")
+  primaryRef     String?   @map("primary_ref")
+  secondaryLabel String?   @map("secondary_label")
+  secondaryKind  LinkKind? @map("secondary_kind")
+  secondaryRef   String?   @map("secondary_ref")
+  pinned         Boolean   @default(false) // a pinned slide is always chosen for its story
+  fallback       Boolean   @default(false) // shown on a first visit, or when nothing else is valid
+  paused         Boolean   @default(false)
+  startsAt       DateTime? @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime? @map("ends_at") @db.Timestamptz(3)
+  reviewNote     String?   @map("review_note")
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  media   MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  product Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
+  weaver  Weaver?    @relation(fields: [weaverId], references: [id], onDelete: SetNull)
+
+  @@index([story, paused])
+  @@map("hero_slide")
+}
+
+// Every piece of shopper-facing text, by stable key. `href` is set when the
+// text is a link.
+model UiString {
+  key         String   @id
+  text        String
+  href        String?
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("ui_string")
+}
+
+// Header and footer. A top item is a link or a group; a child is a link or,
+// when `source` is set, a column filled from live data.
+model NavItem {
+  id       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menu     NavMenu
+  parentId String?    @map("parent_id") @db.Uuid
+  label    String
+  href     String?
+  source   NavSource?
+  mediaId  String?    @map("media_id") @db.Uuid // picture beside a menu's columns
+  position Int        @default(0)
+  visible  Boolean    @default(true)
+
+  media    MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  parent   NavItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children NavItem[] @relation("NavTree")
+
+  @@index([menu, parentId, position])
+  @@map("nav_item")
+}
+
+// Order and visibility of the homepage sections after the hero.
+model HomeSection {
+  key      String  @id
+  position Int     @default(0)
+  visible  Boolean @default(true)
+
+  @@map("home_section")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String   @unique // stored lower case
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("newsletter_subscriber")
 }

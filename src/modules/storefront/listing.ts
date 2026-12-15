@@ -1,0 +1,195 @@
+import "server-only";
+import { cache } from "react";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+import { formatInr } from "@/lib/money";
+import { publicProducts } from "@/modules/catalog/visibility";
+import { productHref, weaverHref } from "@/modules/content/links";
+import { mediaUrl } from "@/modules/content/media";
+import type { Picture, ProductCard } from "./catalogue";
+import {
+  buildFacets,
+  compareSizes,
+  filterProducts,
+  matchingVariants,
+  pageOf,
+  priceBands,
+  sortProducts,
+  type FacetGroup,
+  type ListingProduct,
+  type ListingQuery,
+  type PriceBand,
+} from "./listing-query";
+
+/** A listing card: what a product card shows, plus what quick view needs. */
+export type ListingCard = ProductCard & {
+  description: string | null;
+  fabric: string | null;
+  colours: string[];
+  sizes: string[];
+  pictures: Picture[];
+};
+
+type ImageRow = { url: string; alt: string; variantId: string | null };
+
+const DEFAULT_PAGE_SIZE = 24;
+const DEFAULT_PRICE_BOUNDS = [2000, 5000, 10000];
+
+const settingNumbers = z.array(z.number().int().positive());
+const settingNumber = z.number().int().min(1).max(100);
+
+/** Every public product with its variants, read once per request. The listing narrows it in memory. */
+const load = cache(async () => {
+  const db = getDb();
+  const [rows, categories, settings] = await Promise.all([
+    db.product.findMany({
+      where: publicProducts,
+      select: {
+        id: true, code: true, slug: true, name: true, description: true, categoryId: true,
+        weave: true, state: true, region: true, fabric: true, occasion: true, craft: true, publishedAt: true,
+        weaver: { select: { slug: true, name: true } },
+        collections: { select: { collection: { select: { slug: true, name: true, position: true } } } },
+        variants: { where: { active: true }, select: { id: true, sku: true, colour: true, size: true, pricePaise: true } },
+        images: { where: { isTryOn: false }, orderBy: { position: "asc" }, select: { objectKey: true, altText: true, variantId: true } },
+      },
+    }),
+    db.category.findMany({ select: { id: true, slug: true, name: true, parentId: true } }),
+    db.setting.findMany({ where: { key: { in: ["listing.priceBoundsInr", "listing.pageSize"] } } }),
+  ]);
+
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const chain = (id: string | null) => {
+    const slugs: string[] = [];
+    for (let at = id ? byId.get(id) : undefined; at; at = at.parentId ? byId.get(at.parentId) : undefined) slugs.push(at.slug);
+    return slugs;
+  };
+
+  const images = new Map<string, ImageRow[]>();
+  const products: ListingProduct[] = [];
+  for (const p of rows) {
+    if (p.variants.length === 0) continue; // nothing to buy, so nothing to show
+    images.set(p.id, p.images.map((i) => ({ url: mediaUrl(i.objectKey), alt: i.altText, variantId: i.variantId })));
+    products.push({
+      id: p.id, code: p.code, slug: p.slug, name: p.name, description: p.description,
+      categorySlugs: chain(p.categoryId),
+      categoryName: p.categoryId ? (byId.get(p.categoryId)?.name ?? null) : null,
+      collections: p.collections.sort((a, b) => a.collection.position - b.collection.position).map((c) => ({ slug: c.collection.slug, name: c.collection.name })),
+      weave: p.weave, state: p.state, region: p.region, fabric: p.fabric, occasion: p.occasion, craft: p.craft,
+      artisan: p.weaver,
+      publishedAt: p.publishedAt?.getTime() ?? 0,
+      variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, colour: v.colour, size: v.size, pricePaise: Number(v.pricePaise) })),
+    });
+  }
+
+  const setting = (key: string) => settings.find((s) => s.key === key)?.value;
+  const bounds = settingNumbers.safeParse(setting("listing.priceBoundsInr"));
+  const size = settingNumber.safeParse(setting("listing.pageSize"));
+  return {
+    products,
+    images,
+    categories,
+    bands: priceBands(bounds.success ? bounds.data : DEFAULT_PRICE_BOUNDS),
+    pageSize: size.success ? size.data : DEFAULT_PAGE_SIZE,
+  };
+});
+
+const picture = (i: ImageRow | undefined): Picture | null => (i ? { url: i.url, alt: i.alt } : null);
+
+function toCard(product: ListingProduct, images: ImageRow[], query: ListingQuery): ListingCard {
+  const matched = matchingVariants(product, query.facets);
+  const pool = (matched.length > 0 ? matched : product.variants).slice().sort((a, b) => a.pricePaise - b.pricePaise);
+  const lead = pool[0];
+  const own = images.filter((i) => i.variantId === lead.id);
+  // The photograph of the variant that matched, then the product's own pictures.
+  const shared = images.filter((i) => i.variantId === null);
+  const gallery = [...own, ...shared, ...images.filter((i) => i.variantId !== null && i.variantId !== lead.id)];
+  const cover = gallery[0];
+  const hover = gallery[1];
+  const chosen = (["colour", "size", "price"] as const).some((k) => query.facets[k].length > 0);
+  return {
+    id: product.id,
+    code: product.code,
+    slug: product.slug,
+    href: productHref(product.slug) + (chosen ? `?variant=${encodeURIComponent(lead.sku)}` : ""),
+    name: product.name,
+    weave: product.weave,
+    state: product.state,
+    maker: product.artisan ? { name: product.artisan.name, href: weaverHref(product.artisan.slug) } : null,
+    price: formatInr(lead.pricePaise),
+    priceFrom: pool.some((v) => v.pricePaise !== lead.pricePaise),
+    image: picture(cover),
+    hoverImage: picture(hover),
+    description: product.description,
+    fabric: product.fabric,
+    colours: [...new Set(product.variants.map((v) => v.colour).filter(Boolean))],
+    sizes: [...new Set(product.variants.map((v) => v.size).filter(Boolean))].sort(compareSizes),
+    pictures: gallery.slice(0, 2).map((i) => ({ url: i.url, alt: i.alt })),
+  };
+}
+
+export type ListingContext = {
+  /** What the page is about, when a search, collection, category or a single weave sets it. */
+  subject: { kind: "search" | "collection" | "category" | "weave"; name: string; description: string | null } | null;
+  /** Parent then child, for the breadcrumb. */
+  categoryTrail: { slug: string; name: string }[];
+};
+
+export type Listing = {
+  total: number;
+  cards: ListingCard[];
+  nextCursor: string | null;
+  facets: FacetGroup[];
+  bands: PriceBand[];
+  collections: { slug: string; name: string }[];
+  context: ListingContext;
+  weaves: number;
+  states: number;
+  /** A second photograph of the lead product, used behind the banner. */
+  banner: Picture | null;
+};
+
+export async function getListing(query: ListingQuery): Promise<Listing> {
+  const { products, images, categories, bands, pageSize } = await load();
+  const matched = filterProducts(products, query);
+  const sorted = sortProducts(matched, query);
+  const { shown, nextCursor } = pageOf(sorted, query.cursor, pageSize);
+  const cards = shown.map((p) => toCard(p, images.get(p.id) ?? [], query));
+
+  // Collections offered in the selector: those that hold products matching everything but the collection.
+  const withoutCollection = filterProducts(products, { ...query, collection: null });
+  const collections = new Map<string, string>();
+  for (const p of withoutCollection) for (const c of p.collections) collections.set(c.slug, c.name);
+  if (query.collection && !collections.has(query.collection)) {
+    const known = products.flatMap((p) => p.collections).find((c) => c.slug === query.collection);
+    if (known) collections.set(known.slug, known.name);
+  }
+
+  const category = query.category ? categories.find((c) => c.slug === query.category) : undefined;
+  const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : undefined;
+  const collection = query.collection ? [...collections].find(([slug]) => slug === query.collection) : undefined;
+
+  let subject: ListingContext["subject"] = null;
+  if (query.q) subject = { kind: "search", name: query.q, description: null };
+  else if (collection) subject = { kind: "collection", name: collection[1], description: null };
+  else if (category) subject = { kind: "category", name: category.name, description: null };
+  else if (query.facets.weave.length === 1) {
+    const term = await getDb().taxonomyTerm.findFirst({ where: { kind: "WEAVE", name: query.facets.weave[0] }, select: { description: true } });
+    subject = { kind: "weave", name: query.facets.weave[0], description: term?.description ?? null };
+  }
+
+  return {
+    total: sorted.length,
+    cards,
+    nextCursor,
+    facets: buildFacets(products, query, bands),
+    bands,
+    collections: [...collections].map(([slug, name]) => ({ slug, name })).sort((a, b) => a.name.localeCompare(b.name)),
+    context: {
+      subject,
+      categoryTrail: [parent, category].flatMap((c) => (c ? [{ slug: c.slug, name: c.name }] : [])),
+    },
+    weaves: new Set(sorted.map((p) => p.weave).filter(Boolean)).size,
+    states: new Set(sorted.map((p) => p.state).filter(Boolean)).size,
+    banner: cards[0]?.pictures[1] ?? cards[0]?.pictures[0] ?? null,
+  };
+}

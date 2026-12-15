@@ -1,0 +1,10 @@
+[
+  { "key": "pricing.stitchingMinPaise", "value": 79900 },
+  { "key": "pricing.stitchingBps", "value": 1000 },
+  { "key": "pricing.customColourBps", "value": 2500 },
+  { "key": "delivery.baseDays", "value": 5 },
+  { "key": "delivery.stitchingDays", "value": 7 },
+  { "key": "delivery.customColourDays", "value": 15 },
+  { "key": "listing.priceBoundsInr", "value": [2000, 5000, 10000] },
+  { "key": "listing.pageSize", "value": 24 }
+]

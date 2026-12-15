@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { testDb } from "../support/db";
 
 for (const width of [360, 768, 1440]) {
   test(`home page has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Woven by hand, rooted in place.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("link", { name: "HandloomHaat home" })).toBeVisible();
-
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -18,4 +18,89 @@ test("skip link is the first focusable element", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+});
+
+test("a first visit opens on the fallback hero stored in the database", async ({ page }) => {
+  const fallback = await testDb().heroSlide.findFirstOrThrow({ where: { fallback: true } });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fallback.headline);
+});
+
+test("hero can be stepped, paused and played from the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: /./, includeHidden: false }).filter({ has: page.getByRole("button", { name: /next slide/i }) });
+  await expect(hero).toBeVisible();
+  const first = await page.getByRole("heading", { level: 1 }).innerText();
+  await page.getByRole("button", { name: /next slide/i }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(first);
+  // Choosing a slide stops autoplay, so the button now offers Play.
+  await expect(page.getByRole("button", { name: /play slides/i })).toBeVisible();
+  await page.getByRole("button", { name: /play slides/i }).click();
+  await expect(page.getByRole("button", { name: /pause slides/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+test("a change made in the database shows in a brand new browser on its next load", async ({ browser }) => {
+  const db = testDb();
+  const before = await db.uiString.findUniqueOrThrow({ where: { key: "home.shop.heading" } });
+  const edited = `${before.text} (edited)`;
+  try {
+    await db.uiString.update({ where: { key: "home.shop.heading" }, data: { text: edited } });
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 2, name: edited })).toBeVisible();
+    await context.close();
+  } finally {
+    await db.uiString.update({ where: { key: "home.shop.heading" }, data: { text: before.text } });
+  }
+});
+
+test("newsletter sign-up explains a bad address and keeps what was typed", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByLabel("Email address");
+  await field.fill("not-an-email");
+  await page.getByRole("button", { name: "Subscribe" }).click();
+  await expect(page.locator("#newsletter-status")).toContainText("valid email");
+  await expect(field).toHaveValue("not-an-email");
+});
+
+test("a menu opens with the keyboard and Escape returns focus to its button", async ({ page }, info) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024 && info.project.name === "mobile", "desktop navigation only");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Sarees" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+});
+
+test("choosing a state on the map selects it in the list, and the other way round", async ({ page }) => {
+  await page.goto("/");
+  const select = page.locator("#regions select");
+  await select.scrollIntoViewIfNeeded();
+  await page.locator("#regions").getByRole("button", { name: "Odisha", exact: true }).click();
+  await expect(select).toHaveValue("Odisha");
+  await select.selectOption("Assam");
+  await expect(page.locator("#regions").getByRole("button", { name: "Assam", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the header tightens when the page is scrolled and keeps its controls", async ({ page }) => {
+  await page.goto("/");
+  const header = page.locator("header").first();
+  await expect(header).toHaveAttribute("data-compact", "false");
+  await page.mouse.wheel(0, 600);
+  await expect(header).toHaveAttribute("data-compact", "true");
+  await expect(page.getByRole("link", { name: "HandloomHaat home" })).toBeVisible();
+});
+
+test("a page that does not exist still shows the live header and footer", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("link", { name: "HandloomHaat home" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
 });

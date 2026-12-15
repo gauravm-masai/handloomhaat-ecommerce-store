@@ -28,7 +28,9 @@ logs/raw/
 
 # Catalogue CSV files and product images stay on the owner's computer.
 # They are loaded into the database and storage by the import command.
-data/
+# data/content holds starter text and menus (no pictures) and is committed.
+data/*
+!data/content/
 
 # Try-on test photos and results (may show real people)
 poc/try-on/input/

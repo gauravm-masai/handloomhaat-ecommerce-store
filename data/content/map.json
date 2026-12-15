@@ -1,0 +1,73 @@
+{
+  "note": "Weaving centre of each state, longitude then latitude. Placed on the outline by src/modules/content/map.ts.",
+  "markers": {
+    "Tamil Nadu": [
+      79.7,
+      12.83
+    ],
+    "West Bengal": [
+      88.36,
+      23.22
+    ],
+    "Telangana": [
+      78.82,
+      17.35
+    ],
+    "Maharashtra": [
+      74.49,
+      20.04
+    ],
+    "Odisha": [
+      83.62,
+      21.33
+    ],
+    "Gujarat": [
+      72.12,
+      23.85
+    ],
+    "Uttar Pradesh": [
+      83.01,
+      25.32
+    ],
+    "Assam": [
+      91.57,
+      26.17
+    ],
+    "Madhya Pradesh": [
+      78.14,
+      24.72
+    ],
+    "Rajasthan": [
+      75.84,
+      25.18
+    ],
+    "Karnataka": [
+      76.13,
+      15.96
+    ],
+    "Kerala": [
+      77.04,
+      8.43
+    ],
+    "Bihar": [
+      87.0,
+      25.24
+    ],
+    "Himachal Pradesh": [
+      77.11,
+      31.96
+    ],
+    "Jammu and Kashmir": [
+      74.8,
+      34.08
+    ],
+    "Andhra Pradesh": [
+      80.57,
+      16.43
+    ],
+    "Manipur": [
+      93.94,
+      24.82
+    ]
+  }
+}

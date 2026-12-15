@@ -1,45 +1,58 @@
 import Link from "next/link";
-import { headerLinks } from "@/config/navigation";
+import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { HeaderLogo } from "@/components/ui/Logo";
+import { getHeaderNav } from "@/modules/content/nav";
+import { getStrings } from "@/modules/content/strings";
+import { HeaderShell } from "./HeaderShell";
+import { MegaNav } from "./MegaNav";
 
-const linkClass = "type-body rounded-control px-2 py-2 font-medium text-peacock no-underline hover:underline";
+// Below 640px only the account and bag stay in the row; the rest move into the menu.
+const UTILITIES: { key: string; icon: IconName; hideOnPhone: boolean }[] = [
+  { key: "header.stylist", icon: "sparkle", hideOnPhone: true },
+  { key: "header.search", icon: "search", hideOnPhone: true },
+  { key: "header.account", icon: "account", hideOnPhone: false },
+  { key: "header.wishlist", icon: "wishlist", hideOnPhone: true },
+  { key: "header.bag", icon: "bag", hideOnPhone: false },
+];
 
-/** Warm Ivory header: logo, then the navigation links that exist so far. */
-export function SiteHeader() {
-  const links = headerLinks.filter((l) => l.live);
+/** One sticky row: logo, centred navigation, then the stylist, search, account, wishlist and bag. All text and links come from the database. */
+export async function SiteHeader() {
+  const [entries, strings] = await Promise.all([getHeaderNav(), getStrings()]);
+  const stylist = strings.link("header.stylist");
   return (
-    <header className="border-b border-gold bg-ivory">
-      <Container className="flex items-center justify-between gap-6 py-3">
+    <HeaderShell>
+      <Container className="flex items-center justify-between gap-4 py-2 lg:gap-6">
         <HeaderLogo />
-        {links.length > 0 ? (
-          <>
-            <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
-              {links.map((l) => (
-                <Link key={l.href} href={l.href} className={linkClass}>
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-            {/* Mobile: the same links collapse into a menu. */}
-            <details className="relative lg:hidden">
-              <summary className="type-body flex min-h-11 cursor-pointer items-center rounded-control border border-peacock px-4 font-semibold text-peacock">
-                Menu
-              </summary>
-              <nav
-                aria-label="Main"
-                className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-panel border border-field-border bg-ivory p-2 shadow-float"
+        <MegaNav
+          entries={entries}
+          label={strings.text("header.nav")}
+          menuLabel={strings.text("header.menu")}
+          phoneLinks={UTILITIES.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
+        />
+        <div className="flex items-center gap-1">
+          <Link href={stylist.href} className={buttonClasses("secondary", "max-xl:hidden min-h-11 px-4 no-underline")}>
+            <Icon name="sparkle" width={20} height={20} />
+            {stylist.label}
+          </Link>
+          {UTILITIES.map(({ key, icon, hideOnPhone }) => {
+            const link = strings.link(key);
+            const stylistIcon = key === "header.stylist";
+            return (
+              <Link
+                key={key}
+                href={link.href}
+                aria-label={link.label}
+                title={link.label}
+                className={`grid size-11 place-items-center rounded-control text-peacock hover:bg-sage ${hideOnPhone ? "max-sm:hidden" : ""} ${stylistIcon ? "xl:hidden" : ""}`}
               >
-                {links.map((l) => (
-                  <Link key={l.href} href={l.href} className={`${linkClass} min-h-11`}>
-                    {l.label}
-                  </Link>
-                ))}
-              </nav>
-            </details>
-          </>
-        ) : null}
+                <Icon name={icon} />
+              </Link>
+            );
+          })}
+        </div>
       </Container>
-    </header>
+    </HeaderShell>
   );
 }

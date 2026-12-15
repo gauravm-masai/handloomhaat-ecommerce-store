@@ -1,0 +1,150 @@
+{
+  "header": [
+    {
+      "label": "New Arrivals",
+      "href": "/products?sort=newest"
+    },
+    {
+      "label": "Sarees",
+      "href": "/sarees",
+      "children": [
+        {
+          "label": "Weaves",
+          "source": "WEAVE"
+        },
+        {
+          "label": "Fabric",
+          "source": "FABRIC"
+        },
+        {
+          "label": "Occasion",
+          "source": "OCCASION"
+        }
+      ],
+      "image": "heroes/01-HH-SAR-001.png"
+    },
+    {
+      "label": "Ethnic Wear",
+      "href": "/ethnic-wear",
+      "children": [
+        {
+          "label": "Category",
+          "source": "CATEGORY"
+        },
+        {
+          "label": "Fabric",
+          "source": "FABRIC"
+        },
+        {
+          "label": "Occasion",
+          "source": "OCCASION"
+        }
+      ],
+      "image": "heroes/10-HH-KUR-013.png"
+    },
+    {
+      "label": "Weaves",
+      "href": "/weaves"
+    },
+    {
+      "label": "Regions",
+      "href": "/regions"
+    },
+    {
+      "label": "Collections",
+      "href": "/collections",
+      "children": [
+        {
+          "label": "Collections",
+          "source": "COLLECTION"
+        },
+        {
+          "label": "Occasions",
+          "source": "OCCASION"
+        }
+      ],
+      "image": "heroes/17-HH-SAR-007.png"
+    },
+    {
+      "label": "Our Weavers",
+      "href": "/weavers",
+      "children": [
+        {
+          "label": "Meet our weavers",
+          "href": "/weavers"
+        },
+        {
+          "label": "Our story",
+          "href": "/our-story"
+        }
+      ],
+      "image": "heroes/19-HH-SAR-006.png"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Shop",
+      "children": [
+        {
+          "label": "New arrivals",
+          "href": "/products?sort=newest"
+        },
+        {
+          "label": "All categories",
+          "href": "/categories"
+        },
+        {
+          "label": "Wishlist",
+          "href": "/wishlist"
+        }
+      ]
+    },
+    {
+      "label": "Discover",
+      "children": [
+        {
+          "label": "Weaves",
+          "href": "/weaves"
+        },
+        {
+          "label": "Regions",
+          "href": "/regions"
+        },
+        {
+          "label": "Our weavers",
+          "href": "/weavers"
+        }
+      ]
+    },
+    {
+      "label": "Help",
+      "children": [
+        {
+          "label": "Shopping help",
+          "href": "/help"
+        },
+        {
+          "label": "Track an order",
+          "href": "/orders"
+        },
+        {
+          "label": "Returns and exchanges",
+          "href": "/help/returns"
+        }
+      ]
+    },
+    {
+      "label": "Account",
+      "children": [
+        {
+          "label": "My account",
+          "href": "/account"
+        },
+        {
+          "label": "Sign in",
+          "href": "/login"
+        }
+      ]
+    }
+  ]
+}
