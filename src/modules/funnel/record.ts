@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 export const VISITOR_COOKIE = "hh_visitor";
 export const VISITOR_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export type StoreStep = "PRODUCT_VIEW" | "CART" | "CHECKOUT" | "CONFIRMATION";
+export type StoreStep = "PRODUCT_VIEW" | "CART" | "CHECKOUT" | "CONFIRMATION" | "TRY_ON";
 
 /**
  * Writes one step. A repeated key is ignored, and a failure is only logged:

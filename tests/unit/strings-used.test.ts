@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy"];
+const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy", "src/app/(store)/try-on", "src/components/tryon"];
 const keys = new Set((JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string }[]).map((r) => r.key));
 
 const files = (path: string): string[] =>
@@ -23,6 +23,9 @@ describe("strings the listing and product pages use", () => {
       if (/ProductDetailView|ProductSections|Gallery|SizeGuide/.test(file)) {
         for (const m of text.matchAll(/\bt\(\s*"([\w.-]+)"/g)) if (!keys.has(`pdp.${m[1]}`)) missing.push(`${file}: pdp.${m[1]}`);
       }
+      if (/TryOnStudio/.test(file)) {
+        for (const m of text.matchAll(/\bt\(\s*"([\w.-]+)"/g)) if (!keys.has(`tryon.${m[1]}`)) missing.push(`${file}: tryon.${m[1]}`);
+      }
     }
     expect(missing).toEqual([]);
   });
@@ -34,6 +37,8 @@ describe("strings the listing and product pages use", () => {
       ...["name", "name-desc", "state", "pieces"].map((k) => `directory.sort.${k}`),
       ...["bust", "waist", "shoulder", "length"].map((k) => `pdp.size.${k}`),
       ...["design", "neckline", "sleeves", "lining"].map((k) => `pdp.stitching.${k}`),
+      ...["design", "neckline", "sleeves", "lining"].map((k) => `tryon.stitching.${k}`),
+      ...["photo", "consent", "limit", "unavailable", "ineligible", "invalid", "duplicate"].map((k) => `tryon.error.${k}`),
     ];
     expect(wanted.filter((k) => !keys.has(k))).toEqual([]);
   });

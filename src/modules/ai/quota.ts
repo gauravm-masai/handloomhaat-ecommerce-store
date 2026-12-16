@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { DEFAULT_TRY_ON_DAILY_LIMIT } from "@/modules/tryon/rules";
 
 export const DEFAULT_SHARED_DAILY_LIMIT = 20;
 
@@ -50,5 +52,47 @@ export async function remainingToday(customerId: string, now: Date = new Date())
     getSharedLimit(),
     getDb().aiUsage.count({ where: { customerId, bucket: "SHARED", istDate: istDate(now), status: { in: ["RESERVED", "SETTLED"] } } }),
   ]);
+  return { left: Math.max(0, limit - used), limit };
+}
+
+// Virtual try-on has its own allowance, apart from the shared 20 (PRD-09 GOV-02).
+
+/** A reservation older than this belongs to a request that died, so it no longer counts. */
+const STALE_MS = 5 * 60_000;
+
+export async function getTryOnLimit(): Promise<number> {
+  const row = await getDb().setting.findUnique({ where: { key: "ai.tryOnDailyLimit" }, select: { value: true } });
+  const parsed = z.number().int().min(0).max(100).safeParse(row?.value);
+  return parsed.success ? parsed.data : DEFAULT_TRY_ON_DAILY_LIMIT;
+}
+
+const tryOnUsed = (customerId: string, now: Date): Prisma.AiUsageWhereInput => ({
+  customerId,
+  bucket: "TRY_ON",
+  istDate: istDate(now),
+  OR: [{ status: "SETTLED" }, { status: "RESERVED", createdAt: { gt: new Date(now.getTime() - STALE_MS) } }],
+});
+
+/**
+ * Takes one preview before the AI is called, with the shopper's row held so two
+ * tabs cannot both take the last one. A preview is never stored, so a repeated
+ * request key cannot be answered again and is refused unless the first try failed.
+ */
+export async function reserveTryOn(customerId: string, requestKey: string, now: Date = new Date()): Promise<"ok" | "limit" | "duplicate"> {
+  const limit = await getTryOnLimit();
+  return getDb().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM customer WHERE id = ${customerId}::uuid FOR UPDATE`;
+    const same = await tx.aiUsage.findUnique({ where: { customerId_requestKey: { customerId, requestKey } } });
+    if (same && same.status !== "RELEASED") return "duplicate";
+    if ((await tx.aiUsage.count({ where: tryOnUsed(customerId, now) })) >= limit) return "limit";
+    const data = { bucket: "TRY_ON" as const, status: "RESERVED" as const, istDate: istDate(now), createdAt: now };
+    if (same) await tx.aiUsage.update({ where: { id: same.id }, data });
+    else await tx.aiUsage.create({ data: { customerId, requestKey, ...data } });
+    return "ok";
+  });
+}
+
+export async function tryOnRemaining(customerId: string, now: Date = new Date()): Promise<{ left: number; limit: number }> {
+  const [limit, used] = await Promise.all([getTryOnLimit(), getDb().aiUsage.count({ where: tryOnUsed(customerId, now) })]);
   return { left: Math.max(0, limit - used), limit };
 }

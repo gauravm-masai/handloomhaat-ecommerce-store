@@ -81,6 +81,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             images: product.images,
             stitching: product.stitching,
             customColours: product.customColours,
+            tryOn: product.tryOn,
           }}
           initialSku={variant}
           initialQuote={first}

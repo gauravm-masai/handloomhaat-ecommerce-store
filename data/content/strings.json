@@ -4867,5 +4867,229 @@
   {
     "key": "privacy.account.body",
     "text": "If you delete your account it is closed, its email address cannot be registered again, and its data is due for deletion after 8 years. Reviews you wrote stay, shown as from a former customer."
+  },
+  {
+    "key": "pdp.tryOn",
+    "text": "Try it on"
+  },
+  {
+    "key": "tryon.title",
+    "text": "Virtual try-on"
+  },
+  {
+    "key": "tryon.selected",
+    "text": "Selected saree"
+  },
+  {
+    "key": "tryon.choose",
+    "text": "Choose a saree"
+  },
+  {
+    "key": "tryon.quota",
+    "text": "{left} of {limit} previews left today"
+  },
+  {
+    "key": "tryon.advice",
+    "text": "See how the drape might look on you. Use a full-length photo taken in even daylight. Face forward with your arms slightly apart, with no one else in the picture."
+  },
+  {
+    "key": "tryon.variant",
+    "text": "Colour and size"
+  },
+  {
+    "key": "tryon.custom",
+    "text": "Custom colour (paid)"
+  },
+  {
+    "key": "tryon.custom.none",
+    "text": "As shown"
+  },
+  {
+    "key": "tryon.stitching.label",
+    "text": "Add blouse stitching"
+  },
+  {
+    "key": "tryon.stitching.note",
+    "text": "Try-on shows the saree only. Your blouse design and stitching are not shown in the preview."
+  },
+  {
+    "key": "tryon.stitching.design",
+    "text": "Blouse design"
+  },
+  {
+    "key": "tryon.stitching.neckline",
+    "text": "Neckline"
+  },
+  {
+    "key": "tryon.stitching.sleeves",
+    "text": "Sleeves"
+  },
+  {
+    "key": "tryon.stitching.lining",
+    "text": "Lining"
+  },
+  {
+    "key": "tryon.data",
+    "text": "HandloomHaat does not save your photo or previews. Google processes the images with request storage turned off. Paid-service uploads are not used to train its products, but Google may keep abuse-monitoring logs for a limited time. Copies you download or share are under your control."
+  },
+  {
+    "key": "tryon.consent",
+    "text": "I agree to use my photo for this try-on session."
+  },
+  {
+    "key": "tryon.photo.choose",
+    "text": "Choose your photo"
+  },
+  {
+    "key": "tryon.photo.replace",
+    "text": "Replace your photo"
+  },
+  {
+    "key": "tryon.photo.help",
+    "text": "JPG, PNG or WebP, up to 10 MB, at least 320 × 480 pixels."
+  },
+  {
+    "key": "tryon.photo.alt",
+    "text": "Your selected photo"
+  },
+  {
+    "key": "tryon.photo.remove",
+    "text": "Remove photo"
+  },
+  {
+    "key": "tryon.go",
+    "text": "Preview on me"
+  },
+  {
+    "key": "tryon.working",
+    "text": "Creating your preview. This can take up to a minute."
+  },
+  {
+    "key": "tryon.working.short",
+    "text": "Creating…"
+  },
+  {
+    "key": "tryon.cancel",
+    "text": "Cancel"
+  },
+  {
+    "key": "tryon.cancelled",
+    "text": "Cancelled. A preview that was already being made may still count towards today."
+  },
+  {
+    "key": "tryon.ready",
+    "text": "Your preview is ready."
+  },
+  {
+    "key": "tryon.switched",
+    "text": "{name} selected. Your photo is kept for this session."
+  },
+  {
+    "key": "tryon.result.alt",
+    "text": "AI illustration of you wearing {name}"
+  },
+  {
+    "key": "tryon.result.label",
+    "text": "AI illustration"
+  },
+  {
+    "key": "tryon.result.note",
+    "text": "AI illustration. Actual colour and drape may vary."
+  },
+  {
+    "key": "tryon.download",
+    "text": "Download"
+  },
+  {
+    "key": "tryon.share",
+    "text": "Share"
+  },
+  {
+    "key": "tryon.share.unavailable",
+    "text": "Sharing is not available here. Download the preview instead."
+  },
+  {
+    "key": "tryon.end",
+    "text": "End session"
+  },
+  {
+    "key": "tryon.ended",
+    "text": "Session ended. Your photo and preview have been cleared."
+  },
+  {
+    "key": "tryon.expired",
+    "text": "Your session expired. Your photo and preview have been cleared."
+  },
+  {
+    "key": "tryon.add",
+    "text": "Add to bag"
+  },
+  {
+    "key": "tryon.added",
+    "text": "Added to your bag. No picture goes with it."
+  },
+  {
+    "key": "tryon.viewBag",
+    "text": "View bag"
+  },
+  {
+    "key": "tryon.signin",
+    "text": "Sign in"
+  },
+  {
+    "key": "tryon.back",
+    "text": "Back to shopping"
+  },
+  {
+    "key": "tryon.blocked.guest",
+    "text": "Sign in to try on a saree."
+  },
+  {
+    "key": "tryon.blocked.underage",
+    "text": "Virtual try-on is available to customers aged 18 and over."
+  },
+  {
+    "key": "tryon.blocked.product",
+    "text": "Virtual try-on is not available for this piece."
+  },
+  {
+    "key": "tryon.error.photo",
+    "text": "Choose a clear JPG, PNG or WebP photo under 10 MB and at least 320 × 480 pixels."
+  },
+  {
+    "key": "tryon.error.consent",
+    "text": "Your consent could not be recorded. Try again."
+  },
+  {
+    "key": "tryon.error.limit",
+    "text": "You have used all your previews for today. They reset at 12 am IST."
+  },
+  {
+    "key": "tryon.error.unavailable",
+    "text": "AI is not available right now. No preview was counted."
+  },
+  {
+    "key": "tryon.error.ineligible",
+    "text": "Virtual try-on is not available for this piece."
+  },
+  {
+    "key": "tryon.error.invalid",
+    "text": "That request could not be read. Reload the page and try again."
+  },
+  {
+    "key": "tryon.error.duplicate",
+    "text": "That preview was already requested. Press Preview again."
+  },
+  {
+    "key": "tryon.error.session",
+    "text": "Your sign-in changed, so your photo was cleared. Reload the page to continue."
+  },
+  {
+    "key": "tryon.error.add",
+    "text": "This could not be added to your bag. Please try again."
+  },
+  {
+    "key": "tryon.error.max",
+    "text": "Your bag already holds the most allowed of this piece."
   }
 ]

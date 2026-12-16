@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
@@ -26,6 +26,7 @@ export type ConfiguratorProduct = {
   images: DetailImage[];
   stitching: StitchingOptions | null;
   customColours: string[] | null;
+  tryOn: boolean;
 };
 
 const STITCH_FIELDS = [
@@ -212,6 +213,13 @@ export function ProductDetailView({
     } else setWarning(t(result.reason === "limit" ? "add.max" : "add.error"));
   }
 
+  // The try-on page starts from the same choices, also after signing in.
+  const tryOnHref = `/try-on?${new URLSearchParams({
+    product: product.slug,
+    variant: priced.sku,
+    ...(custom && customColour ? { colour: customColour } : {}),
+    ...(stitching ? { stitching: "1", ...stitch } : {}),
+  })}`;
   const q = quote.quote;
   const extras = q.stitchingPaise > 0 || q.customColourPaise > 0;
   const dateLine =
@@ -376,6 +384,11 @@ export function ProductDetailView({
         <Button onClick={addToBag} disabled={busy} pending={adding} className="w-full">
           {t("add")} · {formatInr(q.totalPaise)}
         </Button>
+        {product.tryOn ? (
+          <ButtonLink variant="secondary" href={tryOnHref} className="w-full">
+            {t("tryOn")}
+          </ButtonLink>
+        ) : null}
 
         <form onSubmit={checkDelivery} noValidate className="flex flex-col gap-2">
           <label htmlFor="pdp-pin" className="type-label font-medium">

@@ -67,6 +67,8 @@ export type ProductDetail = {
     shopHref: string;
   } | null;
   rating: { average: number; count: number } | null;
+  /** True when staff switched try-on on and a try-on photo exists. */
+  tryOn: boolean;
 };
 
 /** A public product by its address, or null when it does not exist or may not be shown. */
@@ -115,6 +117,7 @@ export const getProduct = cache(async (slug: string, isMember = false): Promise<
           shopHref: `/products?artisan=${encodeURIComponent(p.weaver.slug)}`,
         }
       : null,
+    tryOn: p.tryOnAllowed && p.images.some((i) => i.isTryOn && i.kinds.includes("TRY_ON")),
     rating: reviews._count > 0 && reviews._avg.rating !== null ? { average: reviews._avg.rating, count: reviews._count } : null,
   };
 });

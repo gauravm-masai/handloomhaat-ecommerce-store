@@ -947,3 +947,14 @@ Claude's suggestions, not yet decided:
 - The visitor cookie lasts a year. The same page reloaded within a minute is one row.
 - Staff browsing the store count as visitors, and nothing filters out bots that run scripts.
 - A new privacy notice page (/privacy, linked in the footer) describes the cookie and the visit record. Its wording needs my approval.
+
+## 17 Dec 2026: virtual try-on (PRD-01 J12)
+
+Claude's suggestions, not yet decided:
+
+- Uploads follow the approved media policy (JPEG, PNG or WebP, shrunk in the browser to under 3 MB), not the wireframe's 10 MB placeholder. A source file of up to 10 MB can still be chosen.
+- The image model is `gemini-nano-banana-3`, as in the proof of concept. `GEMINI_IMAGE_MODEL` can change it.
+- A repeated request is refused, because no preview is kept to send again. A failed preview does not count towards the five.
+- A preview already being made when the shopper cancels may still count, and the page says so.
+- If the try-on picture shows another colour, the chosen variant's own picture is sent instead.
+- Up to five eligible sarees can be chosen on the page, the same weave first. The photo is kept while switching.

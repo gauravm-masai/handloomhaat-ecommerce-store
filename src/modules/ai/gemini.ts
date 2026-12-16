@@ -53,3 +53,48 @@ export const generate: Generate = async ({ system, turns }) => {
     throw error instanceof AiUnavailable ? error : new AiUnavailable(error instanceof Error ? error.message : "Gemini failed");
   }
 };
+
+export type ImageData = { mimeType: string; data: string };
+export type GenerateImage = (input: { prompt: string; images: ImageData[] }) => Promise<ImageData>;
+
+const DEFAULT_IMAGE_MODEL = "gemini-nano-banana-3";
+const IMAGE_TIMEOUT_MS = 90_000;
+
+/** The first picture in an Interactions reply, or null. Pure, so it is tested alone. */
+export function answerImage(reply: unknown): ImageData | null {
+  const steps = (reply as { steps?: { type?: string; content?: { type?: string; data?: string; mime_type?: string }[] }[] } | null)?.steps;
+  if (!Array.isArray(steps)) return null;
+  const part = steps
+    .filter((s) => s.type === "model_output")
+    .flatMap((s) => s.content ?? [])
+    .find((c) => c.type === "image" && typeof c.data === "string");
+  return part?.data ? { mimeType: part.mime_type ?? "image/jpeg", data: part.data } : null;
+}
+
+/**
+ * A new picture from a prompt and input pictures, with store: false like every
+ * request. Nothing sent or received is logged: the error carries a status only.
+ */
+export const generateImage: GenerateImage = async ({ prompt, images }) => {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new AiUnavailable("GEMINI_API_KEY is not set");
+  try {
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "Content-Type": "application/json", "Api-Revision": "2026-05-20" },
+      body: JSON.stringify({
+        model: process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL,
+        store: false,
+        input: [{ type: "text", text: prompt }, ...images.map((i) => ({ type: "image", mime_type: i.mimeType, data: i.data }))],
+        response_format: { type: "image", mime_type: "image/jpeg", aspect_ratio: "3:4", image_size: "1K" },
+      }),
+      signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+    });
+    if (!response.ok) throw new AiUnavailable(`Gemini answered ${response.status}`);
+    const image = answerImage(await response.json());
+    if (!image) throw new AiUnavailable("Gemini gave no picture");
+    return image;
+  } catch (error) {
+    throw error instanceof AiUnavailable ? error : new AiUnavailable("Gemini failed");
+  }
+};
