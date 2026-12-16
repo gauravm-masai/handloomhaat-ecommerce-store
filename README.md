@@ -23,7 +23,7 @@ Needs Node.js 22.12 or later.
 2. `npm run import:heroes` loads the hero campaigns and pictures from `data/heroes` (`-- --dry-run` checks only).
 3. `npm run seed:content` adds the starting homepage text, menus and curated lists from `data/content`.
 
-All three are safe to repeat and never overwrite edits made later.
+All three are safe to repeat. The last two never overwrite edits made later. The catalogue import does: the files win for what they hold (names, prices, categories, collections, personalisation) and photos added by staff are removed. Product codes, SKUs and page addresses stay the same, and a withdrawn product stays withdrawn. Run `npm run catalog:import -- --dry-run` first to see what would change.
 
 For the demo, `npm run demo:earnings` (development only) adds made-up earnings to finished jobs. After a change to staff permissions, run `npm run setup:staff` against each database.
 

@@ -27,7 +27,7 @@ export async function SiteHeader() {
   const stylist = strings.link("header.stylist");
   return (
     <HeaderShell>
-      <Container className="flex items-center justify-between gap-4 py-2 lg:gap-6">
+      <Container className="flex items-center justify-between gap-4 py-2 min-[90rem]:gap-6">
         <HeaderLogo />
         <MegaNav
           entries={entries}
@@ -36,7 +36,7 @@ export async function SiteHeader() {
           phoneLinks={UTILITIES.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
         />
         <div className="flex items-center gap-1">
-          <Link href={stylist.href} className={buttonClasses("secondary", "max-xl:hidden min-h-11 px-4 no-underline")}>
+          <Link href={stylist.href} className={buttonClasses("secondary", "max-[90rem]:hidden min-h-11 px-4 no-underline")}>
             <Icon name="sparkle" width={20} height={20} />
             {stylist.label}
           </Link>
@@ -51,7 +51,7 @@ export async function SiteHeader() {
                 href={link.href}
                 aria-label={label}
                 title={label}
-                className={`relative grid size-11 place-items-center rounded-control text-peacock hover:bg-sage ${hideOnPhone ? "max-sm:hidden" : ""} ${stylistIcon ? "xl:hidden" : ""}`}
+                className={`relative grid size-11 place-items-center rounded-control text-peacock hover:bg-sage ${hideOnPhone ? "max-sm:hidden" : ""} ${stylistIcon ? "min-[90rem]:hidden" : ""}`}
               >
                 <Icon name={icon} />
                 {count > 0 ? (

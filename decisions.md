@@ -723,3 +723,27 @@ Claude's suggestions, not yet decided: the emailed set-password link opens witho
 - A new permission, "View own earnings", held by the Artisan / Weaver role only.
 - No rule for working out amounts, so nothing is added automatically. `npm run demo:earnings` adds fixed made-up amounts to finished jobs, in development only.
 - Completed work is a count with a link to "My work", beside the payment history.
+
+
+## 16 Dec 2026: catalog management, Component 7
+
+### Claude's suggestions, not yet decided
+
+- Bulk upload stays the owner's script. Re-importing still overwrites what the files hold (names, prices, categories, collections, personalisation) and removes photos staff added. It never renames a code, SKU or page address, and a withdrawn product stays withdrawn.
+- A SKU already stored is shown and saved as it is. Only newly typed SKUs are upper-cased and checked for shape.
+- Any change made by an import raises the product's version, so an editor left open cannot save over it.
+
+## 16 Dec 2026: full review on 17 Dec 2026
+
+### My decisions
+
+- On 17 Dec 2026 we do a full review and fixing pass through all components.
+- The crowded header menu is fixed as part of that review, not now.
+
+### Open items for that review (Claude's list, not yet decided)
+
+- Header: "New Arrivals", "Ethnic Wear" and "Our Weavers" wrap onto two lines at 1280 and 1440 px, and "Ask a stylist" at 1440 px. Nine menu entries are too many for one row; one option is to move Membership and Offers to the footer.
+- Header: from 1024 to 1279 px the Menu button lists only top-level links, without the drop-down columns.
+- `npm run lint` fails: 14 errors in the scripts under `data/catalog`, and one warning in `src/modules/catalog/import/validate.ts`.
+- Integration tests: filter terms are missing for some catalogue values (including "Ladakh Pashmina"), and the sign-in test file times out in setup unless given a longer limit.
+- No decision needed on re-import overwriting staff changes: in the artisan management session I said the data will not be imported again.

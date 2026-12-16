@@ -26,6 +26,12 @@ describe("SKUs", () => {
     for (const bad of ["", "A B", "-A", "A/1"]) expect(variantProblem([sku(bad)])?.problem, bad).toBe("sku");
   });
 
+  it("already stored are kept as they are, lower case and dots included", () => {
+    const stored = { key: "k", id: "3f0c8c9e-1f55-4d57-9d3a-2a8c2c1f6a10", ...sku("pt1-red.v2") };
+    expect(variantSchema.parse(stored).sku).toBe("pt1-red.v2");
+    expect(variantProblem([stored])).toBeNull();
+  });
+
   it("are unique, with one colour and size each, blanks included", () => {
     expect(variantProblem([sku("A", "Red"), sku("A", "Blue")])).toEqual({ problem: "duplicate", skus: ["A"] });
     expect(variantProblem([sku("A", "Red", "M"), sku("B", "red", "m")])?.problem).toBe("combo");

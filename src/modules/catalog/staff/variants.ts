@@ -45,7 +45,7 @@ export async function planVariants(tx: Prisma.TransactionClient, actorId: string
   const retire = referenced.filter((v) => v.active).map((v) => v.id);
 
   // Retired SKUs still hold their code and their colour and size.
-  const all = [...wanted, ...referenced.map((v) => ({ sku: v.sku, colour: v.colour, size: v.size, price: paiseToRupees(v.pricePaise), active: false }))];
+  const all = [...wanted, ...referenced.map((v) => ({ id: v.id, sku: v.sku, colour: v.colour, size: v.size, price: paiseToRupees(v.pricePaise), active: false }))];
   const problem = variantProblem(all);
   if (problem) return { ok: false, problem: problem.problem, missing: problem.skus };
 

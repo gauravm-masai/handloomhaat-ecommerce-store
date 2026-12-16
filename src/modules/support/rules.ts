@@ -24,6 +24,25 @@ export function splitHandoff(answer: string): { text: string; handoff: boolean }
 
 export const ticketCode = (n: number) => `T-${String(n).padStart(6, "0")}`;
 
+/** "T-000012", "t12" → 12. Null when the words are not a ticket number. */
+export const ticketNumberFrom = (text: string) => {
+  const found = /^T-?(\d{1,9})$/i.exec(text.trim());
+  return found ? Number(found[1]) : null;
+};
+export const orderNumberFrom = (text: string) => {
+  const found = /^HH-?(\d{1,9})$/i.exec(text.trim());
+  return found ? Number(found[1]) : null;
+};
+
+/** Why a case is with a person, read from what was saved with it. */
+export function handoffReason(category: Topic, priority: "HIGH" | "NORMAL", askedForPerson: boolean): string {
+  if (category === "PAYMENT") return "Payment complaint";
+  if (category === "SAFETY") return "Safety complaint";
+  if (category === "LEGAL") return "Legal complaint";
+  if (priority === "HIGH") return "Payment, safety or legal wording in the message";
+  return askedForPerson ? "Customer asked for a person" : "Complaint or follow-up for a person to decide";
+}
+
 export const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024;
 
 /** A support attachment: a real JPEG, PNG or WebP picture, or a PDF, judged by its first bytes. */

@@ -28,6 +28,12 @@ export const WORKSPACES: Workspace[] = [
       { href: "/internal/access/roles", label: "Roles & permissions", icon: "shield" },
     ],
   },
+  {
+    title: "Customer support",
+    permission: "support.escalation.handle",
+    home: "/internal/support/tickets",
+    tabs: [{ href: "/internal/support/tickets", label: "Support queue", icon: "agent" }],
+  },
   // Before the catalogue, so a Marketing Manager lands on their campaigns.
   {
     title: "Marketing & loyalty",

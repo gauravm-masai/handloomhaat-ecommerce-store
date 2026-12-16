@@ -37,6 +37,13 @@ export async function putSupportFile(key: string, bytes: Buffer, contentType: st
   if (error) throw new Error(error.message);
 }
 
+/** Read on the server only, after a permission check. The bucket has no public or shared links. */
+export async function getSupportFile(key: string): Promise<Buffer> {
+  const { data, error } = await client().storage.from(SUPPORT_BUCKET).download(key);
+  if (error || !data) throw new Error(error?.message ?? "file not found");
+  return Buffer.from(await data.arrayBuffer());
+}
+
 export async function removeSupportFiles(keys: string[]): Promise<void> {
   if (keys.length > 0) await client().storage.from(SUPPORT_BUCKET).remove(keys);
 }

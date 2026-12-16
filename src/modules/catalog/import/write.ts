@@ -321,7 +321,7 @@ export async function writeProduct(
   } else {
     productId = existing.id;
     if (canon(fields) !== canon(pick(existing, fields))) {
-      await tx.product.update({ where: { id: existing.id }, data: { ...data, version: { increment: 1 } } });
+      await tx.product.update({ where: { id: existing.id }, data });
       changed = true;
     }
   }
@@ -438,6 +438,9 @@ export async function writeProduct(
     await tx.collectionProduct.deleteMany({ where: { productId, collectionId: { in: staleLinks } } });
     changed = true;
   }
+
+  // Any change, prices and photos included, makes an editor still open on the old record refuse to save.
+  if (existing && changed) await tx.product.update({ where: { id: productId }, data: { version: { increment: 1 } } });
 
   return { action: !existing ? "created" : changed ? "updated" : "unchanged", variants };
 }

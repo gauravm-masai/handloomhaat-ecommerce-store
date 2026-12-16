@@ -98,6 +98,20 @@ test("the header tightens when the page is scrolled and keeps its controls", asy
   await expect(page.getByRole("link", { name: "HandloomHaat home" })).toBeVisible();
 });
 
+test("the header never makes the page scroll sideways at desktop widths", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1000, "desktop only");
+  await page.goto("/");
+  // Both sides of each point where the header changes, and the sizes common on laptops.
+  for (const width of [1024, 1279, 1280, 1366, 1439, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${width}px` }).toBeLessThanOrEqual(0);
+    const header = page.locator("header").first();
+    await expect(header.getByRole("link", { name: "Ask a stylist" })).toBeVisible();
+    await expect(header.getByRole("link", { name: /bag/i })).toBeVisible();
+    await expect(width < 1280 ? header.locator("summary") : header.getByRole("link", { name: "Offers" })).toBeVisible();
+  }
+});
+
 test("a page that does not exist still shows the live header and footer", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);

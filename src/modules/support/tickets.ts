@@ -174,7 +174,7 @@ export function replyToTicket(customerId: string, ticketId: string, raw: unknown
 /** Reopens a resolved or closed ticket. It keeps its number, its messages and its attachments, and returns to the human queue. */
 export function reopenTicket(customerId: string, ticketId: string): Promise<TicketChange> {
   return change(customerId, ticketId, (t) => !open(t), async (tx, sequence) => {
-    await tx.ticket.update({ where: { id: ticketId }, data: { status: "QUEUED", resolvedAt: null } });
+    await tx.ticket.update({ where: { id: ticketId }, data: { status: "QUEUED", resolvedAt: null, ownerId: null } });
     await tx.ticketMessage.create({ data: { ticketId, sequence, authorKind: "SYSTEM", kind: "STATUS_CHANGE", body: "Reopened · returned to the human queue." } });
   });
 }

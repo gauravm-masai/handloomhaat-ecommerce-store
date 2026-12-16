@@ -8,6 +8,8 @@ import { cn } from "@/lib/cn";
 import type { NavEntry } from "@/modules/content/nav";
 
 const linkClass = "type-body rounded-control px-2 py-2 font-medium text-peacock no-underline hover:underline";
+// The full row is tight below 1440px, so its links sit closer there.
+const rowPadding = "max-[90rem]:px-1";
 
 /**
  * Centred navigation with column menus. A menu opens on hover, click, Enter or
@@ -50,11 +52,11 @@ export function MegaNav({
 
   return (
     <>
-      <div ref={root} className="hidden lg:block" onMouseLeave={() => setOpen(null)} onBlur={(e) => {
+      <div ref={root} className="hidden xl:block" onMouseLeave={() => setOpen(null)} onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
       }}>
         <nav aria-label={label}>
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center min-[90rem]:gap-1">
             {entries.map((entry, i) => {
               const hasMenu = entry.columns.length > 0;
               return (
@@ -68,13 +70,13 @@ export function MegaNav({
                       aria-expanded={open === i}
                       aria-controls={`menu-${i}`}
                       onClick={() => setOpen(open === i ? null : i)}
-                      className={cn(linkClass, "inline-flex items-center gap-1")}
+                      className={cn(linkClass, rowPadding, "inline-flex items-center gap-1")}
                     >
                       {entry.label}
                       <Icon name="chevron" width={16} height={16} className={cn("transition-transform", open === i && "rotate-180")} />
                     </button>
                   ) : entry.href ? (
-                    <Link href={entry.href} className={linkClass}>
+                    <Link href={entry.href} className={cn(linkClass, rowPadding)}>
                       {entry.label}
                     </Link>
                   ) : null}
@@ -124,8 +126,8 @@ export function MegaNav({
         )}
       </div>
 
-      {/* Small screens: the same top-level links in a simple menu. */}
-      <details className="relative lg:hidden">
+      {/* Below the width the full row needs: the same top-level links in a simple menu. */}
+      <details className="relative xl:hidden">
         <summary className="type-body flex min-h-11 cursor-pointer items-center rounded-control border border-peacock px-4 font-semibold text-peacock">
           {menuLabel}
         </summary>
