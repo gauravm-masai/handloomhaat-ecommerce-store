@@ -20,7 +20,7 @@ import {
   type AddressData,
   type Method,
 } from "./contracts";
-import { getPackingWaitMs } from "@/modules/fulfilment/settings";
+import { getPackingWaitMs, getShippingStepMs } from "@/modules/fulfilment/settings";
 import { priceBag, type Pricing } from "./pricing";
 import { shareProportional } from "@/modules/pricing/benefits";
 import { spendGiftCoupon, spendPoints } from "@/modules/loyalty/service";
@@ -192,7 +192,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
   const parsed = confirmInput.safeParse(raw);
   if (!parsed.success) return { kind: "invalid" };
   const { attemptId, reference, method, outcome } = parsed.data;
-  const [policy, gstBps, packingWaitMs] = await Promise.all([getPolicy(), getGstBps(), getPackingWaitMs()]);
+  const [policy, gstBps, packingWaitMs, shippingStepMs] = await Promise.all([getPolicy(), getGstBps(), getPackingWaitMs(), getShippingStepMs()]);
 
   return getDb().$transaction(async (tx): Promise<Confirmation> => {
     await lock(tx, customerId);
@@ -249,6 +249,9 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
         policySnapshot: json({
           pricing: pricing.policy,
           gstBps: pricing.gstBps,
+          // Timing as bought: a later change of the settings leaves this order alone.
+          packingWaitMs,
+          shippingStepMs,
           benefits: {
             offer: benefits.winner ? { id: benefits.winner.offerId, name: benefits.winner.name, code: benefits.winner.code } : null,
             pointValuePaise: benefits.pointValuePaise,

@@ -19,13 +19,22 @@ export async function POST(request: Request) {
     const v = form.get(k);
     return typeof v === "string" && v ? v : undefined;
   };
+  // Text that is not JSON fails the schema, like any other altered chat.
+  const json = (v: string | undefined): unknown => {
+    if (v === undefined) return undefined;
+    try {
+      return JSON.parse(v);
+    } catch {
+      return v;
+    }
+  };
   const raw = {
     requestKey: opt("requestKey"),
     topic: opt("topic"),
     text: opt("text") ?? "",
     orderId: opt("orderId"),
     lineId: opt("lineId"),
-    conversationId: opt("conversationId"),
+    chat: json(opt("chat")),
     human: form.get("human") === "1",
   };
 

@@ -10,6 +10,15 @@ import { confirmCheckout, reviewCheckout } from "@/modules/checkout/service";
 import { advanceOrder, markJobReady } from "@/modules/fulfilment/service";
 import { getTracking, listOrders } from "@/modules/orders/service";
 import { advanceReturn } from "@/modules/returns/advance";
+import { AccessDenied } from "@/modules/access/guard";
+import { decideReturn } from "@/modules/returns/review";
+import { createTicket, listTickets } from "@/modules/support/tickets";
+import { cancelLines } from "@/modules/returns/cancel";
+import { answerPaymentQuestion, askFinance, listPaymentQuestions, requestRefund, ticketFinance } from "@/modules/support/finance";
+import { listStaffRefunds } from "@/modules/support/orders";
+import { openCommitments, resolveTicket } from "@/modules/support/resolve";
+import { claimTicket } from "@/modules/support/staff";
+import { purgeStaff } from "../support/staff";
 import { createReturn, getReturnLines } from "@/modules/returns/service";
 import { purgeShopper } from "../support/db";
 
@@ -21,6 +30,9 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 
 const db = getDb();
+let executive = "";
+let outsider = "";
+let finance = "";
 const stamp = Date.now();
 const MIN = 60_000;
 let asha = "";
@@ -57,6 +69,11 @@ const productIds: string[] = [];
 const options = { designs: ["Princess cut"], necklines: ["Round"], sleeves: ["Elbow"], linings: ["Cotton"] };
 
 beforeAll(async () => {
+  const staff = async (who: string, code: string) => {
+    const role = await db.role.findUniqueOrThrow({ where: { code }, select: { id: true } });
+    return (await db.staffUser.create({ data: { name: who, email: `${who}.returns${stamp}@staff-test.invalid`, roles: { create: { roleId: role.id } } }, select: { id: true } })).id;
+  };
+  [executive, outsider, finance] = await Promise.all([staff("nila", "human_support"), staff("meera", "catalog_manager"), staff("farah", "finance_manager")]);
   [asha, ben] = await Promise.all([make("asha"), make("ben")]);
   weaverId = (await db.weaver.create({ data: { code: `AT-${stamp}`, slug: `aftercare-test-${stamp}`, name: "Test Weaver", location: "Test", state: "Tamil Nadu", specialities: [], story: "Fictional test weaver." }, select: { id: true } })).id;
   categoryId = (await db.category.create({ data: { slug: `aftercare-test-${stamp}`, name: "Aftercare test" }, select: { id: true } })).id;
@@ -84,6 +101,7 @@ afterAll(async () => {
   await db.product.deleteMany({ where: { id: { in: productIds } } });
   await db.weaver.deleteMany({ where: { id: weaverId } });
   await db.category.deleteMany({ where: { id: categoryId } });
+  await purgeStaff(db, `returns${stamp}`);
   await db.$disconnect();
 });
 
@@ -123,8 +141,8 @@ describe("a return", () => {
     expect(await createReturn(ben, ask(o.orderId, itemId), null)).toEqual({ kind: "not_found" });
   });
 
-  it("includes day seven and refuses day eight", async () => {
-    expect(await createReturn(asha, ask(o.orderId, itemId), null, days(o.deliveredAt, 8))).toEqual({ kind: "unavailable", reason: "WINDOW_CLOSED" });
+  it("includes day seven, and after it only holds a claim for damage, a defect or the wrong item", async () => {
+    expect(await createReturn(asha, ask(o.orderId, itemId, { reason: "FIT_PREFERENCE" }), null, days(o.deliveredAt, 8))).toEqual({ kind: "unavailable", reason: "WINDOW_CLOSED" });
     expect(await db.returnRequest.count({ where: { orderItemId: itemId } })).toBe(0);
   });
 
@@ -179,6 +197,23 @@ describe("a return", () => {
   });
 });
 
+describe("a late claim", () => {
+  it("is declined with a reason the shopper can read, and nothing is picked up or refunded", async () => {
+    const o = await delivered(asha, false);
+    const item = o.items[0].id;
+    const at = days(o.deliveredAt, 8);
+    const made = await createReturn(asha, ask(o.orderId, item), null, at);
+    if (made.kind !== "created") throw new Error(JSON.stringify(made));
+    expect((await getReturnLines(asha, at)).find((l) => l.itemId === item)?.request).toMatchObject({ waiting: true, finished: false });
+    expect(await advanceReturn(made.returnId, days(at, 1))).toBe(0);
+    expect(await decideReturn(executive, made.returnId, { approve: false, reason: "The photos show wear after use." }, at)).toEqual({ ok: true });
+    expect((await getReturnLines(asha, at)).find((l) => l.itemId === item)?.request).toMatchObject({ status: "REJECTED", waiting: false, finished: true });
+    expect(await db.refundRequest.count({ where: { returnRequestId: made.returnId } })).toBe(0);
+    const said = (await listTickets(asha)).flatMap((t) => t.messages.map((m) => m.body));
+    expect(said.join(" ")).toContain("The photos show wear after use.");
+  });
+});
+
 describe("an exchange of a made-to-order piece", () => {
   it("allows only damage, a defect or the wrong item, then places a linked replacement with nothing to pay", async () => {
     const o = await delivered(ben, true);
@@ -189,6 +224,15 @@ describe("an exchange of a made-to-order piece", () => {
     const req = await createReturn(ben, ask(o.orderId, made.id, { remedy: "EXCHANGE", reason: "WRONG_ITEM" }), evidence(), start);
     if (req.kind !== "created") throw new Error(JSON.stringify(req));
     await advanceReturn(req.returnId, new Date(start.getTime() + 5 * MINUTE));
+    await advanceReturn(req.returnId, new Date(start.getTime() + 5 * MINUTE));
+
+    // A made-to-order claim waits for a person: nothing moves until it is approved, and only once.
+    expect(await db.returnRequest.findUniqueOrThrow({ where: { id: req.returnId } })).toMatchObject({ status: "REQUESTED", nextDueAt: null });
+    expect(await db.ticket.count({ where: { customerId: ben, requestKey: `return:${req.returnId}` } })).toBe(1);
+    await expect(decideReturn(outsider, req.returnId, { approve: true }, start)).rejects.toBeInstanceOf(AccessDenied);
+    expect(await decideReturn(executive, req.returnId, { approve: false }, start)).toEqual({ ok: false, problem: "reason" });
+    expect(await decideReturn(executive, req.returnId, { approve: true }, start)).toEqual({ ok: true });
+    expect(await decideReturn(executive, req.returnId, { approve: false, reason: "x" }, start)).toEqual({ ok: false, problem: "decided" });
     await advanceReturn(req.returnId, new Date(start.getTime() + 5 * MINUTE));
 
     const ret = await db.returnRequest.findUniqueOrThrow({ where: { id: req.returnId } });
@@ -217,5 +261,88 @@ describe("an exchange of a made-to-order piece", () => {
 
     // The ready line of the same order is separate and can still be returned.
     expect(await createReturn(ben, ask(o.orderId, ready.id, { remedy: "REFUND", reason: "FIT_PREFERENCE" }), null, start)).toMatchObject({ kind: "created" });
+  });
+});
+
+describe("support and Finance", () => {
+  let paid = 0n;
+  let replacementId = "";
+  let lineId = "";
+  let ticketId = "";
+
+  it("refunds what was paid for the original when a ready replacement is cancelled", async () => {
+    const o = await delivered(asha, false);
+    paid = o.items[0].paidPaise;
+    const start = days(o.deliveredAt, 1);
+    const req = await createReturn(asha, ask(o.orderId, o.items[0].id, { remedy: "EXCHANGE", reason: "FIT_PREFERENCE" }), null, start);
+    if (req.kind !== "created") throw new Error(JSON.stringify(req));
+    await advanceReturn(req.returnId, new Date(start.getTime() + 3 * MINUTE));
+    const link = await db.exchangeLink.findFirstOrThrow({ where: { returnRequestId: req.returnId }, include: { replacementOrder: { include: { items: true } } } });
+    replacementId = link.replacementOrder!.id;
+    lineId = link.replacementOrder!.items[0].id;
+    expect(await cancelLines(asha, { orderId: replacementId, itemIds: [lineId] }, new Date(start.getTime() + 4 * MINUTE))).toMatchObject({ kind: "cancelled", refundPaise: Number(paid) });
+  });
+
+  it("lets only the owner of a ticket ask Finance, one question at a time, answered once", async () => {
+    const made = await createTicket(asha, { requestKey: `finance-${stamp}`, topic: "PAYMENT", text: "Where is my money?", orderId: replacementId }, null);
+    if (made.kind !== "created") throw new Error(made.kind);
+    ticketId = made.ticketId;
+    expect(await askFinance(executive, ticketId, { question: "Was it captured?" })).toEqual({ ok: false, problem: "not_owner" });
+    expect(await claimTicket(executive, ticketId)).toEqual({ ok: true });
+    await expect(askFinance(finance, ticketId, { question: "x" })).rejects.toBeInstanceOf(AccessDenied);
+    expect(await askFinance(executive, ticketId, { question: "Was it captured?" })).toEqual({ ok: true });
+    expect(await askFinance(executive, ticketId, { question: "Again?" })).toEqual({ ok: false, problem: "pending" });
+
+    await expect(listPaymentQuestions(executive)).rejects.toBeInstanceOf(AccessDenied);
+    const question = (await listPaymentQuestions(finance)).open.find((q) => q.subject === "Where is my money?")!;
+    // A replacement has no payment of its own: Finance is shown the original.
+    expect(question.payments.attempts.some((p) => p.outcome === "SUCCESS")).toBe(true);
+    await expect(answerPaymentQuestion(executive, question.id, { confirmed: true, reason: "x" })).rejects.toBeInstanceOf(AccessDenied);
+    const orders = await db.order.count({ where: { customerId: asha } });
+    expect(await answerPaymentQuestion(finance, question.id, { confirmed: true, reason: "Captured once." })).toEqual({ ok: true });
+    expect(await answerPaymentQuestion(finance, question.id, { confirmed: false, reason: "No" })).toEqual({ ok: false, problem: "answered" });
+    expect(await db.order.count({ where: { customerId: asha } })).toBe(orders);
+    expect((await ticketFinance(executive, ticketId))?.questions[0].answer).toBe("Payment confirmed. Captured once.");
+    expect((await db.ticket.findUniqueOrThrow({ where: { id: ticketId } })).ownerId).toBe(executive);
+    expect((await listTickets(asha)).flatMap((t) => t.messages.map((m) => m.body)).join(" ")).not.toContain("captured");
+  });
+
+  it("keeps one refund request per cancelled line, and raises another only after Finance declines", async () => {
+    const ask1 = { itemId: lineId, reason: "Cancelled replacement" };
+    expect(await requestRefund(executive, ticketId, ask1)).toEqual({ ok: false, problem: "exists", status: "REQUESTED" });
+    const first = await db.refundRequest.findFirstOrThrow({ where: { orderId: replacementId } });
+    expect(first.supportReference).toMatch(/\d/);
+
+    await db.refundRequest.update({ where: { id: first.id }, data: { status: "DECLINED" } });
+    await expect(requestRefund(finance, ticketId, ask1)).rejects.toBeInstanceOf(AccessDenied);
+    const both = await Promise.all([requestRefund(executive, ticketId, ask1), requestRefund(executive, ticketId, ask1)]);
+    expect(both.filter((r) => r.ok)).toHaveLength(1);
+    const open = await db.refundRequest.findMany({ where: { orderId: replacementId, status: "REQUESTED" } });
+    expect(open).toHaveLength(1);
+    expect(open[0].amountPaise).toBe(paid);
+
+    const list = await listStaffRefunds(executive, { status: "REQUESTED" });
+    expect(list.rows.find((r) => r.id === open[0].id)).toMatchObject({ requestedPaise: Number(paid), confirmedPaise: null });
+    await expect(listStaffRefunds(outsider, {})).rejects.toBeInstanceOf(AccessDenied);
+  });
+
+  it("keeps the ticket open until Finance has decided the refund", async () => {
+    expect(await openCommitments(executive, ticketId)).toEqual(["A refund on this order is still waiting for Finance."]);
+    expect(await resolveTicket(executive, ticketId, { summary: "Refunded" })).toEqual({ ok: false, problem: "blocked" });
+    // Processing refunds belongs to Finance Management, so the outcome is set directly here.
+    await db.refundRequest.updateMany({ where: { orderId: replacementId, status: "REQUESTED" }, data: { status: "COMPLETED" } });
+    expect(await resolveTicket(executive, ticketId, { summary: "Refunded" })).toEqual({ ok: true });
+    const bought = await db.order.findFirstOrThrow({ where: { customerId: asha, checkoutAttempt: { purpose: "PURCHASE" } }, select: { policySnapshot: true } });
+    expect(bought.policySnapshot).toMatchObject({ packingWaitMs: expect.any(Number), shippingStepMs: expect.any(Number) });
+  });
+
+  it("offers no refund for a line that is neither cancelled nor an accepted return", async () => {
+    const orderId = await buy(asha, false);
+    const item = (await db.orderItem.findFirstOrThrow({ where: { orderId } })).id;
+    const made = await createTicket(asha, { requestKey: `finance2-${stamp}`, topic: "PAYMENT", text: "Refund this", orderId }, null);
+    if (made.kind !== "created") throw new Error(made.kind);
+    await claimTicket(executive, made.ticketId);
+    expect(await requestRefund(executive, made.ticketId, { itemId: item, reason: "Asked" })).toEqual({ ok: false, problem: "not_eligible" });
+    expect(await requestRefund(executive, made.ticketId, { itemId: lineId, reason: "Another order" })).toEqual({ ok: false, problem: "missing" });
   });
 });

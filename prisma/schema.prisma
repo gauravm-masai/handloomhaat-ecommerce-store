@@ -909,6 +909,7 @@ model Order {
   refundRequests   RefundRequest[]
   exchangeLinks    ExchangeLink[]
   tickets          Ticket[]
+  paymentQuestions  PaymentQuestion[]
   offerRedemptions OfferRedemption[]
   couponEntries    CouponEntry[]
 
@@ -1173,6 +1174,8 @@ model Ticket {
   ownerId           String?        @map("owner_id") @db.Uuid
   humanAssisted     Boolean        @default(false) @map("human_assisted")
   resolutionSummary String?        @map("resolution_summary")
+  /// The round of the case: 1, then one more each time it is reopened.
+  interaction       Int            @default(1)
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt        DateTime?      @map("resolved_at") @db.Timestamptz(3)
 
@@ -1182,7 +1185,8 @@ model Ticket {
   owner        StaffUser?         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   messages     TicketMessage[]
   attachments  TicketAttachment[]
-  rating       SupportRating?
+  paymentQuestions PaymentQuestion[]
+  ratings      SupportRating[]
 
   @@unique([customerId, requestKey])
   @@index([status, priority, createdAt])
@@ -1193,6 +1197,27 @@ model Ticket {
 }
 
 // Messages, private notes and status changes, in order.
+model PaymentQuestion {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId     String    @map("ticket_id") @db.Uuid
+  orderId      String    @map("order_id") @db.Uuid
+  question     String
+  askedById    String    @map("asked_by_id") @db.Uuid
+  askedAt      DateTime  @default(now()) @map("asked_at") @db.Timestamptz(3)
+  confirmed    Boolean?
+  reason       String?
+  answeredById String?   @map("answered_by_id") @db.Uuid
+  answeredAt   DateTime? @map("answered_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([answeredAt, askedAt])
+  @@index([ticketId])
+  @@index([orderId])
+  @@map("payment_question")
+}
+
 model TicketMessage {
   id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   ticketId   String          @map("ticket_id") @db.Uuid
@@ -1226,7 +1251,8 @@ model TicketAttachment {
 
 model SupportRating {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ticketId   String   @unique @map("ticket_id") @db.Uuid
+  ticketId    String   @map("ticket_id") @db.Uuid
+  interaction Int      @default(1)
   customerId String   @map("customer_id") @db.Uuid
   score      Int
   comment    String?
@@ -1235,6 +1261,7 @@ model SupportRating {
   ticket   Ticket   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
 
+  @@unique([ticketId, interaction])
   @@index([customerId])
   @@map("support_rating")
 }

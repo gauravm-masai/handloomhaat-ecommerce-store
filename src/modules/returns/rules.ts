@@ -10,6 +10,18 @@ export const REMEDIES = ["REFUND", "EXCHANGE"] as const;
 /** A made-to-order piece qualifies only for damage, a defect or the wrong item. */
 export const reasonsFor = (customised: boolean): readonly Reason[] => (customised ? REASONS.filter((r) => r !== "FIT_PREFERENCE") : REASONS);
 
+/**
+ * Late claims and claims on made-to-order pieces wait for a Human Customer Support
+ * Executive before any pickup (PRD-06: disputed or late claims go to a human).
+ */
+export const needsReview = (customised: boolean, late: boolean) => customised || late;
+
+/**
+ * The money collected for a line. A replacement order is paid nothing: what was
+ * paid for the original is carried as its credit, and is still the customer's.
+ */
+export const collectedPaise = (line: { paidPaise: bigint; exchangeCreditPaise: bigint }) => line.paidPaise + line.exchangeCreditPaise;
+
 /** A photo is needed to show damage or a wrong item. */
 export const needsEvidence = (reason: Reason) => reason === "DAMAGED" || reason === "WRONG_ITEM";
 

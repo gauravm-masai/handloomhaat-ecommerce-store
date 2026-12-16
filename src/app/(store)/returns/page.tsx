@@ -20,7 +20,9 @@ export const metadata: Metadata = { title: "Returns & exchanges" };
 const CODE = /^RET-[0-9A-F]{6}$/;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
-function step(r: RequestView): "REQUESTED" | "PICKED_UP" | "RECEIVED" | "REMEDY" {
+function step(r: RequestView): "REVIEW" | "REJECTED" | "REQUESTED" | "PICKED_UP" | "RECEIVED" | "REMEDY" {
+  if (r.waiting) return "REVIEW";
+  if (r.status === "REJECTED") return "REJECTED";
   return r.status === "REQUESTED" ? "REQUESTED" : r.status === "PICKED_UP" ? "PICKED_UP" : r.status === "RECEIVED" ? "RECEIVED" : "REMEDY";
 }
 
@@ -35,7 +37,6 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
   const focus = one(q.line);
   const notice = done && CODE.test(done) ? s.text("returns.done", { code: done }) : existing && CODE.test(existing) ? s.text("returns.existing", { code: existing }) : "";
 
-  const reasonOptions = (l: ReturnLine) => l.reasons.map((value) => ({ value, label: s.text(`returns.reason.${value}`) }));
   const remedies = (["REFUND", "EXCHANGE"] as const).map((value) => ({ value, label: s.text(`returns.remedy.${value}`) }));
   const active = lines.find((l) => l.request && !l.request.finished)?.request;
   const stepLabel = (r: RequestView) => {
@@ -56,12 +57,18 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
       <div className="mt-3 rounded-panel border border-field-border p-4">
         <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("returns.req.label", { code: r.code, remedy: s.text(`returns.remedy.${r.remedy}`) })}</p>
         <h4 className="type-section mt-1 text-peacock">{stepLabel(r)}</h4>
-        <Progress label={s.text("returns.req.progress")} steps={steps} current={k} />
+        {k === "REVIEW" || k === "REJECTED" ? (
+          <p className="type-body mt-3">{s.text(k === "REVIEW" ? "returns.review.note" : "returns.req.declined")}</p>
+        ) : (
+          <Progress label={s.text("returns.req.progress")} steps={steps} current={k} />
+        )}
         <p className="type-body mt-3">{s.text("returns.req.meta", { reason: s.text(`returns.reason.${r.reason}`), date: r.createdLabel })}</p>
         {r.note ? <p className="type-label mt-1 whitespace-pre-wrap break-words text-muted">{r.note}</p> : null}
-        <p className="type-body mt-2">
-          {r.remedy === "EXCHANGE" ? s.text("returns.req.exchange") : s.text("returns.req.refund", { amount: formatInr(l.amountPaise), method })}
-        </p>
+        {k === "REJECTED" ? null : (
+          <p className="type-body mt-2">
+            {r.remedy === "EXCHANGE" ? s.text("returns.req.exchange") : s.text("returns.req.refund", { amount: formatInr(l.amountPaise), method })}
+          </p>
+        )}
         {r.refund ? <p className="type-label mt-1 text-muted">{s.text(`after.refund.${r.refund.status}`)}</p> : null}
         {r.replacement ? (
           <ButtonLink href={`/orders/${r.replacement.id}`} className="mt-3">
@@ -129,13 +136,15 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-                      {!l.request && l.block === null ? (
+                      {!l.request && (l.block === null || l.lateReasons.length > 0) ? (
                         <StartReturn
                           orderId={l.orderId}
                           itemId={l.itemId}
                           name={l.name}
                           meta={`${l.orderNumber} · ${l.details.join(" · ")}`}
-                          reasons={reasonOptions(l)}
+                          reasons={(l.block === null ? l.reasons : l.lateReasons).map((value) => ({ value, label: s.text(`returns.reason.${value}`) }))}
+                          startLabel={s.text(l.block === null ? "returns.start" : "returns.late.start")}
+                          reviewNote={l.block !== null ? s.text("returns.late.note") : l.reviewed ? s.text("returns.review.note") : ""}
                           remedies={remedies}
                           amountLabel={formatInr(l.amountPaise)}
                           method={l.paymentMethod ? s.text(`checkout.method.${l.paymentMethod}`) : ""}

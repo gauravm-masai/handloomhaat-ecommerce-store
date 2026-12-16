@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { textButton } from "../ui";
+
+export function PageLinks({ page, pages, total, noun, href }: { page: number; pages: number; total: number; noun: string; href: (page: number) => string }) {
+  return (
+    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 border-t border-parchment px-4 py-3">
+      <p className="type-label text-muted">
+        {total} {total === 1 ? noun : `${noun}s`} · page {page} of {pages}
+      </p>
+      <div className="flex gap-4">
+        {page > 1 ? (
+          <Link href={href(page - 1)} className={textButton}>
+            Previous
+          </Link>
+        ) : null}
+        {page < pages ? (
+          <Link href={href(page + 1)} className={textButton}>
+            Next
+          </Link>
+        ) : null}
+      </div>
+    </nav>
+  );
+}

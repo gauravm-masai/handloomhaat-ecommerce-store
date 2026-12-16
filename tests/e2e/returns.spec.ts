@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { createSupabaseStorage } from "../../src/modules/media/storage";
 import { purgeShopper, testDb } from "../support/db";
 import { registerShopper, removeShoppers } from "../support/shopper";
+import { purgeStaff } from "../support/staff";
+import { hashPassword } from "better-auth/crypto";
 
 // Two delivered lines are written straight into the database: one delivered a day
 // ago, one nine days ago. The request dialog, a refused photo that keeps the
@@ -64,7 +66,7 @@ test("requests a return with a photo, keeps the form when a photo is refused, an
   await page.goto("/returns");
   await expect(page.getByRole("heading", { level: 1, name: "Returns & exchanges" })).toBeVisible();
   await expect(page.getByText(/Eligible through/)).toBeVisible();
-  await expect(page.getByText(/The seven-day window has closed/)).toBeVisible();
+  await expect(page.getByText(/The seven-day window has closed. Ask a support executive/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Start request" })).toHaveCount(1);
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 
@@ -116,4 +118,133 @@ test("a guest is asked to sign in, and another shopper sees none of it", async (
   await otherPage.goto("/returns");
   await expect(otherPage.getByRole("heading", { name: "Nothing to return yet" })).toBeVisible();
   await other.close();
+});
+
+test("a late claim waits for a support executive, who sees the order and approves it", async ({ page, browser }, info) => {
+  // Staff screens are desktop only.
+  test.skip(info.project.name !== "desktop", "desktop only");
+  test.setTimeout(150_000);
+  const marker = `e2ereview${Date.now()}`;
+  const staffEmail = `nila.${marker}@staff-test.invalid`;
+  const role = await db.role.findUniqueOrThrow({ where: { code: "human_support" }, select: { id: true } });
+  const user = await db.staffUser.create({ data: { name: "Nila Test", email: staffEmail, emailVerified: true, roles: { create: { roleId: role.id } } }, select: { id: true } });
+  await db.staffAccount.create({ data: { userId: user.id, accountId: user.id, providerId: "credential", password: await hashPassword("Weave-Silk-2026") } });
+  const email = await registerShopper(page);
+  made.push(email);
+  const { old, customerId } = await deliveredOrders(email);
+
+  await page.goto("/returns");
+  await page.getByRole("button", { name: "Ask for a review" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("The seven-day window has closed");
+  await dialog.getByLabel("Reason").selectOption("DEFECTIVE");
+  await dialog.getByRole("button", { name: "Review request" }).click();
+  await dialog.getByRole("button", { name: "Confirm request" }).click();
+  await expect(page.getByRole("heading", { level: 4, name: "Waiting for support review" })).toBeVisible();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+
+  const staff = await browser.newPage();
+  await staff.goto("/internal");
+  await staff.getByLabel("Staff email").fill(staffEmail);
+  await staff.getByLabel("Password", { exact: true }).fill("Weave-Silk-2026");
+  await staff.getByRole("button", { name: "Sign in" }).click();
+  await expect(staff).toHaveURL(/\/internal\/support\/tickets$/);
+  const noOverflow = async () => {
+    for (const width of [1280, 1440]) {
+      await staff.setViewportSize({ width, height: 900 });
+      expect(await overflowOf(staff)).toBeLessThanOrEqual(0);
+    }
+  };
+  for (const [link, heading] of [["Orders", "Orders"], ["Returns", "Returns"]]) {
+    await staff.getByRole("link", { name: link, exact: true }).click();
+    await expect(staff.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await noOverflow();
+  }
+  const request = await db.returnRequest.findFirstOrThrow({ where: { orderItem: { orderId: old } } });
+  const order = await db.order.findUniqueOrThrow({ where: { id: old } });
+  await staff.getByRole("link", { name: new RegExp(`HH-0*${order.orderNumber}$`) }).click();
+  await expect(staff.getByText("Returns test saree").first()).toBeVisible();
+  await expect(staff.getByRole("link", { name: /needs review/ })).toBeVisible();
+  // Shipping is shown, never controlled.
+  await expect(staff.getByRole("button", { name: /ship|pack|deliver/i })).toHaveCount(0);
+  await noOverflow();
+  await staff.getByRole("button", { name: /^Approve RET-/ }).click();
+  await expect(staff.getByRole("button", { name: /^Approve RET-/ })).toHaveCount(0);
+  expect((await db.returnRequest.findUniqueOrThrow({ where: { id: request.id } })).nextDueAt).not.toBeNull();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 4, name: "Waiting for support review" })).toHaveCount(0);
+  await staff.close();
+  await db.ticket.updateMany({ where: { customerId }, data: { ownerId: null } });
+  await purgeStaff(db, marker);
+});
+
+test("support asks Finance about a payment and requests a refund it cannot approve", async ({ page, browser }, info) => {
+  test.skip(info.project.name !== "desktop", "desktop only");
+  test.setTimeout(150_000);
+  const marker = `e2efinance${Date.now()}`;
+  const staffMember = async (who: string, code: string) => {
+    const email = `${who}.${marker}@staff-test.invalid`;
+    const role = await db.role.findUniqueOrThrow({ where: { code }, select: { id: true } });
+    const user = await db.staffUser.create({ data: { name: `${who} test`, email, emailVerified: true, roles: { create: { roleId: role.id } } }, select: { id: true } });
+    await db.staffAccount.create({ data: { userId: user.id, accountId: user.id, providerId: "credential", password: await hashPassword("Weave-Silk-2026") } });
+    const tab = await browser.newPage();
+    await tab.goto("/internal");
+    await tab.getByLabel("Staff email").fill(email);
+    await tab.getByLabel("Password", { exact: true }).fill("Weave-Silk-2026");
+    await tab.getByRole("button", { name: "Sign in" }).click();
+    return tab;
+  };
+  const noOverflow = async (tab: import("@playwright/test").Page) => {
+    for (const width of [1280, 1440]) {
+      await tab.setViewportSize({ width, height: 900 });
+      expect(await overflowOf(tab)).toBeLessThanOrEqual(0);
+    }
+  };
+
+  const email = await registerShopper(page);
+  made.push(email);
+  const { recent, customerId } = await deliveredOrders(email);
+  // Runs after the shopper's records are gone, also when the test fails.
+  cleanup.push(() => purgeStaff(db, marker));
+  // A cancelled line with no request yet, so there is something to ask Finance for.
+  await db.orderItem.updateMany({ where: { orderId: recent }, data: { cancelledQuantity: 1 } });
+  const sent = await page.request.post("/api/support/tickets", { multipart: { requestKey: `${marker}-1`, topic: "PAYMENT", text: `Money not back ${marker}`, orderId: recent } });
+  expect(sent.ok()).toBe(true);
+
+  const support = await staffMember("nila", "human_support");
+  await expect(support).toHaveURL(/\/internal\/support\/tickets$/);
+  await support.getByLabel("Search ticket, order, customer or subject").fill(marker);
+  await support.getByRole("button", { name: "Apply" }).click();
+  await support.getByRole("link", { name: `Money not back ${marker}` }).click();
+  await support.getByRole("button", { name: "Take this ticket" }).click();
+  await support.getByLabel("Question for Finance").fill(`Was it captured ${marker}`);
+  await support.getByRole("button", { name: "Ask Finance" }).click();
+  await expect(support.getByText(/Waiting for Finance since/)).toBeVisible();
+
+  const finance = await staffMember("farah", "finance_manager");
+  await expect(finance).toHaveURL(/\/internal\/finance\/questions$/);
+  await expect(finance.getByText(`Was it captured ${marker}`)).toBeVisible();
+  // Finance never sees the conversation.
+  await expect(finance.getByRole("link", { name: "Support queue" })).toHaveCount(0);
+  const code = (await db.ticket.findFirstOrThrow({ where: { customerId } })).ticketNumber;
+  await finance.getByLabel(new RegExp(`Reason for .*${code}`)).fill("No capture on record");
+  const card = finance.locator("div.flex-col", { hasText: `Was it captured ${marker}` }).last();
+  await card.getByRole("button", { name: "Not confirmed" }).click();
+  await expect(finance.getByText("Payment not confirmed: No capture on record")).toBeVisible();
+  await noOverflow(finance);
+
+  await support.reload();
+  await expect(support.getByText("Payment not confirmed. No capture on record", { exact: true })).toBeVisible();
+  await support.getByLabel("Reason for refunding Returns test saree").fill("Cancelled and not refunded");
+  await support.getByRole("button", { name: "Request ₹12,000" }).click();
+  await expect(support.getByText("Refund request on record: Requested")).toBeVisible();
+  await noOverflow(support);
+  await support.getByRole("link", { name: "Refunds", exact: true }).click();
+  await expect(support.getByRole("heading", { level: 1, name: "Refunds" })).toBeVisible();
+  await expect(support.getByText("Cancelled and not refunded", { exact: false })).toBeVisible();
+  await expect(support.getByRole("button", { name: /approve|process/i })).toHaveCount(0);
+  await noOverflow(support);
+
+  await support.close();
+  await finance.close();
 });

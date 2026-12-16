@@ -2932,6 +2932,62 @@
     "text": "Replacement for {number} · No additional payment"
   },
   {
+    "key": "support.chat.offTopic",
+    "text": "I can help with HandloomHaat products, styling, shopping and deliveries. What would you like to find or check?"
+  },
+  {
+    "key": "support.chat.unverified",
+    "text": "I can’t verify that right now. A support executive can check it for you."
+  },
+  {
+    "key": "support.chat.expired",
+    "text": "This chat has timed out and was cleared. Send your question again."
+  },
+  {
+    "key": "support.chat.reset",
+    "text": "The allowance resets at midnight India time."
+  },
+  {
+    "key": "support.chat.retention",
+    "text": "This chat is not saved. If you create a ticket, the chat is saved with it."
+  },
+  {
+    "key": "support.detail.file",
+    "text": "Add a photo or PDF (optional, up to 3 MB)"
+  },
+  {
+    "key": "support.err.files",
+    "text": "This ticket already has the most files it can hold."
+  },
+  {
+    "key": "returns.late.start",
+    "text": "Ask for a review"
+  },
+  {
+    "key": "returns.late.note",
+    "text": "The seven-day window has closed. For damage, a defect or the wrong item, a support executive can review your claim before any pickup."
+  },
+  {
+    "key": "returns.review.note",
+    "text": "A support executive reviews this request before any pickup."
+  },
+  {
+    "key": "returns.req.step.REVIEW",
+    "text": "Waiting for support review"
+  },
+  {
+    "key": "returns.req.step.REJECTED",
+    "text": "Not accepted"
+  },
+  {
+    "key": "returns.req.declined",
+    "text": "A support executive did not accept this request. Your support ticket explains why."
+  },
+  {
+    "key": "support.chat.orderLink",
+    "text": "Cancel or return on the order page"
+  },
+  {
     "key": "support.chat.otherOrder",
     "text": "I can only discuss the selected order. Choose the matching order above."
   },

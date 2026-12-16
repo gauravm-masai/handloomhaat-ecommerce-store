@@ -19,6 +19,8 @@ const db = getDb();
 const stamp = Date.now();
 const marker = `staffper${stamp}`;
 const SKU = `TEST-PER-${stamp}`;
+// A value of its own, so the menu entry publishing makes can be removed.
+const testTerm = `Test term ${stamp}`;
 let catalog = "";
 let editor = "";
 let id = "";
@@ -71,6 +73,7 @@ afterAll(async () => {
     await db.variant.deleteMany({ where: { productId: id } });
     await db.product.deleteMany({ where: { id } });
   }
+  await db.taxonomyTerm.deleteMany({ where: { name: testTerm } });
   // Staff first: the role cannot go while someone holds it.
   await purgeStaff(db, marker);
   await db.role.deleteMany({ where: { code: `custom_${marker}` } });
@@ -90,9 +93,9 @@ describe("personalisation", () => {
   });
 
   it("keeps each stitched addition apart and accepts a picked shade", async () => {
-    await db.product.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date(), categoryId: (await db.category.findFirstOrThrow({ select: { id: true } })).id, weaverId: (await db.weaver.findFirstOrThrow({ select: { id: true } })).id, weave: "Test", state: "Test", fabric: "Test" } });
+    await db.product.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date(), categoryId: (await db.category.findFirstOrThrow({ select: { id: true } })).id, weaverId: (await db.weaver.findFirstOrThrow({ select: { id: true } })).id, weave: testTerm, state: testTerm, fabric: testTerm } });
     // A published product must keep these, so later saves send them too.
-    Object.assign(blank, { categoryId: (await db.product.findUniqueOrThrow({ where: { id }, select: { categoryId: true } })).categoryId, weave: "Test", state: "Test", fabric: "Test" });
+    Object.assign(blank, { categoryId: (await db.product.findUniqueOrThrow({ where: { id }, select: { categoryId: true } })).categoryId, weave: testTerm, state: testTerm, fabric: testTerm });
     expect(await add({ stitching: choice })).toEqual({ ok: true });
     expect(await add({ stitching: choice })).toEqual({ ok: true });
     expect(await add({ customColour: "#c81020" })).toEqual({ ok: true });

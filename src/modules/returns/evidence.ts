@@ -1,5 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import { MASTER_BUCKET } from "@/modules/media/image-config";
 import { createSupabaseStorage } from "@/modules/media/storage";
 import { MAX_EVIDENCE_BYTES, sniffImage } from "./rules";
 import type { EvidenceMeta } from "./service";
@@ -22,6 +24,14 @@ export async function storeEvidence(customerId: string, file: File, check: Extra
   const objectKey = `returns/${customerId}/${randomUUID()}.${EXTENSION[check.mimeType as keyof typeof EXTENSION]}`;
   await createSupabaseStorage().upload("masters", objectKey, check.bytes, check.mimeType);
   return { objectKey, fileName: file.name.slice(0, 120), mimeType: check.mimeType, sizeBytes: check.bytes.length };
+}
+
+/** Read on the server only, after a permission check. */
+export async function getReturnPhoto(key: string): Promise<Buffer> {
+  const client = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await client.storage.from(MASTER_BUCKET).download(key);
+  if (error || !data) throw new Error(error?.message ?? "file not found");
+  return Buffer.from(await data.arrayBuffer());
 }
 
 export async function discardEvidence(meta: EvidenceMeta): Promise<void> {

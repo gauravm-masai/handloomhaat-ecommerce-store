@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { publicProducts } from "@/modules/catalog/visibility";
 import { seedContent, seedFiles, type SeedInput } from "@/modules/content/seed";
 
 vi.mock("server-only", () => ({}));
@@ -40,7 +41,8 @@ describe("seed content", () => {
 
   it("has a term for every weave, fabric, state and occasion the catalogue uses", async () => {
     const db = getDb();
-    const products = await db.product.findMany({ where: { status: "PUBLISHED" }, select: { weave: true, fabric: true, state: true, occasion: true } });
+    // The seed's rule: a members-only piece must not put its weave or state in the public menus.
+    const products = await db.product.findMany({ where: publicProducts, select: { weave: true, fabric: true, state: true, occasion: true } });
     const terms = await db.taxonomyTerm.findMany({ select: { kind: true, name: true } });
     const have = new Set(terms.map((t) => `${t.kind}:${t.name}`));
     const missing = products.flatMap((p) =>

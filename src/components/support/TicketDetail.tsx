@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { rateAction, reopenAction, replyAction } from "@/modules/support/actions";
+import { rateAction, reopenAction } from "@/modules/support/actions";
 import type { TicketView } from "@/modules/support/tickets";
 
 type Copy = Record<string, string>;
+const MAX_BYTES = 3 * 1024 * 1024;
 const control = "type-body mt-1 min-h-11 w-full rounded-control border border-field-border bg-ivory px-3 py-2 text-ink";
 
 /** One ticket: its public conversation, its status and next step, and what the shopper may do now. Internal notes never reach this. */
@@ -14,6 +15,8 @@ export function TicketDetail({ ticket, copy, onClose }: { ticket: TicketView; co
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [reply, setReply] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [score, setScore] = useState(5);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
@@ -33,6 +36,34 @@ export function TicketDetail({ ticket, copy, onClose }: { ticket: TicketView; co
         router.refresh();
       } else if (result.kind === "signin") router.push("/login?next=/help");
       else setError(copy["detail.error"]);
+    } catch {
+      setError(copy["detail.error"]);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  /** A refused or failed send keeps the words and the chosen file. */
+  async function sendReply() {
+    if (working) return;
+    if (!reply.trim()) return setError(copy["detail.replyEmpty"]);
+    if (file && file.size > MAX_BYTES) return setError(copy["err.size"]);
+    setWorking(true);
+    setError("");
+    try {
+      const body = new FormData();
+      body.set("text", reply);
+      if (file) body.set("attachment", file);
+      const response = await fetch(`/api/support/tickets/${ticket.id}/replies`, { method: "POST", body });
+      const result = (await response.json()) as { kind: string; errors?: { attachment?: string } };
+      if (result.kind === "ok") {
+        setReply("");
+        setFile(null);
+        if (picker.current) picker.current.value = "";
+        router.refresh();
+      } else if (result.kind === "signin") router.push("/login?next=/help");
+      else if (result.errors?.attachment) setError(copy[`err.${result.errors.attachment}`]);
+      else setError(copy[result.kind === "upload_failed" ? "err.upload" : result.kind === "full" ? "err.files" : "detail.error"]);
     } catch {
       setError(copy["detail.error"]);
     } finally {
@@ -89,13 +120,16 @@ export function TicketDetail({ ticket, copy, onClose }: { ticket: TicketView; co
           className="mt-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!reply.trim()) return setError(copy["detail.replyEmpty"]);
-            void run(() => replyAction(ticket.id, reply), () => setReply(""));
+            void sendReply();
           }}
         >
           <label className="type-body block">
             {copy["detail.reply"]}
             <textarea value={reply} onChange={(e) => setReply(e.target.value)} maxLength={600} className={`${control} min-h-20`} />
+          </label>
+          <label className="type-body mt-3 block">
+            {copy["detail.file"]}
+            <input ref={picker} type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={control} />
           </label>
           <Button type="submit" className="mt-3" pending={working}>{copy["detail.send"]}</Button>
         </form>

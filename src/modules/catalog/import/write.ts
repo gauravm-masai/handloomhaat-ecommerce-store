@@ -10,6 +10,7 @@ import type { PortfolioAsset, ProductAsset } from "./assets";
 import { UserError } from "./errors";
 import type { ProductPlan, WeaverPlan } from "./plan";
 import { slugify } from "./slug";
+import { ensureTerms } from "../terms";
 
 type Tx = Prisma.TransactionClient;
 
@@ -441,6 +442,8 @@ export async function writeProduct(
 
   // Any change, prices and photos included, makes an editor still open on the old record refuse to save.
   if (existing && changed) await tx.product.update({ where: { id: productId }, data: { version: { increment: 1 } } });
+
+  await ensureTerms(tx, productId);
 
   return { action: !existing ? "created" : changed ? "updated" : "unchanged", variants };
 }

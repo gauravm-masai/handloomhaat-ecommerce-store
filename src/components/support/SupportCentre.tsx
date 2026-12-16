@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { TicketDetail } from "./TicketDetail";
 import { TicketForm, type FormContext } from "./TicketForm";
 import type { SupportOrder } from "@/modules/support/options";
+import type { ChatProof } from "@/modules/support/transcript";
 import type { TicketView } from "@/modules/support/tickets";
 
 type Copy = Record<string, string>;
 type Message = { role: "you" | "assistant"; text: string };
-type ChatReply = { kind: string; conversationId?: string; text?: string; handoff?: boolean; left?: number; limit?: number };
+type ChatReply = { kind: string; chat?: ChatProof; text?: string; handoff?: boolean; left?: number; limit?: number };
 
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (w, k: string) => String(v[k] ?? w));
 const select = "type-body min-h-11 max-w-full rounded-control border border-field-border bg-ivory px-3 py-2 text-ink";
@@ -32,7 +34,8 @@ export function SupportCentre({
   const [orderId, setOrderId] = useState(initialOrder);
   const [lineId, setLineId] = useState(initialLine);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [conversationId, setConversationId] = useState<string | undefined>();
+  // The temporary chat as the server signed it. It lives only on this page.
+  const [chat, setChat] = useState<ChatProof | undefined>();
   const [left, setLeft] = useState(leftStart);
   const [text, setText] = useState("");
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -55,7 +58,7 @@ export function SupportCentre({
     setOrderId(o);
     setLineId(l);
     setMessages([]);
-    setConversationId(undefined);
+    setChat(undefined);
     setError("");
   };
 
@@ -69,16 +72,20 @@ export function SupportCentre({
       const response = await fetch("/api/support/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversationId, orderId: orderId || undefined, lineId: lineId || undefined, text: q, requestKey: key }),
+        body: JSON.stringify({ chat, orderId: orderId || undefined, lineId: lineId || undefined, text: q, requestKey: key }),
       });
       const result = (await response.json()) as ChatReply;
       if (result.kind === "answer") {
         setMessages((m) => [...m, { role: "you", text: q }, { role: "assistant", text: result.text ?? "" }]);
-        setConversationId(result.conversationId);
+        setChat(result.chat);
         setLeft(result.left ?? 0);
         setText("");
         setKey(crypto.randomUUID());
         if (result.handoff) setForm({ human: true, text: q, open: ++opens.current });
+      } else if (result.kind === "expired") {
+        setMessages([]);
+        setChat(undefined);
+        setError(copy["chat.expired"]);
       } else if (result.kind === "limit") {
         setLeft(0);
         setError(copy["chat.limit"]);
@@ -96,7 +103,7 @@ export function SupportCentre({
     }
   }
 
-  const context: FormContext = { orderId: orderId || undefined, lineId: lineId || undefined, conversationId, related: order ? `${order.number}${line ? ` · ${line.name}` : ""}` : "" };
+  const context: FormContext = { orderId: orderId || undefined, lineId: lineId || undefined, chat, related: order ? `${order.number}${line ? ` · ${line.name}` : ""}` : "" };
   const greeting = line ? fill(copy["chat.greeting"], { item: line.name }) : order ? fill(copy["chat.greeting"], { item: order.number }) : copy["chat.greetingGeneral"];
   const viewed = tickets.find((t) => t.id === viewing);
 
@@ -123,6 +130,11 @@ export function SupportCentre({
               ))}
             </select>
           ) : null}
+          {order ? (
+            <Link href={`/orders/${order.id}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+              {copy["chat.orderLink"]}
+            </Link>
+          ) : null}
         </div>
         <div ref={log} role="log" aria-label={copy["chat.log"]} aria-live="polite" tabIndex={0} className="mt-3 h-80 overflow-auto rounded-panel border border-field-border p-3">
           <p className="type-body mb-2 max-w-[87%] whitespace-pre-wrap break-words rounded-control bg-sage p-3">{greeting}</p>
@@ -146,7 +158,8 @@ export function SupportCentre({
           <Button type="submit" pending={pending} pendingLabel={copy["chat.sending"]} disabled={left === 0}>{copy["chat.send"]}</Button>
         </form>
         <p role="alert" className="type-body mt-2 text-error">{error}</p>
-        <p className="type-label text-muted">{copy["chat.note"]}</p>
+        <p className="type-label text-muted">{copy["chat.note"]} {copy["chat.reset"]}</p>
+        <p className="type-label text-muted">{copy["chat.retention"]}</p>
       </section>
 
       <aside className="flex flex-col gap-5">

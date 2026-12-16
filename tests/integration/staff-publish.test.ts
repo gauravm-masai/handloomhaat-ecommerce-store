@@ -8,6 +8,7 @@ import { ROLE_CODES } from "@/modules/access/permissions";
 import { seedRoles } from "@/modules/access/setup";
 import { addLine, getCart } from "@/modules/cart/service";
 import { setPublished } from "@/modules/catalog/staff/publish";
+import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue } from "@/modules/storefront/catalogue";
 import { getProduct } from "@/modules/storefront/product";
 
@@ -21,6 +22,10 @@ const stamp = Date.now();
 const marker = `staffpub${stamp}`;
 const code = `TEST-PUB-${stamp}`;
 const slug = code.toLowerCase();
+// Values no other product has, so their menu entries are this test's to remove.
+const weave = `Test weave ${stamp}`;
+const state = `Test state ${stamp}`;
+const fabric = `Test fabric ${stamp}`;
 let catalog = "";
 let marketing = "";
 let id = "";
@@ -54,6 +59,7 @@ afterAll(async () => {
     await db.variant.deleteMany({ where: { productId: id } });
     await db.product.deleteMany({ where: { id } });
   }
+  await db.taxonomyTerm.deleteMany({ where: { name: { in: [weave, state, fabric] } } });
   await purgeStaff(db, marker);
   await db.$disconnect();
 });
@@ -69,14 +75,19 @@ describe("publishing and withdrawal", () => {
   it("publishes once, for someone who may, from the version they saw", async () => {
     const category = await db.category.findFirstOrThrow({ select: { id: true } });
     const weaver = await db.weaver.findFirstOrThrow({ select: { id: true } });
-    await db.product.update({ where: { id }, data: { categoryId: category.id, weaverId: weaver.id, weave: "Test", state: "Test", fabric: "Test" } });
+    await db.product.update({ where: { id }, data: { categoryId: category.id, weaverId: weaver.id, weave, state, fabric } });
     await db.variant.create({ data: { productId: id, sku: code, pricePaise: 500_000n } });
     await db.productImage.create({ data: { productId: id, identifier: "test", role: "FRONT", position: 0, altText: "Test", baseKey: `products/test/${stamp}`, masterKey: `products/test/${stamp}`, versionHash: "test", kinds: [], sourceChecksum: "test", sourceWidth: 1, sourceHeight: 1, masterWidth: 1, masterHeight: 1, masterBytes: 1, processingVersion: "test" } });
 
     await expect(set(true, marketing)).rejects.toThrow();
     expect(await setPublished(catalog, id, 99, true)).toMatchObject({ ok: false, problem: "conflict" });
     expect(await inStore()).toBe(0);
+    const terms = () => db.taxonomyTerm.count({ where: { name: { in: [weave, state, fabric] } } });
+    expect(await terms()).toBe(0);
     expect(await set(true)).toMatchObject({ ok: true, status: "PUBLISHED" });
+    // Publishing put the new weave in the menus, with no description yet.
+    expect(await terms()).toBe(3);
+    expect((await termsInUse("WEAVE")).find((t) => t.name === weave)).toMatchObject({ description: null, visible: true });
     expect(await set(true)).toMatchObject({ ok: false, problem: "state" });
     expect(await inStore()).toBe(1);
     expect((await getProduct(slug))?.variants).toMatchObject([{ pricePaise: 500_000 }]);

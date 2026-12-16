@@ -1,9 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { orderNumbersIn, priorityFor, sniffAttachment, splitHandoff, ticketCode, wantsHuman } from "@/modules/support/rules";
+import { isVerifiable, redact, orderNumbersIn, priorityFor, sniffAttachment, splitHandoff, ticketCode, wantsHuman } from "@/modules/support/rules";
 
 vi.mock("server-only", () => ({}));
 const { answerText } = await import("@/modules/ai/gemini");
 const { istDate } = await import("@/modules/ai/quota");
+
+describe("what the assistant may repeat", () => {
+  const facts = "ORDER HH-000123\n- Total paid ₹12,000 by UPI.";
+  it("is only the amounts and order numbers it was given, and never a link", () => {
+    expect(isVerifiable("HH-000123 cost Rs. 12,000 and is on its way.", facts)).toBe(true);
+    expect(isVerifiable("You will get ₹500 back.", facts)).toBe(false);
+    expect(isVerifiable("That is 500 rupees.", facts)).toBe(false);
+    expect(isVerifiable("See HH-000999.", facts)).toBe(false);
+    expect(isVerifiable("Visit https://example.com", facts)).toBe(false);
+  });
+  it("loses email addresses, phone and card numbers, but keeps order numbers and dates", () => {
+    expect(redact("a.b@example.com, +91 98765 43210, 4111 1111 1111 1111")).toBe("[email removed], [number removed], [number removed]");
+    expect(redact("HH-000123 on 16-12-2026")).toBe("HH-000123 on 16-12-2026");
+  });
+});
 
 describe("priority", () => {
   it("is high for payment, safety and legal topics, and for those words under any topic", () => {

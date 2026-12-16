@@ -88,5 +88,40 @@ test("an executive takes a ticket, asks a question and keeps a note private", as
   const dialog = shopper.getByRole("dialog");
   await expect(dialog.getByText("Please send a photo in daylight")).toBeVisible();
   await expect(dialog.getByText("Internal only")).toHaveCount(0);
+
+  // The shopper answers with a file; the executive sees both and can open it.
+  await dialog.getByLabel("Add a reply").fill("Here it is in daylight");
+  await dialog.getByLabel(/Add a photo or PDF/).setInputFiles({ name: "daylight.pdf", mimeType: "application/pdf", buffer: PDF });
+  await dialog.getByRole("button", { name: "Send reply" }).click();
+  await expect(dialog.getByLabel("Add a reply")).toHaveValue(""); // the send has finished
+  await expect(dialog.getByRole("listitem").filter({ hasText: "Here it is in daylight" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Here it is in daylight")).toBeVisible();
+  await expect(page.getByRole("link", { name: /daylight\.pdf/ })).toBeVisible();
+  await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+
+  // Resolve, then the shopper rates it and reopens it under the same number.
+  await page.getByLabel("Resolution summary (the customer reads this)").fill("We checked the dye and sent care steps.");
+  await page.getByRole("button", { name: "Resolve ticket" }).click();
+  await expect(page.getByText("Resolved", { exact: true }).first()).toBeVisible();
+  await noOverflow();
+  await shopper.reload();
+  await shopper.getByRole("button", { name: "View conversation" }).click();
+  await expect(dialog.getByText("Resolved · We checked the dye and sent care steps.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Submit rating" }).click();
+  await expect(dialog.getByRole("button", { name: "Submit rating" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Reopen issue" }).click();
+  await expect(dialog.getByLabel("Add a reply")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Take this ticket" })).toBeVisible();
+  await expect(page.getByText("Customer rating: 5/5")).toBeVisible();
+
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+  await noOverflow();
+  // Refused values are never saved, so the shared settings are left as they were.
+  await page.getByLabel("Packing wait (minutes)").fill("5");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByText("Check the marked values. Nothing was saved.")).toBeVisible();
   await shopper.close();
 });

@@ -7,7 +7,7 @@ import { mediaUrl } from "@/modules/content/media";
 import { advanceOrder } from "@/modules/fulfilment/service";
 import { thumbnailSrcSet } from "@/modules/storefront/picture";
 import { advanceReturnsFor } from "./advance";
-import { lastEligibleDay, needsEvidence, reasonsFor, REASONS, REMEDIES, requestCode, returnBlock, type ReturnBlock } from "./rules";
+import { collectedPaise, lastEligibleDay, needsEvidence, needsReview, reasonsFor, REASONS, REMEDIES, requestCode, returnBlock, type ReturnBlock } from "./rules";
 
 const MAIL_SUBJECT = (code: string) => `Pickup scheduled for return ${code}`;
 
@@ -33,8 +33,10 @@ export type ReturnOutcome =
  * shopper's own order. The shipping timer is brought up to date, then, with the
  * order row held, the line is checked again: delivered, inside the seven
  * calendar days, a reason allowed for it, and no request already made. A second
- * request for the same line opens the first. Pickup and receipt then follow one
- * minute apart on their own. The line is returned whole.
+ * request for the same line opens the first. A late claim (damage, defect or wrong
+ * item) or one on a made-to-order piece is held for a support executive, with a
+ * ticket; otherwise pickup and receipt follow one minute apart on their own. The
+ * line is returned whole.
  */
 export async function createReturn(customerId: string, raw: unknown, evidence: EvidenceMeta | null, now: Date = new Date()): Promise<ReturnOutcome> {
   const parsed = returnInput.safeParse(raw);
@@ -56,9 +58,12 @@ export async function createReturn(customerId: string, raw: unknown, evidence: E
     if (existing) return { kind: "existing", returnId: existing.id, code: requestCode(existing.id) };
 
     const block = returnBlock({ delivered: order.events[0]?.occurredAt ?? null, cancelled: item.cancelledQuantity > 0, hasRequest: false }, now);
-    if (block) return { kind: "unavailable", reason: block };
-    if (!reasonsFor(item.customised).includes(reason)) return { kind: "unavailable", reason: "REASON" };
-    if (remedy === "REFUND" && item.paidPaise === 0n) return { kind: "unavailable", reason: "NO_PAYMENT" };
+    const late = block === "WINDOW_CLOSED";
+    if (block && !late) return { kind: "unavailable", reason: block };
+    // After the window only damage, a defect or the wrong item can still be claimed.
+    if (!reasonsFor(item.customised || late).includes(reason)) return { kind: "unavailable", reason: late ? "WINDOW_CLOSED" : "REASON" };
+    const review = needsReview(item.customised, late);
+    if (remedy === "REFUND" && collectedPaise(item) === 0n) return { kind: "unavailable", reason: "NO_PAYMENT" };
     if (needsEvidence(reason) && !evidence) return { kind: "invalid", errors: { evidence: "required" } };
 
     const ret = await tx.returnRequest.create({
@@ -69,7 +74,7 @@ export async function createReturn(customerId: string, raw: unknown, evidence: E
         reason,
         note,
         remedy,
-        nextDueAt: new Date(now.getTime() + 60_000),
+        nextDueAt: review ? null : new Date(now.getTime() + 60_000),
         createdAt: now,
         ...(evidence ? { evidence: { create: evidence } } : {}),
       },
@@ -82,10 +87,27 @@ export async function createReturn(customerId: string, raw: unknown, evidence: E
         eventKey: `return-requested:${ret.id}`,
         recipient: order.customer.email,
         template: "return-requested",
-        subject: MAIL_SUBJECT(code),
-        body: `Your ${remedy === "REFUND" ? "return" : "exchange"} ${code} for order ${orderLabel(order.orderNumber)} is confirmed. Pickup is scheduled.`,
+        subject: review ? `Return ${code} is waiting for review` : MAIL_SUBJECT(code),
+        body: `Your ${remedy === "REFUND" ? "return" : "exchange"} ${code} for order ${orderLabel(order.orderNumber)} ${review ? "is received. A support executive will review it before any pickup." : "is confirmed. Pickup is scheduled."}`,
       },
     });
+    if (review) {
+      await tx.ticket.create({
+        data: {
+          customerId,
+          orderId,
+          requestKey: `return:${ret.id}`,
+          category: "RETURN",
+          subject: `Return ${code} needs review`,
+          messages: {
+            create: [
+              { sequence: 1, authorKind: "CUSTOMER", authorId: customerId, body: note || `I would like ${remedy === "REFUND" ? "a refund" : "an exchange"} for ${item.productName}.` },
+              { sequence: 2, authorKind: "SYSTEM", kind: "STATUS_CHANGE", body: `${late ? "Claim after the seven-day window" : "Claim on a made-to-order piece"}. Waiting for a support executive.` },
+            ],
+          },
+        },
+      });
+    }
     return { kind: "created", returnId: ret.id, code };
   });
 }
@@ -98,6 +120,8 @@ export type RequestView = {
   reason: string;
   note: string;
   status: "REQUESTED" | "PICKED_UP" | "RECEIVED" | "ACCEPTED" | "REJECTED" | "COMPLETED";
+  /** Held for a support executive; no pickup yet. */
+  waiting: boolean;
   /** Where it is, as a step the page names: pickup scheduled, picked up, received, then the remedy. */
   createdLabel: string;
   refund: { status: string; amountPaise: number } | null;
@@ -120,6 +144,10 @@ export type ReturnLine = {
   eligibleThroughLabel: string;
   block: ReturnBlock | null;
   reasons: readonly string[];
+  /** After the window: the reasons a support executive can still review. Empty otherwise. */
+  lateReasons: readonly string[];
+  /** A request on this line waits for a support executive. */
+  reviewed: boolean;
   paymentMethod: string | null;
   request: RequestView | null;
   pickup: { name: string; lines: string; city: string };
@@ -173,7 +201,7 @@ export async function getReturnLines(customerId: string, now: Date = new Date())
           name: item.productName,
           eyebrow: `${item.weave} · ${item.state}`,
           details: [product.success ? product.data.colour : "", product.success ? product.data.size : "", config.success ? stitchingSummary(config.data.stitching) : "", config.success ? (config.data.customColour ?? "") : ""].filter(Boolean),
-          amountPaise: Number(item.paidPaise),
+          amountPaise: Number(collectedPaise(item)),
           imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
           imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
           customised: item.customised,
@@ -181,6 +209,8 @@ export async function getReturnLines(customerId: string, now: Date = new Date())
           eligibleThroughLabel: delivered ? fmt(lastEligibleDay(delivered), { day: "numeric", month: "long", year: "numeric" }) : "",
           block: returnBlock({ delivered, cancelled: item.cancelledQuantity > 0, hasRequest: !!req }, now),
           reasons: reasonsFor(item.customised),
+          lateReasons: !req && delivered && returnBlock({ delivered, cancelled: item.cancelledQuantity > 0, hasRequest: false }, now) === "WINDOW_CLOSED" ? reasonsFor(true) : [],
+          reviewed: needsReview(item.customised, false),
           paymentMethod: order.checkoutAttempt.payments[0]?.method ?? null,
           request: req
             ? {
@@ -189,10 +219,11 @@ export async function getReturnLines(customerId: string, now: Date = new Date())
                 reason: req.reason,
                 note: req.note,
                 status: req.status,
+                waiting: req.status === "REQUESTED" && !req.nextDueAt,
                 createdLabel: fmt(req.createdAt, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }),
                 refund: refund ? { status: refund.status, amountPaise: Number(refund.amountPaise) } : null,
                 replacement: replacement ? { id: replacement.id, number: orderLabel(replacement.orderNumber) } : null,
-                finished: req.status === "COMPLETED" || req.status === "ACCEPTED",
+                finished: req.status === "COMPLETED" || req.status === "ACCEPTED" || req.status === "REJECTED",
               }
             : null,
           pickup: { name: d?.recipientName ?? "", lines: d ? [d.line1, d.line2].filter(Boolean).join(", ") : "", city: d ? `${d.city}, ${d.state} ${d.pincode}` : "" },

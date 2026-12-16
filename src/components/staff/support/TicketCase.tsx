@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatInr } from "@/lib/money";
+import type { TicketFinance } from "@/modules/support/finance";
 import type { StaffTicket } from "@/modules/support/staff";
 import { Note, PageHeading, Panel, Pill, textButton } from "../ui";
 import { CATEGORY, PRIORITY, STATUS, words } from "./labels";
 import { TicketActions } from "./TicketActions";
+import { FinancePanel } from "./FinancePanel";
+import { ResolvePanel } from "./ResolvePanel";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -38,7 +41,7 @@ const NEXT = {
 } as const;
 
 /** One case: everything about it on one page. */
-export function TicketCase({ ticket }: { ticket: StaffTicket }) {
+export function TicketCase({ ticket, finance, canRequestRefund, blockers }: { ticket: StaffTicket; finance: TicketFinance | null; canRequestRefund: boolean; blockers: string[] }) {
   const { order, owner } = ticket;
   return (
     <>
@@ -69,6 +72,16 @@ export function TicketCase({ ticket }: { ticket: StaffTicket }) {
             </ul>
             <TicketActions ticketId={ticket.id} open={ticket.open} owner={owner} />
           </Section>
+          {ticket.open && owner?.mine ? (
+            <Section title="Resolve">
+              <ResolvePanel ticketId={ticket.id} blockers={blockers} />
+            </Section>
+          ) : null}
+          {finance ? (
+            <Section title="Finance">
+              <FinancePanel ticketId={ticket.id} finance={finance} canAct={ticket.open && owner?.mine === true} canRequestRefund={canRequestRefund} />
+            </Section>
+          ) : null}
           <Section title="Chat before the handoff">
             {ticket.transcript.length === 0 ? (
               <p className="type-body text-muted">The customer opened this ticket without using the chat.</p>
@@ -87,7 +100,11 @@ export function TicketCase({ ticket }: { ticket: StaffTicket }) {
             <p className="type-body font-semibold">{ticket.reason}</p>
             <p className="type-body mt-1">Next step: {NEXT[ticket.status]}</p>
             <p className="type-label mt-2 text-muted">Opened {ticket.createdLabel}</p>
-            {ticket.rating ? <p className="type-label mt-1 text-muted">Customer rating: {ticket.rating}/5</p> : null}
+            {ticket.ratings.map((r) => (
+              <p key={r.interaction} className="type-label mt-1 text-muted">
+                Customer rating{r.interaction > 1 ? ` (round ${r.interaction})` : ""}: {r.score}/5
+              </p>
+            ))}
           </Section>
           <Section title="Customer">
             {ticket.customer ? (
@@ -120,9 +137,9 @@ export function TicketCase({ ticket }: { ticket: StaffTicket }) {
               <p className="type-body text-muted">{ticket.orderNumber || "No order is linked to this ticket."}</p>
             ) : (
               <>
-                <p className="type-body font-semibold">
+                <Link href={`/internal/support/orders/${order.id}`} className={textButton}>
                   {order.number} · {words(order.status)} · {formatInr(order.totalPaise)}
-                </p>
+                </Link>
                 <ul className="type-body mt-2 flex flex-col gap-2">
                   {order.items.map((i) => (
                     <li key={i.id}>

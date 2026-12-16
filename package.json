@@ -13,7 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test:unit": "vitest run --dir tests/unit",
-    "test:integration": "vitest run --dir tests/integration",
+    "test:integration": "vitest run --dir tests/integration --no-file-parallelism --testTimeout=90000 --hookTimeout=90000",
     "test:e2e": "playwright test",
     "demo:earnings": "tsx --conditions=react-server scripts/demo-earnings.ts",
     "timer": "tsx --conditions=react-server scripts/timer.ts",

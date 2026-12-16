@@ -11,6 +11,7 @@ import { createSupabaseStorage, type MediaStorage } from "@/modules/media/storag
 import { toPicture, type Picture } from "@/modules/storefront/picture";
 import { pictureFields, syncVariations } from "../import/write";
 import { slugify } from "../import/slug";
+import { ensureTerms } from "../terms";
 import { mayViewPrices } from "./products";
 import { stitchOptionsSchema } from "@/modules/cart/config";
 import { getPolicy } from "@/modules/pricing/policy";
@@ -227,6 +228,8 @@ export async function saveProduct(actorId: string, productId: string | null, ver
       }
 
       const skuIds = planned ? await writeVariants(tx, id, input.variants!, planned.plan) : new Map<string, string>();
+      // A live product may have just gained a new weave or colour. A draft adds nothing.
+      await ensureTerms(tx, id);
 
       if (current) {
         const dropped = [...known.keys()].filter((i) => !keptIds.has(i));

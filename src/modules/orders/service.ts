@@ -9,6 +9,7 @@ import { mediaUrl } from "@/modules/content/media";
 import { advanceOrder } from "@/modules/fulfilment/service";
 import { cancelBlock, stageOf, type CancelBlock, type ShippingStatus, type Stage } from "@/modules/fulfilment/rules";
 import { advanceReturnsFor } from "@/modules/returns/advance";
+import { collectedPaise } from "@/modules/returns/rules";
 import { thumbnailSrcSet } from "@/modules/storefront/picture";
 
 const IST = "Asia/Kolkata";
@@ -120,7 +121,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
   const order = await db.order.findFirst({
     where: { id: orderId, customerId },
     include: {
-      items: { orderBy: { lineNumber: "asc" }, include: { product: { select: { slug: true } }, review: { select: { id: true } }, productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { include: { refundRequest: { select: { status: true } } } } } },
+      items: { orderBy: { lineNumber: "asc" }, include: { product: { select: { slug: true } }, review: { select: { id: true } }, productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { orderBy: { refundRequest: { createdAt: "desc" } }, include: { refundRequest: { select: { status: true } } } } } },
       events: { where: { type: { in: ["PACKING_STARTED", "DELIVERED"] } }, select: { type: true, occurredAt: true } },
       invoice: { select: { invoiceNumber: true, taxPaise: true } },
       checkoutAttempt: { include: { payments: { where: { outcome: "SUCCESS" }, take: 1 } } },
@@ -151,7 +152,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       details: [product.success ? product.data.colour : "", product.success ? product.data.size : "", config.success ? stitchingSummary(config.data.stitching) : "", config.success ? (config.data.customColour ?? "") : ""].filter(Boolean),
       quantity: item.quantity,
       measurements: measured ? MEASUREMENT_FIELDS.filter((f) => f.key in measured).map((f) => ({ key: f.key, inches: (measured[f.key] / 4).toString() })) : null,
-      amountPaise: Number(item.paidPaise),
+      amountPaise: Number(collectedPaise(item)),
       imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
       imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
       customised: item.customised,
@@ -162,7 +163,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       // Only a delivered line that was not cancelled can be reviewed, and only once.
       reviewAction: item.review ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "WRITE" : null,
       productSlug: item.product.slug,
-      refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(item.paidPaise) } : null,
+      refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(refund.moneyPaise) } : null,
     };
   });
 

@@ -5,8 +5,11 @@ import { existsSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { AccessDenied } from "@/modules/access/guard";
+import { getStaffOrder, listStaffOrders, listStaffReturns, readReturnPhoto } from "@/modules/support/orders";
+import { openCommitments, resolveTicket } from "@/modules/support/resolve";
+import { getOperationalSettings, saveOperationalSettings } from "@/modules/support/settings";
 import { claimTicket, getStaffTicket, listQueue, readStaffAttachment, writeOnTicket } from "@/modules/support/staff";
-import { createTicket, listTickets, reopenTicket, replyToTicket } from "@/modules/support/tickets";
+import { createTicket, listTickets, rateTicket, reopenTicket, replyToTicket } from "@/modules/support/tickets";
 import { purgeShopper } from "../support/db";
 import { purgeStaff } from "../support/staff";
 
@@ -62,6 +65,15 @@ describe("the human support queue", () => {
     expect(await db.ticket.findUnique({ where: { id: general }, select: { ownerId: true } })).toEqual({ ownerId: null });
   });
 
+  it("shows orders, returns and return photos only to a role that may view all orders", async () => {
+    await expect(listStaffOrders(outsider, {})).rejects.toBeInstanceOf(AccessDenied);
+    await expect(getStaffOrder(outsider, general)).rejects.toBeInstanceOf(AccessDenied);
+    await expect(listStaffReturns(outsider, {})).rejects.toBeInstanceOf(AccessDenied);
+    await expect(readReturnPhoto(outsider, general)).rejects.toBeInstanceOf(AccessDenied);
+    expect((await listStaffOrders(first, { search: marker })).rows).toEqual([]);
+    expect(await getStaffOrder(first, "not-an-id")).toBeNull();
+  });
+
   it("lists the high priority case first, even though it is newer, and finds one by its number", async () => {
     const queue = await listQueue(first, { search: marker });
     expect(queue.rows.map((r) => r.id)).toEqual([urgent, general]);
@@ -106,5 +118,71 @@ describe("the human support queue", () => {
     await reopenTicket(customer, urgent);
     expect(await db.ticket.findUniqueOrThrow({ where: { id: urgent }, select: { status: true, ownerId: true } })).toEqual({ status: "QUEUED", ownerId: null });
     expect(await claimTicket(second, urgent)).toEqual({ ok: true });
+  });
+});
+
+describe("resolving a ticket", () => {
+  const rounds = () => db.supportRating.findMany({ where: { ticketId: general }, orderBy: { interaction: "asc" }, select: { interaction: true, score: true } });
+  const told = () => db.mailMessage.count({ where: { recipient: customerEmail, template: "ticket-resolved" } });
+
+  it("needs the owner and a summary, and waits for information that was asked for", async () => {
+    const owner = (await db.ticket.findUniqueOrThrow({ where: { id: general } })).ownerId!;
+    const other = owner === first ? second : first;
+    await expect(resolveTicket(outsider, general, { summary: "x" })).rejects.toBeInstanceOf(AccessDenied);
+    expect(await resolveTicket(other, general, { summary: "Done" })).toEqual({ ok: false, problem: "not_owner" });
+    expect(await resolveTicket(owner, general, { summary: "  " })).toEqual({ ok: false, problem: "empty" });
+    await writeOnTicket(owner, general, { mode: "request", text: "Which saree is it?" });
+    expect(await openCommitments(owner, general)).toEqual(["The customer has not sent the information you asked for."]);
+    expect(await resolveTicket(owner, general, { summary: "Done" })).toEqual({ ok: false, problem: "blocked" });
+    await replyToTicket(customer, general, "The blue one");
+    expect(await openCommitments(owner, general)).toEqual([]);
+  });
+
+  it("tells the customer once, and takes one rating for each round", async () => {
+    const owner = (await db.ticket.findUniqueOrThrow({ where: { id: general } })).ownerId!;
+    expect(await resolveTicket(owner, general, { summary: "Store it folded in muslin." })).toEqual({ ok: true });
+    expect(await resolveTicket(owner, general, { summary: "Store it folded in muslin." })).toEqual({ ok: true });
+    expect(await told()).toBe(1);
+    await rateTicket(customer, general, 2);
+    await rateTicket(customer, general, 5);
+    expect(await rounds()).toEqual([{ interaction: 1, score: 2 }]);
+
+    await reopenTicket(customer, general);
+    const again = (await listTickets(customer)).find((t) => t.id === general)!;
+    expect(again).toMatchObject({ status: "QUEUED", rating: null });
+    expect(again.messages.map((m) => m.body)).toContain("Resolved · Store it folded in muslin.");
+    expect(await rateTicket(customer, general, 5)).toEqual({ kind: "unavailable" });
+
+    await claimTicket(second, general);
+    expect(await resolveTicket(second, general, { summary: "Sent the care guide." })).toEqual({ ok: true });
+    await rateTicket(customer, general, 5);
+    expect(await rounds()).toEqual([{ interaction: 1, score: 2 }, { interaction: 2, score: 5 }]);
+    expect(await told()).toBe(2);
+  });
+});
+
+describe("operational settings", () => {
+  // The try-on limit is used here because nothing reads it yet, so other tests are not disturbed.
+  const key = "ai.tryOnDailyLimit";
+
+  it("are changed only by Human Support, checked, logged, and refused when stale", async () => {
+    const stored = await db.setting.findUnique({ where: { key } });
+    try {
+      await expect(getOperationalSettings(outsider)).rejects.toBeInstanceOf(AccessDenied);
+      const seen = await getOperationalSettings(first);
+      await expect(saveOperationalSettings(outsider, seen, seen)).rejects.toBeInstanceOf(AccessDenied);
+      expect(await saveOperationalSettings(first, { ...seen, tryOnDailyLimit: 101 }, seen)).toEqual({ ok: false, problem: "invalid", fields: ["tryOnDailyLimit"] });
+      // A packing wait under ten minutes would cut the cancellation period short.
+      expect(await saveOperationalSettings(first, { ...seen, packingWaitMinutes: 9 }, seen)).toMatchObject({ ok: false, problem: "invalid" });
+      const wanted = Number(seen.tryOnDailyLimit) === 7 ? 8 : 7;
+      expect(await saveOperationalSettings(first, { ...seen, tryOnDailyLimit: wanted, "tax.gstBps": 0 }, seen)).toEqual({ ok: true, changed: 1 });
+      expect((await db.setting.findUniqueOrThrow({ where: { key } })).value).toBe(wanted);
+      expect(await saveOperationalSettings(second, { ...seen, tryOnDailyLimit: 9 }, seen)).toEqual({ ok: false, problem: "changed" });
+      const log = await db.auditLog.findFirstOrThrow({ where: { action: "settings.operational", actorId: first } });
+      expect(JSON.stringify(log)).toContain(key);
+    } finally {
+      if (stored) await db.setting.update({ where: { key }, data: { value: stored.value as number, updatedById: stored.updatedById } });
+      else await db.setting.deleteMany({ where: { key } });
+    }
   });
 });

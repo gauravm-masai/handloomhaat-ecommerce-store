@@ -7,6 +7,15 @@ export const STEP_MS = 60_000;
 /** How long after confirmation (or after the last made-to-order piece is ready) packing starts. A setting. */
 export const DEFAULT_PACKING_WAIT_MINUTES = 10;
 
+/** The timing an order was bought under. An order placed before these were recorded keeps the standard ones. */
+export function orderTerms(snapshot: unknown): { packingWaitMs: number; shippingStepMs: number } {
+  const s = (snapshot ?? {}) as { packingWaitMs?: unknown; shippingStepMs?: unknown };
+  const or = (v: unknown, fallback: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : fallback);
+  return { packingWaitMs: or(s.packingWaitMs, DEFAULT_PACKING_WAIT_MINUTES * 60_000), shippingStepMs: or(s.shippingStepMs, STEP_MS) };
+}
+
+export const DEFAULT_END_OF_DAY = "23:59";
+
 /** Only a mixed order waits, so its ready piece can be cancelled. An all-custom order starts at once. */
 export const startWaitMs = (mixed: boolean, waitMs: number) => (mixed ? waitMs : 0);
 
@@ -14,8 +23,8 @@ export const startWaitMs = (mixed: boolean, waitMs: number) => (mixed ? waitMs :
  * When a ready order whose start never happened is started anyway: 23:59 IST on
  * the day the last piece was ready, but never inside a mixed order's wait.
  */
-export function recoveryStartAt(lastReadyAt: Date, waitMs: number): Date {
-  const endOfDay = new Date(`${istDate(lastReadyAt)}T23:59:00+05:30`);
+export function recoveryStartAt(lastReadyAt: Date, waitMs: number, time: string = DEFAULT_END_OF_DAY): Date {
+  const endOfDay = new Date(`${istDate(lastReadyAt)}T${time}:00+05:30`);
   return new Date(Math.max(endOfDay.getTime(), lastReadyAt.getTime() + waitMs));
 }
 

@@ -30,9 +30,21 @@ export const WORKSPACES: Workspace[] = [
   },
   {
     title: "Customer support",
-    permission: "support.escalation.handle",
+    permission: ["support.escalation.handle", "order.all.view", "settings.operational.change"],
     home: "/internal/support/tickets",
-    tabs: [{ href: "/internal/support/tickets", label: "Support queue", icon: "agent" }],
+    tabs: [
+      { href: "/internal/support/tickets", label: "Support queue", icon: "agent", permission: "support.escalation.handle" },
+      { href: "/internal/support/orders", label: "Orders", icon: "box", permission: "order.all.view" },
+      { href: "/internal/support/returns", label: "Returns", icon: "layers", permission: "order.all.view" },
+      { href: "/internal/support/refunds", label: "Refunds", icon: "tag", permission: "order.all.view" },
+      { href: "/internal/support/settings", label: "Settings", icon: "shield", permission: "settings.operational.change" },
+    ],
+  },
+  {
+    title: "Finance",
+    permission: "payment.dispute.advise",
+    home: "/internal/finance/questions",
+    tabs: [{ href: "/internal/finance/questions", label: "Payment questions", icon: "tag" }],
   },
   // Before the catalogue, so a Marketing Manager lands on their campaigns.
   {

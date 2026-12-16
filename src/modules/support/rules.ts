@@ -22,6 +22,26 @@ export function splitHandoff(answer: string): { text: string; handoff: boolean }
   return trimmed.startsWith(HANDOFF_TOKEN) ? { text: trimmed.slice(HANDOFF_TOKEN.length).trim(), handoff: true } : { text: trimmed, handoff: false };
 }
 
+/** The model is asked to answer only this for anything outside the store. */
+export const OFF_TOPIC_TOKEN = "[OFFTOPIC]";
+
+/** Email addresses, phone and card numbers are taken out before the AI or a saved chat sees them. */
+export const redact = (text: string) =>
+  text.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email removed]").replace(/(?<![\w-])\+?\d(?:[ -]?\d){9,18}(?!\w)/g, "[number removed]");
+
+const amounts = (text: string) =>
+  [...text.matchAll(/(?:₹|\bRs\.?|\bINR)\s*([\d,]+(?:\.\d+)?)|\b([\d,]+(?:\.\d+)?)\s*rupees\b/gi)].map((m) => Number((m[1] ?? m[2]).replace(/,/g, "")));
+
+/** An answer may be shown only if it adds no link, address, order number or rupee amount of its own. */
+export function isVerifiable(answer: string, facts: string): boolean {
+  if (/https?:\/\/|www\.|@[\w-]+\.\w/i.test(answer)) return false;
+  const orders = new Set(orderNumbersIn(facts));
+  const known = new Set(amounts(facts));
+  return orderNumbersIn(answer).every((n) => orders.has(n)) && amounts(answer).every((n) => known.has(n));
+}
+
+export const MAX_TICKET_FILES = 5;
+
 export const ticketCode = (n: number) => `T-${String(n).padStart(6, "0")}`;
 
 /** "T-000012", "t12" → 12. Null when the words are not a ticket number. */

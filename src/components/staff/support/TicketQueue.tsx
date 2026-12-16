@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import type { listQueue } from "@/modules/support/staff";
 import { Select } from "../marketing/shared";
-import { PageHeading, Panel, Pill, td, textButton, th } from "../ui";
+import { PageHeading, Panel, Pill, td, th } from "../ui";
 import { CATEGORY, PRIORITY, STATUS } from "./labels";
+import { PageLinks } from "./PageLinks";
 
 type Props = Awaited<ReturnType<typeof listQueue>>;
 
@@ -76,23 +77,7 @@ export function TicketQueue({ filter, counts, rows, total, pages }: Props) {
             </table>
           </div>
         )}
-        <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 border-t border-parchment px-4 py-3">
-          <p className="type-label text-muted">
-            {total} {total === 1 ? "ticket" : "tickets"} · page {filter.page} of {pages}
-          </p>
-          <div className="flex gap-4">
-            {filter.page > 1 ? (
-              <Link href={href(filter.page - 1)} className={textButton}>
-                Previous
-              </Link>
-            ) : null}
-            {filter.page < pages ? (
-              <Link href={href(filter.page + 1)} className={textButton}>
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </nav>
+        <PageLinks page={filter.page} pages={pages} total={total} noun="ticket" href={href} />
       </Panel>
     </>
   );

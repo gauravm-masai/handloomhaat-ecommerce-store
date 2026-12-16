@@ -3,8 +3,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { creditDelivery, runLoyaltyWork } from "@/modules/loyalty/service";
 import { advanceDueReturns } from "@/modules/returns/advance";
-import { getPackingWaitMs } from "./settings";
-import { nextStep, recoveryStartAt, startWaitMs, STEP_MS, type ShippingStatus } from "./rules";
+import { getEndOfDayTime } from "./settings";
+import { nextStep, orderTerms, recoveryStartAt, startWaitMs, type ShippingStatus } from "./rules";
 
 const MILESTONE_LABEL = { PACKED: "packed", SHIPPED: "shipped", DELIVERED: "delivered" } as const;
 
@@ -24,7 +24,7 @@ export async function advanceOrder(orderId: string, now: Date = new Date()): Pro
     await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({
       where: { id: orderId },
-      select: { status: true, nextDueAt: true, orderNumber: true, customer: { select: { email: true } }, events: { where: { type: "PACKING_STARTED" }, select: { id: true } }, items: { select: { customised: true } } },
+      select: { status: true, nextDueAt: true, orderNumber: true, policySnapshot: true, customer: { select: { email: true } }, events: { where: { type: "PACKING_STARTED" }, select: { id: true } }, items: { select: { customised: true } } },
     });
     if (!order) return 0;
 
@@ -32,6 +32,7 @@ export async function advanceOrder(orderId: string, now: Date = new Date()): Pro
     let packingStarted = order.events.length > 0;
     let due = order.nextDueAt;
     let taken = 0;
+    const { shippingStepMs } = orderTerms(order.policySnapshot);
     // A step is only taken once its time has come. The loop ends when the next one is in the future.
     while (due && due.getTime() <= now.getTime()) {
       const step = nextStep({ status, packingStarted });
@@ -72,7 +73,7 @@ export async function advanceOrder(orderId: string, now: Date = new Date()): Pro
       }
       // Points and tier spend are credited when the order arrives, in this same transaction, once per line.
       if (step.kind === "DELIVERED") await creditDelivery(tx, orderId, due);
-      due = step.kind === "DELIVERED" ? null : new Date(due.getTime() + STEP_MS);
+      due = step.kind === "DELIVERED" ? null : new Date(due.getTime() + shippingStepMs);
       taken++;
     }
     if (taken > 0) await tx.order.update({ where: { id: orderId }, data: { status, nextDueAt: due } });
@@ -96,17 +97,18 @@ const stalled = {
  * start missed, once 23:59 IST has come. Recorded as the system, not the agent.
  */
 export async function recoverStart(orderId: string, now: Date = new Date()): Promise<boolean> {
-  const wait = await getPackingWaitMs();
+  const endOfDay = await getEndOfDayTime();
   return getDb().$transaction(async (tx) => {
     await lockOrder(tx, orderId);
-    const order = await tx.order.findFirst({ where: { id: orderId, ...stalled }, select: { items: { select: { productionJob: { select: { readyAt: true } } } } } });
+    const order = await tx.order.findFirst({ where: { id: orderId, ...stalled }, select: { policySnapshot: true, items: { select: { productionJob: { select: { readyAt: true } } } } } });
     if (!order) return false;
     const readied = order.items.flatMap((i) => (i.productionJob?.readyAt ? [i.productionJob.readyAt.getTime()] : []));
     if (readied.length === 0) return false;
-    const at = recoveryStartAt(new Date(Math.max(...readied)), startWaitMs(await isMixed(tx, orderId), wait));
+    const terms = orderTerms(order.policySnapshot);
+    const at = recoveryStartAt(new Date(Math.max(...readied)), startWaitMs(await isMixed(tx, orderId), terms.packingWaitMs), endOfDay);
     if (at.getTime() > now.getTime()) return false;
     await tx.orderEvent.createMany({ data: [{ orderId, eventKey: `order:${orderId}:PACKING_STARTED`, type: "PACKING_STARTED", actorKind: "SYSTEM", occurredAt: at }], skipDuplicates: true });
-    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(at.getTime() + STEP_MS) } });
+    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(at.getTime() + terms.shippingStepMs) } });
     return true;
   });
 }
@@ -162,13 +164,12 @@ export type ReadyOutcome = { ok: true; started: boolean } | { ok: false; reason:
  * bought with it, so that piece can be cancelled, otherwise at once.
  */
 export async function markJobReady(jobId: string, actor: { kind: "STAFF" | "AI_AGENT"; id: string | null }, now: Date = new Date()): Promise<ReadyOutcome> {
-  const wait = await getPackingWaitMs();
   return getDb().$transaction(async (tx): Promise<ReadyOutcome> => {
     const job = await tx.productionJob.findUnique({ where: { id: jobId }, select: { orderItem: { select: { orderId: true } } } });
     if (!job) return { ok: false, reason: "not_found" };
     const orderId = job.orderItem.orderId;
     await lockOrder(tx, orderId);
-    const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } });
+    const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true, policySnapshot: true } });
     if (order.status === "CANCELLED") return { ok: false, reason: "cancelled" };
 
     const flip = await tx.productionJob.updateMany({
@@ -181,7 +182,7 @@ export async function markJobReady(jobId: string, actor: { kind: "STAFF" | "AI_A
     const waiting = await tx.productionJob.count({ where: { orderItem: { orderId }, state: "ASSIGNED" } });
     if (waiting > 0) return { ok: true, started: false };
     await tx.orderEvent.create({ data: { orderId, eventKey: `order:${orderId}:ALL_READY`, type: "ALL_READY", actorKind: "AI_AGENT", occurredAt: now } });
-    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(now.getTime() + startWaitMs(await isMixed(tx, orderId), wait)) } });
+    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(now.getTime() + startWaitMs(await isMixed(tx, orderId), orderTerms(order.policySnapshot).packingWaitMs)) } });
     return { ok: true, started: true };
   }, { timeout: 30_000 });
 }

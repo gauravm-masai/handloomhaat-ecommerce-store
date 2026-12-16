@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { ProductStatus } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { assertPermission, audit } from "@/modules/access/guard";
+import { ensureTerms } from "../terms";
 import { publishBlockers } from "./editor-rules";
 
 export type PublishResult =
@@ -36,6 +37,7 @@ export async function setPublished(actorId: string, productId: string, version: 
       const status: ProductStatus = publish ? "PUBLISHED" : "UNPUBLISHED";
       // The first publication date stays, so republishing does not make an old piece a new arrival.
       await tx.product.update({ where: { id: productId }, data: { status, publishedAt: publish ? (p.publishedAt ?? new Date()) : p.publishedAt, version: version + 1 } });
+      await ensureTerms(tx, productId);
       await audit(tx, actorId, { action: publish ? "product.publish" : "product.withdraw", target: `product:${productId}`, before: { status: p.status }, after: { status } });
       return { ok: true, status, version: version + 1 };
     },

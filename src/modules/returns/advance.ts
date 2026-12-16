@@ -3,11 +3,11 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { lineConfigSchema } from "@/modules/cart/config";
 import { orderLabel } from "@/modules/checkout/service";
-import { getPackingWaitMs } from "@/modules/fulfilment/settings";
+import { getPackingWaitMs, getShippingStepMs } from "@/modules/fulfilment/settings";
 import { STEP_MS } from "@/modules/fulfilment/rules";
 import { getPolicy } from "@/modules/pricing/policy";
 import { promisedDate } from "@/modules/pricing/quote";
-import { requestCode } from "./rules";
+import { collectedPaise, requestCode } from "./rules";
 
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 
@@ -26,7 +26,7 @@ const MAIL = {
  * replacement order. Returns how many steps it took.
  */
 export async function advanceReturn(returnId: string, now: Date = new Date()): Promise<number> {
-  const [policy, wait] = await Promise.all([getPolicy(), getPackingWaitMs()]);
+  const [policy, wait, step] = await Promise.all([getPolicy(), getPackingWaitMs(), getShippingStepMs()]);
   return getDb().$transaction(async (tx) => {
     const found = await tx.returnRequest.findUnique({ where: { id: returnId }, select: { orderItem: { select: { orderId: true } } } });
     if (!found) return 0;
@@ -57,6 +57,7 @@ export async function advanceReturn(returnId: string, now: Date = new Date()): P
         await mail("return-received", `Return ${code} received`, MAIL.RECEIVED[1]);
         await event("RETURN_ACCEPTED", due, "AI_AGENT");
         const item = ret.orderItem;
+        const collected = collectedPaise(item);
         if (ret.remedy === "REFUND") {
           // Finance, not this code, decides and pays. The request covers the money paid for the line.
           const refund = await tx.refundRequest.upsert({
@@ -66,16 +67,16 @@ export async function advanceReturn(returnId: string, now: Date = new Date()): P
               orderId,
               returnRequestId: ret.id,
               businessKey: `return:${ret.id}`,
-              amountPaise: item.paidPaise,
+              amountPaise: collected,
               reason: `Return ${code}: ${ret.reason}`,
-              lines: { create: { orderItemId: item.id, unitOrdinals: ret.unitOrdinals, moneyPaise: item.paidPaise } },
+              lines: { create: { orderItemId: item.id, unitOrdinals: ret.unitOrdinals, moneyPaise: collected } },
             },
             select: { id: true },
           });
-          await mail("return-refund-requested", `Refund requested for return ${code}`, `A refund of ${Number(item.paidPaise) / 100} rupees has been requested and is waiting for Finance. Request ${refund.id}.`);
+          await mail("return-refund-requested", `Refund requested for return ${code}`, `A refund of ${Number(collected) / 100} rupees has been requested and is waiting for Finance. Request ${refund.id}.`);
           status = "ACCEPTED";
         } else {
-          const replacement = await placeReplacement(tx, ret, due, policy, wait);
+          const replacement = await placeReplacement(tx, ret, due, policy, wait, step);
           await mail("return-replacement", `Replacement ordered for return ${code}`, `Your replacement order ${orderLabel(replacement.orderNumber)} is placed. No additional payment is needed.`);
           status = "COMPLETED";
         }
@@ -97,7 +98,7 @@ type ReturnWithOrder = Prisma.ReturnRequestGetPayload<{ include: { orderItem: { 
  * like any new order: a made-to-order line waits for the weaver, a ready one is
  * packed after the wait. The link's unique key means a repeat reuses it.
  */
-async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrder, at: Date, policy: Awaited<ReturnType<typeof getPolicy>>, waitMs: number) {
+async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrder, at: Date, policy: Awaited<ReturnType<typeof getPolicy>>, waitMs: number, stepMs: number) {
   const existing = await tx.exchangeLink.findUnique({ where: { requestKey: `exchange:${ret.id}` }, select: { replacementOrder: { select: { orderNumber: true } } } });
   if (existing?.replacementOrder) return existing.replacementOrder;
 
@@ -116,10 +117,11 @@ async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrd
       checkoutAttemptId: attempt.id,
       confirmedAt: at,
       addressSnapshot: json(original.addressSnapshot),
-      policySnapshot: json(original.policySnapshot),
+      // A new order: the price terms of the original, today's timing.
+      policySnapshot: json({ ...(original.policySnapshot as object), packingWaitMs: waitMs, shippingStepMs: stepMs }),
       promisedDate: new Date(promised.iso),
       nextDueAt: item.customised ? null : new Date(at.getTime() + waitMs),
-      totalPaise: item.paidPaise,
+      totalPaise: collectedPaise(item),
       items: {
         create: {
           lineNumber: 1,
@@ -140,7 +142,7 @@ async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrd
           colourPaise: item.colourPaise,
           taxPaise: item.taxPaise,
           paidPaise: 0n,
-          exchangeCreditPaise: item.paidPaise,
+          exchangeCreditPaise: collectedPaise(item),
           unitAllocations: json(item.unitAllocations),
           ...(item.customised ? { productionJob: { create: { weaverId: item.weaverId, dueDate: new Date(promised.iso) } } } : {}),
         },
@@ -149,7 +151,7 @@ async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrd
     select: { id: true, orderNumber: true },
   });
   await tx.exchangeLink.create({
-    data: { originalOrderItemId: item.id, returnRequestId: ret.id, checkoutAttemptId: attempt.id, replacementOrderId: order.id, requestKey: `exchange:${ret.id}`, unitOrdinals: ret.unitOrdinals, creditPaise: item.paidPaise },
+    data: { originalOrderItemId: item.id, returnRequestId: ret.id, checkoutAttemptId: attempt.id, replacementOrderId: order.id, requestKey: `exchange:${ret.id}`, unitOrdinals: ret.unitOrdinals, creditPaise: collectedPaise(item) },
   });
   await tx.orderEvent.create({ data: { orderId: order.id, eventKey: `order:${order.id}:placed`, type: "PLACED", actorKind: "AI_AGENT", occurredAt: at, data: { exchangeFor: ret.id } } });
   return order;

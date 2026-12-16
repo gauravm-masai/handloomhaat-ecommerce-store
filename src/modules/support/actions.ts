@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getShopperId } from "@/lib/session";
-import { rateTicket, reopenTicket, replyToTicket, type TicketChange } from "./tickets";
+import { rateTicket, reopenTicket, type TicketChange } from "./tickets";
 
 // The browser names a ticket and says what to do. Whose ticket it is, and whether
 // it is in a state that allows the change, is decided on the server.
@@ -16,9 +16,6 @@ async function run(fn: (customerId: string) => Promise<TicketChange>): Promise<R
   return result;
 }
 
-export async function replyAction(ticketId: string, text: unknown): Promise<Result> {
-  return run((c) => replyToTicket(c, ticketId, text));
-}
 export async function reopenAction(ticketId: string): Promise<Result> {
   return run((c) => reopenTicket(c, ticketId));
 }

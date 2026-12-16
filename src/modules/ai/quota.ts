@@ -29,9 +29,11 @@ export async function reserve(customerId: string, requestKey: string, now: Date 
     await tx.$queryRaw`SELECT id FROM customer WHERE id = ${customerId}::uuid FOR UPDATE`;
     const used = await tx.aiUsage.count({ where: { customerId, bucket: "SHARED", istDate: day, status: { in: ["RESERVED", "SETTLED"] } } });
     const same = await tx.aiUsage.findUnique({ where: { customerId_requestKey: { customerId, requestKey } } });
-    if (same) return { ok: true, used, limit };
+    if (same && same.status !== "RELEASED") return { ok: true, used, limit };
     if (used >= limit) return { ok: false, reason: "LIMIT", limit };
-    await tx.aiUsage.create({ data: { customerId, requestKey, bucket: "SHARED", istDate: day } });
+    // A retry after a failure takes the message again: the failed try was given back.
+    if (same) await tx.aiUsage.update({ where: { id: same.id }, data: { status: "RESERVED", istDate: day } });
+    else await tx.aiUsage.create({ data: { customerId, requestKey, bucket: "SHARED", istDate: day } });
     return { ok: true, used: used + 1, limit };
   });
 }

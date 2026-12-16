@@ -747,3 +747,58 @@ Claude's suggestions, not yet decided: the emailed set-password link opens witho
 - `npm run lint` fails: 14 errors in the scripts under `data/catalog`, and one warning in `src/modules/catalog/import/validate.ts`.
 - Integration tests: filter terms are missing for some catalogue values (including "Ladakh Pashmina"), and the sign-in test file times out in setup unless given a longer limit.
 - No decision needed on re-import overwriting staff changes: in the artisan management session I said the data will not be imported again.
+
+## 16 Dec 2026: customer support, Component 1 (human support queue)
+
+### Claude's suggestions, not yet decided
+
+- The queue is at `/internal/support/tickets`, open tickets by default, high priority first and then the longest waiting.
+- Only the owner of a ticket can reply, ask for information or add a note. There is no release or reassign yet.
+- A reopened ticket loses its owner and returns to the queue.
+- The message asking for information does not repeat the question; the shopper reads it in the ticket.
+- Attachments are sent through the server after a permission check, with no shared link.
+- Resolving, Finance consultation, refund requests, the all-orders view and settings are later components.
+
+## 16 Dec 2026: customer support, Component 2 (help, chat and tickets)
+
+### Claude's suggestions, not yet decided
+
+- Following PRD-09 (and the support build guide) over Architecture.md: a chat without a ticket is not saved. The browser holds it, signed by the server, and it can be continued for 60 minutes. Creating a ticket saves its last 20 messages.
+- Email addresses and numbers of 10 or more digits are removed from chat text before the AI or the ticket sees it.
+- An answer with a link, or an order number or rupee amount that is not in the shopper's records, is replaced by a handoff and costs no allowance.
+- A shopper's reply can carry one photo or PDF; a ticket holds at most 5 files.
+- Chats saved before this change are left in the database, as PRD-09 asks. They are for review.
+- Not done from PRD-09: provider retention is not verified (GOV-04, DATA-04), and there is no AI pause switch (OPS-02).
+
+## 16 Dec 2026: customer support, Component 3 (orders and aftercare)
+
+### Claude's suggestions, not yet decided
+
+- A return waits for a Human Support executive when it is late or for a made-to-order piece. Others are still picked up and accepted automatically. PRD-06 does not define "unclear evidence", so this is my reading.
+- After seven days only damage, a defect or the wrong item can be claimed, with no upper time limit; the executive decides.
+- A held return opens a ticket. Declining needs a reason the customer reads in that ticket. A declined line cannot be asked for again.
+- The staff order pages are read only, apart from that decision.
+- The chat links to the order page, where cancelling and returning are confirmed. The AI itself changes nothing.
+
+## 16 Dec 2026: customer support, Component 4 (Finance coordination)
+
+Claude's suggestions, not yet decided:
+
+- A payment question is its own record (`payment_question`), one unanswered question per ticket. Finance answers once, confirmed or not, with a reason. The ticket stays with the executive.
+- Finance gets its own small workspace, "Payment questions". It shows the order, its payment attempts, the question, and the ticket's category, priority and subject, but never the chat or the messages.
+- A support refund request is per order line. The server works out the amount; the executive gives only the reason. It is allowed only for a cancelled line or an accepted refund return.
+- If a live request already covers the line, support adds nothing and the ticket number is attached to it. A declined one can be raised again.
+- The Refunds tab for support is read only. Approving and paying refunds belongs to Finance Management (PRD-07) and is not built here.
+- Fix found on the way: a replacement order's lines hold the money as exchange credit, so cancelling or returning one now refunds that amount instead of nothing.
+
+## 16 Dec 2026: customer support, Component 5 (resolution and settings)
+
+Claude's suggestions, not yet decided:
+
+- A ticket cannot be resolved while, on the ticket or its order, any of these is open: a payment question, an information request, a return, an undelivered replacement or an undecided refund.
+- If the customer never answers an information request, the ticket stays open. There is no automatic closing.
+- Each reopening starts a new round, rated separately.
+- The packing wait cannot be set below 10 minutes on the screen, following PRD-06. This replaces the earlier suggestion that it can be shortened for a demo.
+- Orders store the packing wait and shipping step they were bought under. Older orders use the standard 10 minutes and 1 minute.
+- The shipping step setting does not change return pickup and receipt, which stay one minute each.
+- The try-on limit can be set now but has no effect until virtual try-on is built.

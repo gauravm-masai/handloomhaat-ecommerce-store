@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { advanceOrder } from "@/modules/fulfilment/service";
 import { restoreForCancelled } from "@/modules/loyalty/service";
+import { collectedPaise } from "./rules";
 import { cancelBlock, type ShippingStatus } from "@/modules/fulfilment/rules";
 
 export const cancelInput = z.object({
@@ -62,7 +63,7 @@ export async function cancelLines(customerId: string, raw: unknown, now: Date = 
       if (block) return { kind: "unavailable", reason: block };
     }
 
-    const refundPaise = lines.reduce((sum, l) => sum + Number(l.paidPaise), 0);
+    const refundPaise = lines.reduce((sum, l) => sum + Number(collectedPaise(l)), 0);
     const refund = await tx.refundRequest.create({
       data: {
         orderId,
@@ -70,7 +71,7 @@ export async function cancelLines(customerId: string, raw: unknown, now: Date = 
         amountPaise: BigInt(refundPaise),
         reason: "Cancelled before packing",
         lines: {
-          create: lines.map((l) => ({ orderItemId: l.id, unitOrdinals: Array.from({ length: l.quantity }, (_, i) => i + 1), moneyPaise: l.paidPaise })),
+          create: lines.map((l) => ({ orderItemId: l.id, unitOrdinals: Array.from({ length: l.quantity }, (_, i) => i + 1), moneyPaise: collectedPaise(l) })),
         },
       },
       select: { id: true },

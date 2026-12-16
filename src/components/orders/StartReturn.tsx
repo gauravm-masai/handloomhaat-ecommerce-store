@@ -19,9 +19,12 @@ const NEEDS_PHOTO = new Set(["DAMAGED", "WRONG_ITEM"]);
  * the photo's real type and size.
  */
 export function StartReturn({
-  orderId, itemId, name, meta, reasons, remedies, amountLabel, method, pickup, copy,
+  orderId, itemId, name, meta, startLabel, reviewNote, reasons, remedies, amountLabel, method, pickup, copy,
 }: {
   orderId: string; itemId: string; name: string; meta: string;
+  startLabel: string;
+  /** Said when a support executive must approve before any pickup. */
+  reviewNote: string;
   reasons: Option[]; remedies: Option[]; amountLabel: string; method: string; pickup: string; copy: Copy;
 }) {
   const router = useRouter();
@@ -94,7 +97,7 @@ export function StartReturn({
 
   return (
     <>
-      <Button onClick={open}>{copy.start}</Button>
+      <Button onClick={open}>{startLabel}</Button>
       <dialog ref={dialog} aria-labelledby={`ret-${itemId}`} className="m-auto max-h-[90vh] w-[min(36rem,94vw)] overflow-auto rounded-panel bg-ivory p-6 text-ink backdrop:bg-peacock/60">
         <div className="flex items-start justify-between gap-4">
           <h2 id={`ret-${itemId}`} className="type-section text-peacock">
@@ -106,6 +109,7 @@ export function StartReturn({
         </div>
         <h3 className="type-body mt-2 font-semibold">{name}</h3>
         <p className="type-label text-muted">{meta}</p>
+        {reviewNote ? <p className="type-body mt-2 rounded-control bg-sage p-3 text-peacock">{reviewNote}</p> : null}
 
         {step === "form" ? (
           <div className="mt-3">

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { daysSinceDelivery, lastEligibleDay, needsEvidence, reasonsFor, requestCode, returnBlock, sniffImage, withinWindow } from "@/modules/returns/rules";
+import { needsReview, daysSinceDelivery, lastEligibleDay, needsEvidence, reasonsFor, requestCode, returnBlock, sniffImage, withinWindow } from "@/modules/returns/rules";
 
 // 10 pm on 10 December, India time (16:30 UTC).
 const delivered = new Date("2026-12-10T16:30:00Z");
 const at = (iso: string) => new Date(iso);
+
+describe("what waits for a person", () => {
+  it("is a late claim or a made-to-order piece", () => {
+    expect([needsReview(false, false), needsReview(true, false), needsReview(false, true)]).toEqual([false, true, true]);
+  });
+});
 
 describe("the seven calendar days", () => {
   it("counts India calendar days, not hours", () => {

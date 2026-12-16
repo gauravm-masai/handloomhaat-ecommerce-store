@@ -29,9 +29,8 @@ export type QueueFilter = z.infer<typeof queueInput>;
 
 const label = (d: Date) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d);
 
-/** What the actor may see beyond the case itself. */
-async function grants(actorId: string): Promise<Set<string>> {
-  await assertPermission(actorId, HANDLE);
+/** What the actor may see beyond the permission their page needs. The caller checks that one first. */
+export async function grants(actorId: string): Promise<Set<string>> {
   const user = await getDb().staffUser.findUnique({
     where: { id: actorId },
     select: { roles: { where: { role: { retiredAt: null } }, select: { role: { select: { permissions: { select: { permission: { select: { code: true } } } } } } } } },
@@ -41,6 +40,7 @@ async function grants(actorId: string): Promise<Set<string>> {
 
 /** The queue: high priority first, then the longest waiting. The order is stable across pages. */
 export async function listQueue(actorId: string, raw: unknown) {
+  await assertPermission(actorId, HANDLE);
   const may = await grants(actorId);
   const filter = queueInput.parse(raw);
   const db = getDb();
@@ -105,6 +105,7 @@ export async function listQueue(actorId: string, raw: unknown) {
 
 /** One case with everything an executive needs: why it came, the chat, the timeline, the files and the order. Null if there is no such ticket. */
 export async function getStaffTicket(actorId: string, ticketId: string) {
+  await assertPermission(actorId, HANDLE);
   const may = await grants(actorId);
   if (!z.uuid().safeParse(ticketId).success) return null;
   const t = await getDb().ticket.findUnique({
@@ -112,13 +113,13 @@ export async function getStaffTicket(actorId: string, ticketId: string) {
     include: {
       owner: { select: { id: true, name: true } },
       customer: { select: { name: true, email: true } },
-      rating: { select: { score: true } },
+      ratings: { orderBy: { interaction: "asc" }, select: { score: true, interaction: true } },
       attachments: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, sizeBytes: true } },
       messages: { orderBy: { sequence: "asc" } },
       conversation: { select: { messages: { orderBy: { sequence: "asc" }, select: { id: true, role: true, content: true, createdAt: true } } } },
       order: {
         select: {
-          orderNumber: true, status: true, totalPaise: true,
+          id: true, orderNumber: true, status: true, totalPaise: true,
           items: { orderBy: { lineNumber: "asc" }, select: { id: true, productName: true, quantity: true, cancelledQuantity: true, customised: true, returnRequests: { select: { remedy: true, reason: true, status: true } } } },
           refundRequests: { orderBy: { createdAt: "asc" }, select: { id: true, status: true, amountPaise: true, reason: true } },
         },
@@ -143,7 +144,7 @@ export async function getStaffTicket(actorId: string, ticketId: string) {
     owner: t.owner ? { name: t.owner.name, mine: t.owner.id === actorId } : null,
     customer: may.has("customer.detail.view") ? t.customer : null,
     createdLabel: label(t.createdAt),
-    rating: t.rating?.score ?? null,
+    ratings: t.ratings,
     attachments: t.attachments,
     transcript: (t.conversation?.messages ?? []).map((m) => ({ id: m.id, from: m.role, body: m.content, atLabel: label(m.createdAt) })),
     entries: t.messages.map((m) => ({
@@ -156,6 +157,7 @@ export async function getStaffTicket(actorId: string, ticketId: string) {
     order:
       t.order && may.has("order.all.view")
         ? {
+            id: t.order.id,
             number: orderLabel(t.order.orderNumber),
             status: t.order.status,
             totalPaise: Number(t.order.totalPaise),

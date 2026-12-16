@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import type { ChatProof } from "@/modules/support/transcript";
 
 type Copy = Record<string, string>;
-export type FormContext = { orderId?: string; lineId?: string; conversationId?: string; related: string };
+export type FormContext = { orderId?: string; lineId?: string; chat?: ChatProof; related: string };
 
 const TOPICS = ["DELIVERY", "PRODUCT", "RETURN", "PAYMENT", "SAFETY", "LEGAL", "GENERAL"] as const;
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -50,8 +51,8 @@ export function TicketForm({
       if (related === "order") {
         if (context.orderId) form.set("orderId", context.orderId);
         if (context.lineId) form.set("lineId", context.lineId);
-        if (context.conversationId) form.set("conversationId", context.conversationId);
       }
+      if (context.chat) form.set("chat", JSON.stringify(context.chat));
       if (file) form.set("attachment", file);
       const response = await fetch("/api/support/tickets", { method: "POST", body: form });
       const result = (await response.json()) as { kind: string; code?: string; errors?: { text?: string; attachment?: string } };
@@ -105,7 +106,7 @@ export function TicketForm({
           <input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} aria-describedby="ticket-file-help" className={control} />
         </label>
         <p id="ticket-file-help" className="type-label mt-1 text-muted">{copy["form.attachmentHelp"]}</p>
-        {context.conversationId && related === "order" ? <p className="type-label mt-2 text-muted">{copy["form.chatKept"]}</p> : null}
+        {context.chat ? <p className="type-label mt-2 text-muted">{copy["form.chatKept"]}</p> : null}
         <p role="alert" className="type-body mt-3 text-error">{error}</p>
         <Button type="submit" className="mt-4" pending={working} pendingLabel={copy["form.sending"]}>{copy["form.submit"]}</Button>
       </form>

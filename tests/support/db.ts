@@ -18,6 +18,7 @@ export async function purgeShopper(db: PrismaClient, customerId: string) {
   const tickets = (await db.ticket.findMany({ where: { customerId }, select: { id: true } })).map((t) => t.id);
   await db.supportRating.deleteMany({ where: { ticketId: { in: tickets } } });
   await db.ticketAttachment.deleteMany({ where: { ticketId: { in: tickets } } });
+  await db.paymentQuestion.deleteMany({ where: { ticketId: { in: tickets } } });
   await db.ticketMessage.deleteMany({ where: { ticketId: { in: tickets } } });
   await db.ticket.deleteMany({ where: { customerId } });
   const chats = (await db.chatConversation.findMany({ where: { customerId }, select: { id: true } })).map((c) => c.id);
