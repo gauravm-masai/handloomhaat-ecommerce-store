@@ -5,6 +5,7 @@ import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { PdpReviews } from "@/components/reviews/PdpReviews";
 import { MakerPanel, ProductHeading, ProductInfo, Related } from "@/components/product/ProductSections";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { FunnelStep } from "@/components/shop/FunnelStep";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { makeTranslate } from "@/lib/translate";
@@ -63,6 +64,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      <FunnelStep step="PRODUCT_VIEW" page={product.slug} />
       <Container className="pb-12">
         <div className="flex flex-wrap items-center gap-x-6">
           <div className="py-4">

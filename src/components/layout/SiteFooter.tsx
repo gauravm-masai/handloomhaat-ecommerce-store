@@ -54,6 +54,11 @@ export async function SiteFooter() {
       </Container>
       <Container className="flex flex-wrap items-center justify-between gap-4 border-t border-gold py-4">
         <p className="type-label text-ivory">{strings.text("footer.legal", { year: new Date().getFullYear() })}</p>
+        {strings.text("footer.privacy") ? (
+          <Link href={strings.link("footer.privacy").href} className="type-label inline-flex min-h-11 items-center text-ivory underline">
+            {strings.text("footer.privacy")}
+          </Link>
+        ) : null}
         <a href="#main" className="type-label inline-flex min-h-11 items-center text-ivory underline">
           {strings.text("footer.top")}
         </a>

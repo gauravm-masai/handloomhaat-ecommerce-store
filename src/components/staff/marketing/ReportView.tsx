@@ -95,7 +95,7 @@ export function ReportView({ report: r }: { report: Report }) {
       <Totals items={[["Enrolments", r.enrolments], ["Opening points", r.openingPoints], ["Closing points (outstanding)", r.closingPoints]]} />
       <Table caption="Points activity" head={["Activity", "Net points"]} rows={r.activity.map((a) => [a.label, a.points])} empty="No activity." />
 
-      <h2 className="type-section mb-3 mt-8 text-peacock">Current membership</h2>
+      <h2 className="type-section mb-3 mt-8 text-peacock">Membership at the end of these dates</h2>
       <Totals items={r.tiers.map((t) => [`${t.tier.charAt(0)}${t.tier.slice(1).toLowerCase()} members`, t.count])} />
       <p className="type-label text-muted">Views and clicks are not tracked.</p>
     </>

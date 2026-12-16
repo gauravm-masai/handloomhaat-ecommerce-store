@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -25,6 +25,10 @@ type Props = {
 export function Shell({ user, permissions, workspaces, note, children }: Props) {
   const path = usePathname();
   const [profile, setProfile] = useState(false);
+  // The reports share their dates, so moving between them keeps the ones chosen.
+  const search = useSearchParams();
+  const dates = new URLSearchParams([...search].filter(([key]) => ["days", "from", "to"].includes(key))).toString();
+  const address = (href: string) => (dates && href.startsWith("/internal/analytics") && path.startsWith("/internal/analytics") ? `${href}?${dates}` : href);
   // One tab's address can sit inside another's, so the longest match is the open one.
   const current = workspaces
     .flatMap((w) => w.tabs)
@@ -43,7 +47,7 @@ export function Shell({ user, permissions, workspaces, note, children }: Props) 
                 {workspace.tabs.map((tab) => (
                   <li key={tab.href}>
                     <Link
-                      href={tab.href}
+                      href={address(tab.href)}
                       aria-current={tab === current ? "page" : undefined}
                       className={cn(
                         "type-label flex min-h-14 items-center gap-4 rounded-control border-l-4 px-3 font-semibold no-underline",

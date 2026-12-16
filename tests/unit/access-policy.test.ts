@@ -60,7 +60,7 @@ describe("where staff land", () => {
     expect(landingPath(new Set(["access.staff.manage"]))).toBe("/internal/access/staff");
     expect(landingPath(new Set(["catalog.view"]))).toBe("/internal/catalog/products");
     expect(landingPath(new Set(["access.staff.manage", "catalog.view"]))).toBe("/internal/access/staff");
-    expect(landingPath(new Set(["report.report.view"]))).toBe("/internal/no-access");
+    expect(landingPath(new Set(["report.metric.view"]))).toBe("/internal/no-access");
     expect(landingPath(new Set())).toBe("/internal/no-access");
   });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CartView } from "@/components/cart/CartView";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { FunnelStep } from "@/components/shop/FunnelStep";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { MAX_QUANTITY } from "@/modules/cart/config";
@@ -27,6 +28,7 @@ export default async function CartPage() {
         label={s.text("cart.crumb.label")}
         items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("cart.crumb") }]}
       />
+      <FunnelStep step="CART" />
       <CartView cart={cart} copy={s.group("cart")} max={MAX_QUANTITY} shopHref={shop.href} />
     </Container>
   );

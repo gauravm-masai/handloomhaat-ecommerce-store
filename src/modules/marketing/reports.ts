@@ -16,9 +16,20 @@ const ACTIVITY = [
 
 const validDay = (value: string | undefined): value is string => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(istDayStart(value).getTime());
 
-/** Actual orders and ledger entries only. Views and clicks are not tracked. */
-export async function getReport(actorId: string, raw: { from?: string; to?: string; campaign?: string }, now = new Date()) {
+type ReportQuery = { from?: string; to?: string; campaign?: string };
+
+/** The Marketing workspace's report. Without dates it covers this month so far. */
+export async function getReport(actorId: string, raw: ReportQuery, now = new Date()) {
   await assertPermission(actorId, "marketing.analytics.view");
+  return programmeReport(raw, now);
+}
+
+/**
+ * Campaign and programme totals, shared with the Business Owner's report so both
+ * read the same figures for the same dates. Actual orders and ledger entries only;
+ * views and clicks are not tracked. The caller checks the permission first.
+ */
+export async function programmeReport(raw: ReportQuery, now = new Date()) {
   const db = getDb();
   const today = istDate(now);
   const from = validDay(raw.from) ? raw.from : `${today.slice(0, 8)}01`;
@@ -31,7 +42,7 @@ export async function getReport(actorId: string, raw: { from?: string; to?: stri
 
   const redemptions = await db.offerRedemption.findMany({
     where: { createdAt: { gte: start, lt: end }, offer: { campaignId: campaign || { not: null } } },
-    select: { discountPaise: true, order: { select: { id: true, orderNumber: true, confirmedAt: true, items: { select: { pointsEntries: { select: { kind: true, points: true } } } } } } },
+    select: { discountPaise: true, offer: { select: { campaignId: true } }, order: { select: { id: true, orderNumber: true, confirmedAt: true, items: { select: { pointsEntries: { select: { kind: true, points: true } } } } } } },
   });
   // One row per order, however many lines or offers it has.
   const orders = new Map<string, { number: number; at: string; discountPaise: number; earned: number; redeemed: number }>();
@@ -43,11 +54,22 @@ export async function getReport(actorId: string, raw: { from?: string; to?: stri
     orders.set(r.order.id, row);
   }
 
-  const year = istYearRange(istYear(now));
+  // Per campaign, an order counts once however many lines or offers it has.
+  const perCampaign = new Map<string, { orders: Set<string>; discountPaise: number }>();
+  for (const r of redemptions) {
+    const row = perCampaign.get(r.offer.campaignId!) ?? { orders: new Set<string>(), discountPaise: 0 };
+    row.orders.add(r.order.id);
+    row.discountPaise += Number(r.discountPaise);
+    perCampaign.set(r.offer.campaignId!, row);
+  }
+
+  // Tiers as they stood at the close: that year's spend, so far, of those who had joined.
+  const close = new Date(Math.min(end.getTime(), now.getTime()));
+  const year = istYearRange(istYear(new Date(close.getTime() - 1)));
   const [enrolments, memberships, spends, opening, activity, config] = await Promise.all([
     db.membership.count({ where: { joinedAt: { gte: start, lt: end } } }),
-    db.membership.findMany({ select: { id: true } }),
-    db.pointsEntry.groupBy({ by: ["membershipId"], where: { createdAt: { gte: year.start, lt: year.end } }, _sum: { qualifyingSpendPaise: true } }),
+    db.membership.findMany({ where: { joinedAt: { lt: close } }, select: { id: true } }),
+    db.pointsEntry.groupBy({ by: ["membershipId"], where: { createdAt: { gte: year.start, lt: close < year.end ? close : year.end } }, _sum: { qualifyingSpendPaise: true } }),
     db.pointsEntry.aggregate({ where: { createdAt: { lt: start } }, _sum: { points: true } }),
     db.pointsEntry.groupBy({ by: ["kind"], where: { createdAt: { gte: start, lt: end } }, _sum: { points: true } }),
     getLoyaltyConfig(),
@@ -63,6 +85,9 @@ export async function getReport(actorId: string, raw: { from?: string; to?: stri
     invalid,
     campaigns: campaigns.map((c) => ({ id: c.id, name: c.deletedAt ? `${c.name} (deleted)` : c.name })),
     orders: list,
+    byCampaign: campaigns
+      .filter((c) => !campaign || c.id === campaign)
+      .map((c) => ({ id: c.id, name: c.deletedAt ? `${c.name} (deleted)` : c.name, orders: perCampaign.get(c.id)?.orders.size ?? 0, discountPaise: perCampaign.get(c.id)?.discountPaise ?? 0 })),
     discountPaise: list.reduce((s, o) => s + o.discountPaise, 0),
     earned: list.reduce((s, o) => s + o.earned, 0),
     enrolments,

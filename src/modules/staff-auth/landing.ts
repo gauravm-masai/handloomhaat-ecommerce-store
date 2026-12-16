@@ -54,6 +54,21 @@ export const WORKSPACES: Workspace[] = [
       { href: "/internal/finance/settings", label: "Financial settings", icon: "shield", permission: "settings.financial.change" },
     ],
   },
+  {
+    title: "Business analytics",
+    permission: ["report.dashboard.view", "report.report.view"],
+    home: "/internal/analytics",
+    tabs: [
+      { href: "/internal/analytics", label: "Overview", icon: "grid", permission: "report.dashboard.view" },
+      { href: "/internal/analytics/sales", label: "Sales & orders", icon: "tag", permission: "report.report.view" },
+      { href: "/internal/analytics/customers", label: "Customers & funnel", icon: "staff", permission: "report.report.view" },
+      { href: "/internal/analytics/products", label: "Products & crafts", icon: "box", permission: "report.report.view" },
+      { href: "/internal/analytics/artisans", label: "Artisan production", icon: "staff", permission: "report.report.view" },
+      { href: "/internal/analytics/marketing", label: "Marketing & loyalty", icon: "sparkle", permission: "report.report.view" },
+      { href: "/internal/analytics/support", label: "Customer support", icon: "agent", permission: "report.report.view" },
+      { href: "/internal/analytics/finance", label: "Payments & refunds", icon: "shield", permission: "report.report.view" },
+    ],
+  },
   // Before the catalogue, so a Marketing Manager lands on their campaigns.
   {
     title: "Marketing & loyalty",

@@ -877,3 +877,73 @@ Claude's suggestions, not yet decided:
 
 - Delete test customers and any other test data I did not provide.
 - Delete the sample offers, campaign, stories and lookbooks.
+
+## 17 Dec 2026: business analytics, Component 1 (access, reporting period and overview)
+
+Claude's suggestions, not yet decided:
+
+- An exchange replacement counts as a confirmed order worth ₹0 in booked sales, so the original sale is not counted twice.
+- Net collections count only successful payments that match their order and invoice.
+- Each headline figure opens its own page of daily figures, not a pop-up, so the server checks the permission again.
+- A custom period can be up to 366 days. Unusable dates show the last 30 days with a message.
+- Top products and the payment-method mix, from the wireframe, are on the overview.
+- Sample data (`npm run demo:analytics`) has orders, refunds and tickets, removable with `-- --remove`. Sample visits come with the funnel.
+
+## 17 Dec 2026: business analytics, Component 2 (sales and orders)
+
+Claude's suggestions, not yet decided:
+
+- Cancellations count on the day they were made. Cancelled value is the money that had been booked for those lines.
+- Fulfilment status is shown as it stood at the end of the period, from the recorded shipping steps.
+- An order with only some lines cancelled stays in its shipping status and is shown as partly cancelled.
+- Moving between the report tabs keeps the chosen dates.
+
+## 17 Dec 2026: business analytics, Component 3 (products and crafts)
+
+Claude's suggestions, not yet decided:
+
+- Checkout now saves the product's category with each order line. Orders placed before this show "Not recorded".
+- Exchange replacements are left out. Pieces cancelled later stay, as they were booked.
+- A renamed product stays one row, under the name it was last sold with.
+- Ten products to a page.
+
+## 17 Dec 2026: business analytics, Component 5 (artisan production)
+
+Claude's suggestions, not yet decided:
+
+- The report covers jobs assigned in the chosen dates. An older job that is still overdue shows only when the dates include the day it was assigned.
+- Every weaver is listed, including those with no jobs.
+- Cancelled orders are left out, as in the production queue.
+
+## 17 Dec 2026: business analytics, Component 8 (payments and refunds)
+
+Claude's suggestions, not yet decided:
+
+- "Disputed payments" are the payment enquiries Support raises with Finance, at the order total.
+- Successful payments that do not match their order and invoice are listed as exceptions and not counted as collected.
+- A refund's state at the period close is worked out from its approval time and payout tries. After a second approval, an earlier period can show it as pending review.
+
+## 17 Dec 2026: business analytics, Component 6 (marketing and loyalty)
+
+Claude's suggestions, not yet decided:
+
+- The owner's page and the Marketing workspace's Reports page use one calculation.
+- Membership tiers are now as they stood at the end of the chosen dates, on both pages, instead of today's. The current tier spend limits are used.
+- The owner sees totals only; order numbers stay in the Marketing workspace.
+
+## 17 Dec 2026: business analytics, Component 7 (customer support)
+
+Claude's suggestions, not yet decided:
+
+- Human-assisted means a person was asked for, or an executive acted before the final resolution. Everything else is AI only.
+- "Resolved" counts tickets whose final resolution falls in the dates and that were still resolved at the close.
+- The rating used is the one given for the final round.
+
+## Claude's suggestions, not yet decided: Customers and funnel (PRD-08 J03), 17 Dec 2026
+
+- A visit is counted in the dates it began, even if it runs past midnight.
+- A first-time buyer had no confirmed purchase before the chosen dates. Exchanges are not purchases.
+- The bag step is the bag page being opened.
+- The visitor cookie lasts a year. The same page reloaded within a minute is one row.
+- Staff browsing the store count as visitors, and nothing filters out bots that run scripts.
+- A new privacy notice page (/privacy, linked in the footer) describes the cookie and the visit record. Its wording needs my approval.

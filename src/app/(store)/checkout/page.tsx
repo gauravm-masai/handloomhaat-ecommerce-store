@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CheckoutForm, type SummaryLine } from "@/components/checkout/CheckoutForm";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { FunnelStep } from "@/components/shop/FunnelStep";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { stitchingSummary } from "@/modules/cart/config";
@@ -48,6 +49,7 @@ export default async function CheckoutPage() {
         ]}
       />
       <h1 className="type-page-title mb-6 text-peacock">{s.text("checkout.title")}</h1>
+      <FunnelStep step="CHECKOUT" />
       <CheckoutForm
         summary={{ lines, benefits: page.benefits, deliveryLabel: page.deliveryLabel }}
         saved={page.addresses}

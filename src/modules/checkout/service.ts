@@ -240,7 +240,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
     const promised = promisedDate(now, pricing.days);
     // Each line keeps its craft passport as bought.
     const facts = new Map(
-      (await tx.product.findMany({ where: { id: { in: pricing.lines.map((l) => l.productId) } }, select: { id: true, ...PASSPORT_SELECT } })).map((p) => [p.id, p]),
+      (await tx.product.findMany({ where: { id: { in: pricing.lines.map((l) => l.productId) } }, select: { id: true, category: { select: { name: true } }, ...PASSPORT_SELECT } })).map((p) => [p.id, p]),
     );
     const order = await tx.order.create({
       data: {
@@ -294,7 +294,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
               weave: l.weave,
               state: l.state,
               fabric: l.fabric,
-              productSnapshot: json({ sku: l.sku, colour: l.colour, size: l.size, imageKey: l.imageKey, passport: passportOf(facts.get(l.productId) ?? {}, l.weaverName) }),
+              productSnapshot: json({ sku: l.sku, colour: l.colour, size: l.size, imageKey: l.imageKey, category: facts.get(l.productId)?.category?.name, passport: passportOf(facts.get(l.productId) ?? {}, l.weaverName) }),
               // The measurements are frozen with the line, so they stay on the order whatever happens to the bag.
               configSnapshot: json({ ...l.config, measurements: input.measurements[l.cartLineId] ?? null, measurementUnit: "quarter-inch" }),
               customised,

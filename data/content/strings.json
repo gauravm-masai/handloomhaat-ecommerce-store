@@ -4830,5 +4830,42 @@
   {
     "key": "regions.error.retry",
     "text": "Try again"
+  },
+  {
+    "key": "footer.privacy",
+    "text": "Privacy notice",
+    "href": "/privacy"
+  },
+  {
+    "key": "privacy.title",
+    "text": "Privacy notice"
+  },
+  {
+    "key": "privacy.intro",
+    "text": "This is a demo store. Payment and delivery are simulated, and no real payment details are collected."
+  },
+  {
+    "key": "privacy.cookies.heading",
+    "text": "Cookies we use"
+  },
+  {
+    "key": "privacy.cookies.body",
+    "text": "A sign-in cookie keeps you signed in. A home page cookie remembers that you have visited before. A visitor cookie holds a random number for up to a year, so we can count the steps of a visit. None of them is used for advertising."
+  },
+  {
+    "key": "privacy.visits.heading",
+    "text": "What we record about a visit"
+  },
+  {
+    "key": "privacy.visits.body",
+    "text": "When a product, your bag or checkout is opened, or an order is placed, we store the step, the time and the random number from the visitor cookie. The record holds no name or email. We use it only for totals about how the store is used. You can delete or block the cookie in your browser and still shop."
+  },
+  {
+    "key": "privacy.account.heading",
+    "text": "Your account"
+  },
+  {
+    "key": "privacy.account.body",
+    "text": "If you delete your account it is closed, its email address cannot be registered again, and its data is due for deletion after 8 years. Reviews you wrote stay, shown as from a former customer."
   }
 ]
