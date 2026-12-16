@@ -39,14 +39,20 @@ export function BenefitsPanel({
   const codeMessage = rejection.code ? t(`benefit.reject.${rejection.code}`) : "";
   const winner = view.winner;
 
-  async function applyCode(event: React.FormEvent) {
+  // The panel sits inside the checkout form, so it cannot hold forms of its own.
+  // Enter in a box applies that box, and never places the order.
+  const onEnter = (act: () => void) => (event: React.KeyboardEvent) => {
+    if (event.key !== "Enter") return;
     event.preventDefault();
+    act();
+  };
+
+  async function applyCode() {
     if (busy || !draftCode.trim()) return;
     await onChange({ ...selection, code: draftCode.trim() });
   }
 
-  async function usePoints(event: React.FormEvent) {
-    event.preventDefault();
+  async function applyPoints() {
     if (busy) return;
     const n = Number(draftPoints);
     if (!draftPoints.trim() || !Number.isInteger(n) || n < 0 || n > view.pointsLimit) {
@@ -65,7 +71,7 @@ export function BenefitsPanel({
       <legend className="type-section text-peacock">{t("benefit.heading")}</legend>
       <div className="mt-4 flex flex-col gap-5">
         <div className={box}>
-          <form onSubmit={applyCode} className="flex flex-col gap-2" noValidate>
+          <div className="flex flex-col gap-2">
             <label htmlFor="offer-code" className="type-body font-semibold">
               {t("benefit.code.label")}
             </label>
@@ -74,6 +80,7 @@ export function BenefitsPanel({
                 id="offer-code"
                 value={draftCode}
                 onChange={(e) => setDraftCode(e.target.value)}
+                onKeyDown={onEnter(() => void applyCode())}
                 autoCapitalize="characters"
                 autoComplete="off"
                 maxLength={40}
@@ -81,11 +88,11 @@ export function BenefitsPanel({
                 aria-describedby="offer-code-status"
                 className={input}
               />
-              <Button type="submit" variant="secondary" pending={busy} pendingLabel={t("benefit.working")}>
+              <Button variant="secondary" pending={busy} pendingLabel={t("benefit.working")} onClick={() => void applyCode()}>
                 {t("benefit.code.apply")}
               </Button>
             </div>
-          </form>
+          </div>
           <div id="offer-code-status" role="status" aria-live="polite" className="type-label">
             {codeMessage ? <p className="font-medium text-error">{codeMessage}</p> : null}
             {view.code.state === "APPLIED" && winner ? <p className="text-peacock">{t("benefit.code.applied", { name: winner.name, amount: formatInr(winner.savingPaise) })}</p> : null}
@@ -120,7 +127,7 @@ export function BenefitsPanel({
                   <p className="type-label text-muted">
                     {t("benefit.points.available", { points: view.pointsAvailable, amount: formatInr(view.pointsAvailable * 100) })} {t("benefit.points.limit", { max: view.pointsLimit })}
                   </p>
-                  <form onSubmit={usePoints} className="flex gap-2" noValidate>
+                  <div className="flex gap-2">
                     <label htmlFor="points-use" className="sr-only">
                       {t("benefit.points.label")}
                     </label>
@@ -129,14 +136,15 @@ export function BenefitsPanel({
                       inputMode="numeric"
                       value={draftPoints}
                       onChange={(e) => setDraftPoints(e.target.value)}
+                      onKeyDown={onEnter(() => void applyPoints())}
                       aria-invalid={pointsError || rejection.points ? true : undefined}
                       aria-describedby="points-status"
                       className={input}
                     />
-                    <Button type="submit" variant="secondary" pending={busy} pendingLabel={t("benefit.working")}>
+                    <Button variant="secondary" pending={busy} pendingLabel={t("benefit.working")} onClick={() => void applyPoints()}>
                       {t("benefit.points.use")}
                     </Button>
-                  </form>
+                  </div>
                 </>
               )}
               <div id="points-status" role="status" aria-live="polite" className="type-label">

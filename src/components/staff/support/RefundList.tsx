@@ -32,7 +32,7 @@ export function RefundList({ filter, rows, total, pages }: Props) {
               <caption className="sr-only">Refund requests, newest first</caption>
               <thead className="bg-sage">
                 <tr>
-                  {["Order", "Customer", "Requested", "Confirmed", "Status"].map((h) => (
+                  {["Refund", "Customer", "Requested", "Confirmed", "Status"].map((h) => (
                     <th key={h} scope="col" className={th}>
                       {h}
                     </th>
@@ -44,8 +44,9 @@ export function RefundList({ filter, rows, total, pages }: Props) {
                   <tr key={r.id} className="border-t border-parchment">
                     <td className={td}>
                       <Link href={`/internal/support/orders/${r.orderId}`} className="block font-semibold text-action underline underline-offset-4">
-                        {r.order}
+                        {r.code} · {r.order}
                       </Link>
+                      <span className="block break-words">{r.items}</span>
                       <span className="text-muted break-words">{[r.reason, r.ticket, r.askedLabel].filter(Boolean).join(" · ")}</span>
                     </td>
                     <td className={td}>{r.customer}</td>
@@ -53,6 +54,7 @@ export function RefundList({ filter, rows, total, pages }: Props) {
                     <td className={td}>{r.confirmedPaise === null ? "Not confirmed" : formatInr(r.confirmedPaise)}</td>
                     <td className={td}>
                       <Pill>{words(r.status)}</Pill>
+                      {r.reference ? <span className="block text-muted">Payment {r.reference}</span> : null}
                     </td>
                   </tr>
                 ))}

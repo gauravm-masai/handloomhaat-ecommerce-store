@@ -139,13 +139,13 @@ describe("a mixed order", () => {
     expect(await db.mailMessage.count({ where: { recipient: { startsWith: "asha." }, template: "cancellation" } })).toBe(1);
 
     const refund = await db.refundRequest.findFirstOrThrow({ where: { orderId }, include: { lines: true } });
-    expect(refund.status).toBe("REQUESTED");
+    expect(refund.status).toBe("PENDING_REVIEW");
     expect(Number(refund.amountPaise)).toBe(paid);
     expect(refund.lines).toHaveLength(1);
 
     const t = await getTracking(asha, orderId);
     expect(t?.stage).toBe("BEING_MADE");
-    expect(t?.lines.find((l) => l.id === readyLine)).toMatchObject({ cancelled: true, refund: { status: "REQUESTED", amountPaise: paid } });
+    expect(t?.lines.find((l) => l.id === readyLine)).toMatchObject({ cancelled: true, refund: { status: "PENDING_REVIEW", amountPaise: paid } });
     expect(t?.lines.find((l) => l.id === madeLine)?.cancelled).toBe(false);
     // Cancelling a cancelled line is refused, not repeated.
     expect(await cancelLines(asha, { orderId, itemIds: [readyLine, madeLine] })).toMatchObject({ kind: "unavailable" });

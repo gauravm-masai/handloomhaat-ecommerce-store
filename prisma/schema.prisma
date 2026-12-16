@@ -1096,6 +1096,7 @@ model RefundRequest {
   reviewer      StaffUser?      @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
   lines         RefundLine[]
   attempts      RefundAttempt[]
+  questions     RefundQuestion[]
 
   @@index([status, createdAt])
   @@index([orderId])
@@ -1120,6 +1121,24 @@ model RefundLine {
   @@unique([refundRequestId, orderItemId])
   @@index([orderItemId])
   @@map("refund_line")
+}
+
+// A clarification Finance asks Customer Support before deciding a refund.
+model RefundQuestion {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  refundRequestId String    @map("refund_request_id") @db.Uuid
+  question        String
+  askedById       String    @map("asked_by_id") @db.Uuid
+  askedAt         DateTime  @default(now()) @map("asked_at") @db.Timestamptz(3)
+  answer          String?
+  answeredById    String?   @map("answered_by_id") @db.Uuid
+  answeredAt      DateTime? @map("answered_at") @db.Timestamptz(3)
+
+  refundRequest RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Restrict)
+
+  @@index([refundRequestId])
+  @@index([answeredAt, askedAt])
+  @@map("refund_question")
 }
 
 model RefundAttempt {

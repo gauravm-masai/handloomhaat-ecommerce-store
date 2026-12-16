@@ -117,7 +117,8 @@ describe("checkout", () => {
     expect(await db.order.count({ where: { customerId: anna } })).toBe(1);
     expect(await db.invoice.count({ where: { orderId } })).toBe(1);
     expect(await db.mailMessage.count({ where: { eventKey: `order-confirmation:${orderId}` } })).toBe(1);
-    expect(await db.orderEvent.count({ where: { orderId } })).toBe(1);
+    const types = (await db.orderEvent.findMany({ where: { orderId }, select: { type: true } })).map((e) => e.type).sort();
+    expect(types).toEqual(["INVOICE_ISSUED", "PAYMENT_VERIFIED", "PLACED"]);
   });
 
   it("saves the order with frozen lines, the measurements and an invoice that adds up", async () => {

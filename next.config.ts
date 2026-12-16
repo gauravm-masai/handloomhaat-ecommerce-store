@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
       ? [{ protocol: "https", hostname: storageHost.hostname, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  // The header's Search opens the catalogue, which has the search box; "Sarees" opens its category.
+  redirects: async () => [
+    { source: "/search", destination: "/products", permanent: false },
+    { source: "/sarees", destination: "/products?category=sarees", permanent: false },
+  ],
   // CLAUDE.md holds the agent rules; stop `next dev` writing AGENTS.md.
   agentRules: false,
   experimental: { agentUpgrade: false },

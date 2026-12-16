@@ -275,10 +275,23 @@ export async function restoreForCancelled(tx: Db, orderId: string, itemIds: stri
 }
 
 /**
+ * A replacement was paid for by the piece it replaced, so its points and gift
+ * coupon sit on that original line. Returns the line that was actually paid for.
+ */
+export async function paidLine(tx: Db, itemId: string): Promise<{ id: string; orderId: string }> {
+  let line = await tx.orderItem.findUniqueOrThrow({ where: { id: itemId }, select: { id: true, orderId: true } });
+  for (let hop = 0; hop < 10; hop++) {
+    const link = await tx.exchangeLink.findFirst({ where: { replacementOrderId: line.orderId }, select: { originalOrderItem: { select: { id: true, orderId: true } } } });
+    if (!link) break;
+    line = link.originalOrderItem;
+  }
+  return line;
+}
+
+/**
  * For a completed refund of a delivered line: takes back the points and tier
  * spend that line earned, once. If those points are already spent the lot goes
- * negative, which is carried as a shortfall against later earnings. Finance's
- * refund flow calls this when it is built; nothing calls it yet.
+ * negative, which is carried as a shortfall against later earnings.
  */
 export async function reverseEarnings(tx: Db, orderItemId: string, refundKey: string, now: Date): Promise<void> {
   const earned = await tx.pointsEntry.findUnique({ where: { eventKey: `earn:${orderItemId}` }, select: { id: true, membershipId: true, points: true, qualifyingSpendPaise: true } });

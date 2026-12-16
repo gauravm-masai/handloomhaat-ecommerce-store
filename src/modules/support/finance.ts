@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { assertPermission, audit } from "@/modules/access/guard";
 import { orderLabel } from "@/modules/checkout/service";
+import { prepareRefund } from "@/modules/finance/prepare";
 import { collectedPaise, requestCode } from "@/modules/returns/rules";
 import { ticketCode } from "./rules";
 
@@ -149,6 +150,7 @@ export async function requestRefund(actorId: string, ticketId: string, raw: unkn
       },
       select: { id: true },
     });
+    await prepareRefund(tx, refund.id);
     const said = `A refund of ${formatInr(line.remainingPaise)} for ${line.name} has been requested and is waiting for Finance.`;
     await addEntry(tx, ticketId, { kind: "MESSAGE", authorId: actorId, body: said });
     await tx.orderEvent.create({ data: { orderId: ticket.orderId, eventKey: `refund:${refund.id}:requested`, type: "REFUND_REQUESTED", actorKind: "STAFF", actorId, data: { refundRequestId: refund.id } } });
@@ -197,31 +199,6 @@ export async function answerPaymentQuestion(actorId: string, questionId: string,
     await audit(tx, actorId, { action: "finance.payment.answer", target: `ticket:${question.ticketId}`, after: { confirmed } });
     return { ok: true };
   });
-}
-
-/** Questions for Finance, open ones first. Finance sees the order, its payments and the question, never the chat. */
-export async function listPaymentQuestions(actorId: string) {
-  await assertPermission(actorId, ADVISE);
-  const db = getDb();
-  const include = { ticket: { select: { ticketNumber: true, subject: true, category: true, priority: true } }, order: { select: { orderNumber: true, totalPaise: true } } };
-  const [open, answered] = await Promise.all([
-    db.paymentQuestion.findMany({ where: { answeredAt: null }, orderBy: [{ askedAt: "asc" }, { id: "asc" }], take: 50, include }),
-    db.paymentQuestion.findMany({ where: { answeredAt: { not: null } }, orderBy: { answeredAt: "desc" }, take: 20, include }),
-  ]);
-  const view = async (q: (typeof open)[number]) => ({
-    id: q.id,
-    ticket: ticketCode(q.ticket.ticketNumber),
-    subject: q.ticket.subject,
-    category: q.ticket.category,
-    priority: q.ticket.priority,
-    order: orderLabel(q.order.orderNumber),
-    totalPaise: Number(q.order.totalPaise),
-    question: q.question,
-    askedLabel: when(q.askedAt),
-    payments: await paymentsFor(db, q.orderId),
-    answer: q.answeredAt ? { confirmed: q.confirmed === true, reason: q.reason ?? "", atLabel: when(q.answeredAt) } : null,
-  });
-  return { open: await Promise.all(open.map(view)), answered: await Promise.all(answered.map(view)) };
 }
 
 /** What a ticket's owner can do with Finance: its payments, questions so far and each line's refund position. */

@@ -35,12 +35,17 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     l.refund
       ? {
           title: s.text(`after.refund.${l.refund.status}`),
-          body:
+          body: [
             l.refund.status === "COMPLETED"
               ? s.text("after.refund.completed", { amount: formatInr(l.refund.amountPaise), method })
               : l.refund.status === "DECLINED"
                 ? s.text("after.refund.declined")
                 : s.text("after.refund.expected", { amount: formatInr(l.refund.amountPaise), method }),
+            s.text("after.refund.code", { code: l.refund.code }),
+            l.refund.status === "COMPLETED" && l.refund.reference ? s.text("after.refund.reference", { reference: l.refund.reference }) : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
         }
       : null;
 

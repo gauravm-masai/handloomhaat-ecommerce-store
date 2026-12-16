@@ -1,7 +1,11 @@
 import "server-only";
+import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
-import { lineConfigSchema } from "@/modules/cart/config";
+import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
+import { addressSchema } from "@/modules/checkout/contracts";
+import { issueInvoice } from "@/modules/finance/invoice";
+import { prepareRefund } from "@/modules/finance/prepare";
 import { orderLabel } from "@/modules/checkout/service";
 import { getPackingWaitMs, getShippingStepMs } from "@/modules/fulfilment/settings";
 import { STEP_MS } from "@/modules/fulfilment/rules";
@@ -40,6 +44,7 @@ export async function advanceReturn(returnId: string, now: Date = new Date()): P
     let status = ret.status;
     let due = ret.nextDueAt;
     let taken = 0;
+    let refundId: string | null = null;
     const code = requestCode(ret.id);
     const mail = (key: string, subject: string, body: string) =>
       tx.mailMessage.createMany({ data: [{ eventKey: `${key}:${ret.id}`, recipient: ret.orderItem.order.customer.email, template: key, subject, body }], skipDuplicates: true });
@@ -74,6 +79,7 @@ export async function advanceReturn(returnId: string, now: Date = new Date()): P
             select: { id: true },
           });
           await mail("return-refund-requested", `Refund requested for return ${code}`, `A refund of ${Number(collected) / 100} rupees has been requested and is waiting for Finance. Request ${refund.id}.`);
+          refundId = refund.id;
           status = "ACCEPTED";
         } else {
           const replacement = await placeReplacement(tx, ret, due, policy, wait, step);
@@ -85,6 +91,8 @@ export async function advanceReturn(returnId: string, now: Date = new Date()): P
       taken++;
     }
     if (taken > 0) await tx.returnRequest.update({ where: { id: returnId }, data: { status, nextDueAt: due } });
+    // After the status is saved: only a received return is evidence for a refund.
+    if (refundId) await prepareRefund(tx, refundId, now);
     return taken;
   });
 }
@@ -154,7 +162,62 @@ async function placeReplacement(tx: Prisma.TransactionClient, ret: ReturnWithOrd
     data: { originalOrderItemId: item.id, returnRequestId: ret.id, checkoutAttemptId: attempt.id, replacementOrderId: order.id, requestKey: `exchange:${ret.id}`, unitOrdinals: ret.unitOrdinals, creditPaise: collectedPaise(item) },
   });
   await tx.orderEvent.create({ data: { orderId: order.id, eventKey: `order:${order.id}:placed`, type: "PLACED", actorKind: "AI_AGENT", occurredAt: at, data: { exchangeFor: ret.id } } });
+  await invoiceReplacement(tx, order, original, item, at);
   return order;
+}
+
+const exchangeAddresses = z.object({ delivery: addressSchema, billing: addressSchema.nullable() });
+
+/** A replacement has nothing to pay, so its invoice is for ₹0 and shows the exchange credit that covers it. */
+async function invoiceReplacement(
+  tx: Prisma.TransactionClient,
+  order: { id: string; orderNumber: number },
+  original: ReturnWithOrder["orderItem"]["order"],
+  item: ReturnWithOrder["orderItem"],
+  at: Date,
+): Promise<void> {
+  const addresses = exchangeAddresses.parse(original.addressSnapshot);
+  const { gstBps } = z.object({ gstBps: z.number() }).parse(original.policySnapshot);
+  const config = lineConfigSchema.safeParse(item.configSnapshot);
+  const product = z.object({ colour: z.string(), size: z.string() }).safeParse(item.productSnapshot);
+  const gross = Number(item.unitPricePaise) * item.quantity + Number(item.stitchingPaise + item.colourPaise);
+  const discount = Number(item.discountPaise);
+  const none = { pointsPaise: 0, couponPaise: 0 };
+
+  await issueInvoice(tx, {
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    at,
+    taxPaise: Number(item.taxPaise),
+    totalPaise: 0,
+    snapshot: json({
+      orderNumber: orderLabel(order.orderNumber),
+      billTo: addresses.billing ?? addresses.delivery,
+      shipTo: addresses.delivery,
+      gstBps,
+      payment: null,
+      totals: { grossPaise: gross, discountPaise: discount, offerName: null, offerCode: null, ...none, pointsUsed: 0, exchangeCreditPaise: gross - discount, taxBasePaise: gross - discount, payablePaise: 0 },
+      lines: [
+        {
+          name: item.productName,
+          weaverName: item.weaverName,
+          colour: product.success ? product.data.colour : "",
+          size: product.success ? product.data.size : "",
+          stitching: config.success ? stitchingSummary(config.data.stitching) : "",
+          customColour: config.success ? config.data.customColour : null,
+          quantity: item.quantity,
+          unitBasePaise: Number(item.unitPricePaise),
+          stitchingPaise: Number(item.stitchingPaise),
+          colourPaise: Number(item.colourPaise),
+          totalPaise: gross,
+          discountPaise: discount,
+          ...none,
+          paidPaise: 0,
+          taxPaise: Number(item.taxPaise),
+        },
+      ],
+    }),
+  });
 }
 
 /** The shopper's returns that are due now. Used when they open their pages, so the page is never behind. */

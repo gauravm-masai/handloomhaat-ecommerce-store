@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { advanceOrder } from "@/modules/fulfilment/service";
-import { restoreForCancelled } from "@/modules/loyalty/service";
+import { prepareRefund } from "@/modules/finance/prepare";
+import { paidLine, restoreForCancelled } from "@/modules/loyalty/service";
 import { collectedPaise } from "./rules";
 import { cancelBlock, type ShippingStatus } from "@/modules/fulfilment/rules";
 
@@ -83,8 +84,16 @@ export async function cancelLines(customerId: string, raw: unknown, now: Date = 
       });
     }
 
+    // The lines are now confirmed cancelled, so the AI Finance Agent can prepare the amount for Finance.
+    await prepareRefund(tx, refund.id, now);
+
     // Points and gift coupon the lines used go back, once. Offer use stays counted: the offer was used on a confirmed order.
     await restoreForCancelled(tx, orderId, lines.map((l) => l.id), now);
+    // A cancelled replacement gives back what paid for the piece it replaced.
+    for (const line of lines) {
+      const paid = await paidLine(tx, line.id);
+      if (paid.id !== line.id) await restoreForCancelled(tx, paid.orderId, [paid.id], now);
+    }
 
     // The order is cancelled only when no line is left to ship.
     const stillActive = order.items.some((i) => !itemIds.includes(i.id) && i.cancelledQuantity < i.quantity);

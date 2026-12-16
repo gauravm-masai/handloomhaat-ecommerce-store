@@ -4,3 +4,4 @@ export const CATEGORY = { GENERAL: "General", PRODUCT: "Product", DELIVERY: "Del
 /** "PENDING_REVIEW" → "Pending review". */
 export const words = (value: string) => value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, " ");
 export const STAGE = { PLACED: "Placed", BEING_MADE: "Being made", READY: "Ready", PACKING: "Packing", PACKED: "Packed", SHIPPED: "Shipped", DELIVERED: "Delivered", CANCELLED: "Cancelled" } as const;
+export const METHOD = { UPI: "UPI", CARD: "Card", NET_BANKING: "Net banking" } as const;

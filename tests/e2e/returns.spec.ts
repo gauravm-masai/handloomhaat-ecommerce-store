@@ -27,13 +27,13 @@ async function deliveredOrders(email: string) {
   });
   const address = { recipientName: "Asha Rao", phone: "9876543210", line1: "12 Park Road", line2: "", city: "Pune", state: "Maharashtra", pincode: "411001" };
   const place = async (daysAgo: number) => {
-    const attempt = await db.checkoutAttempt.create({ data: { customerId: customer.id, cartVersion: BigInt(daysAgo), quoteHash: `${tag}-${daysAgo}`, quoteJson: {}, status: "CONFIRMED" } });
+    const attempt = await db.checkoutAttempt.create({ data: { customerId: customer.id, cartVersion: BigInt(daysAgo), quoteHash: `${tag}-${daysAgo}`, quoteJson: {}, status: "CONFIRMED", payments: { create: { reference: `e2e-pay-${tag}-${daysAgo}`, method: "UPI", amountPaise: 1_200_000n, outcome: "SUCCESS" } } } });
     const when = new Date(Date.now() - daysAgo * 86_400_000);
     const order = await db.order.create({
       data: {
         customerId: customer.id, checkoutAttemptId: attempt.id, status: "DELIVERED", confirmedAt: new Date(when.getTime() - 3_600_000), addressSnapshot: { delivery: address, billing: null }, policySnapshot: { gstBps: 1800 },
         promisedDate: when, totalPaise: 1_200_000n,
-        items: { create: { lineNumber: 1, productId: product.id, sourceVariantId: product.variants[0].id, weaverId: weaver.id, productName: "Returns test saree", weaverName: "Test Weaver", weave: "Kanjeevaram", state: "Tamil Nadu", fabric: "Silk", productSnapshot: { sku: product.variants[0].sku, colour: "Maroon", size: "", imageKey: null }, configSnapshot: { stitching: null, customColour: null }, quantity: 1, unitPricePaise: 1_200_000n, paidPaise: 1_200_000n, unitAllocations: [{}] } },
+        items: { create: { lineNumber: 1, productId: product.id, sourceVariantId: product.variants[0].id, weaverId: weaver.id, productName: "Returns test saree", weaverName: "Test Weaver", weave: "Kanjeevaram", state: "Tamil Nadu", fabric: "Silk", productSnapshot: { sku: product.variants[0].sku, colour: "Maroon", size: "", imageKey: null }, configSnapshot: { stitching: null, customColour: null }, quantity: 1, unitPricePaise: 1_200_000n, paidPaise: 1_200_000n, unitAllocations: [{ basePaise: 1_200_000, stitchingPaise: 0, colourPaise: 0, discountPaise: 0, pointsPaise: 0, couponPaise: 0 }] } },
         events: { create: { eventKey: `e2e-delivered-${tag}-${daysAgo}`, type: "DELIVERED", actorKind: "SYSTEM", occurredAt: when } },
       },
     });
@@ -132,6 +132,8 @@ test("a late claim waits for a support executive, who sees the order and approve
   const email = await registerShopper(page);
   made.push(email);
   const { old, customerId } = await deliveredOrders(email);
+  // Runs after the shopper's records are gone, also when the test fails.
+  cleanup.push(() => purgeStaff(db, marker));
 
   await page.goto("/returns");
   await page.getByRole("button", { name: "Ask for a review" }).click();
@@ -175,7 +177,6 @@ test("a late claim waits for a support executive, who sees the order and approve
   await expect(page.getByRole("heading", { level: 4, name: "Waiting for support review" })).toHaveCount(0);
   await staff.close();
   await db.ticket.updateMany({ where: { customerId }, data: { ownerId: null } });
-  await purgeStaff(db, marker);
 });
 
 test("support asks Finance about a payment and requests a refund it cannot approve", async ({ page, browser }, info) => {
@@ -215,6 +216,8 @@ test("support asks Finance about a payment and requests a refund it cannot appro
   await expect(support).toHaveURL(/\/internal\/support\/tickets$/);
   await support.getByLabel("Search ticket, order, customer or subject").fill(marker);
   await support.getByRole("button", { name: "Apply" }).click();
+  // Wait for the filtered page, or its late arrival undoes the next click.
+  await expect(support).toHaveURL(new RegExp(marker));
   await support.getByRole("link", { name: `Money not back ${marker}` }).click();
   await support.getByRole("button", { name: "Take this ticket" }).click();
   await support.getByLabel("Question for Finance").fill(`Was it captured ${marker}`);
@@ -222,7 +225,8 @@ test("support asks Finance about a payment and requests a refund it cannot appro
   await expect(support.getByText(/Waiting for Finance since/)).toBeVisible();
 
   const finance = await staffMember("farah", "finance_manager");
-  await expect(finance).toHaveURL(/\/internal\/finance\/questions$/);
+  await expect(finance).toHaveURL(/\/internal\/finance\/refunds$/);
+  await finance.getByRole("link", { name: "Payment enquiries" }).click();
   await expect(finance.getByText(`Was it captured ${marker}`)).toBeVisible();
   // Finance never sees the conversation.
   await expect(finance.getByRole("link", { name: "Support queue" })).toHaveCount(0);
@@ -231,19 +235,60 @@ test("support asks Finance about a payment and requests a refund it cannot appro
   const card = finance.locator("div.flex-col", { hasText: `Was it captured ${marker}` }).last();
   await card.getByRole("button", { name: "Not confirmed" }).click();
   await expect(finance.getByText("Payment not confirmed: No capture on record")).toBeVisible();
+  // The finding is found again by its ticket, among the answered ones.
+  await finance.getByLabel("Search ticket, order, payment or customer").fill(`T-${String(code).padStart(6, "0")}`);
+  await finance.getByLabel("Status").selectOption("ANSWERED");
+  await finance.getByRole("button", { name: "Apply" }).click();
+  await expect(finance).toHaveURL(/state=ANSWERED/);
+  await expect(finance.getByText("1 enquiry · page 1 of 1")).toBeVisible();
   await noOverflow(finance);
 
   await support.reload();
   await expect(support.getByText("Payment not confirmed. No capture on record", { exact: true })).toBeVisible();
   await support.getByLabel("Reason for refunding Returns test saree").fill("Cancelled and not refunded");
   await support.getByRole("button", { name: "Request ₹12,000" }).click();
-  await expect(support.getByText("Refund request on record: Requested")).toBeVisible();
+  await expect(support.getByText("Refund request on record: Pending review")).toBeVisible();
   await noOverflow(support);
   await support.getByRole("link", { name: "Refunds", exact: true }).click();
   await expect(support.getByRole("heading", { level: 1, name: "Refunds" })).toBeVisible();
   await expect(support.getByText("Cancelled and not refunded", { exact: false })).toBeVisible();
   await expect(support.getByRole("button", { name: /approve|process/i })).toHaveCount(0);
   await noOverflow(support);
+
+  // Finance asks Support, and cannot approve until the answer is back.
+  const refund = await db.refundRequest.findFirstOrThrow({ where: { order: { customerId } }, select: { id: true } });
+  const refundCode = `RF-${refund.id.slice(0, 8).toUpperCase()}`;
+  await finance.goto(`/internal/finance/refunds/${refund.id}`);
+  const note = finance.getByLabel(/Private note/);
+  await note.fill(`Was the line packed ${marker}`);
+  await finance.getByRole("button", { name: "Ask Support" }).click();
+  await expect(finance.getByText("Approval is held until Customer Support answers.")).toBeVisible();
+  await expect(finance.getByRole("button", { name: "Approve refund" })).toBeDisabled();
+  await support.reload();
+  await support.getByLabel(`Answer for ${refundCode}`).fill("It was never packed");
+  await support.locator("div.flex-col", { hasText: `Was the line packed ${marker}` }).last().getByRole("button", { name: "Send answer" }).click();
+  await expect(support.getByText(`Was the line packed ${marker}`)).toHaveCount(0);
+
+  // Approve, fail the payout, approve again and succeed.
+  await finance.reload();
+  await expect(finance.getByText("It was never packed")).toBeVisible();
+  await note.fill("Cancellation confirmed");
+  await finance.getByRole("button", { name: "Approve refund" }).click();
+  await expect(finance.getByRole("heading", { name: "Payment simulator" })).toBeVisible();
+  await noOverflow(finance);
+  await finance.getByRole("button", { name: "Simulate failure" }).click();
+  await expect(finance.getByText(/The last payout failed/)).toBeVisible();
+  await note.fill("Retry");
+  await finance.getByRole("button", { name: "Approve refund" }).click();
+  await finance.getByRole("button", { name: "Simulate success" }).click();
+  await expect(finance.getByRole("heading", { name: /Payment simulator|Decision/ })).toHaveCount(0);
+  await expect(finance.getByText(/Payout REV-.*-2 · Success/)).toBeVisible();
+  await noOverflow(finance);
+
+  await page.goto(`/orders/${recent}`);
+  await expect(page.getByText(`Refund reference ${refundCode}.`, { exact: false })).toBeVisible();
+  await expect(page.getByText(/Payment reference REV-.*-2\./)).toBeVisible();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 
   await support.close();
   await finance.close();

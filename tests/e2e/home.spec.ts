@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { testDb } from "../support/db";
 
@@ -41,10 +42,12 @@ test("hero can be stepped, paused and played from the keyboard", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
-test("a change made in the database shows in a brand new browser on its next load", async ({ browser }) => {
+test("a change made in the database shows in a brand new browser on its next load", async ({ browser }, info) => {
+  // It edits wording every visitor reads, so it runs once: two at a time would restore each other's edit.
+  test.skip(info.project.name !== "desktop", "desktop only");
   const db = testDb();
-  const before = await db.uiString.findUniqueOrThrow({ where: { key: "home.shop.heading" } });
-  const edited = `${before.text} (edited)`;
+  const seeded = (JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string; text: string }[]).find((s) => s.key === "home.shop.heading")!.text;
+  const edited = `${seeded} (edited)`;
   try {
     await db.uiString.update({ where: { key: "home.shop.heading" }, data: { text: edited } });
     const context = await browser.newContext();
@@ -53,7 +56,7 @@ test("a change made in the database shows in a brand new browser on its next loa
     await expect(page.getByRole("heading", { level: 2, name: edited })).toBeVisible();
     await context.close();
   } finally {
-    await db.uiString.update({ where: { key: "home.shop.heading" }, data: { text: before.text } });
+    await db.uiString.update({ where: { key: "home.shop.heading" }, data: { text: seeded } });
   }
 });
 
@@ -106,9 +109,13 @@ test("the header never makes the page scroll sideways at desktop widths", async 
     await page.setViewportSize({ width, height: 800 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${width}px` }).toBeLessThanOrEqual(0);
     const header = page.locator("header").first();
-    await expect(header.getByRole("link", { name: "Ask a stylist" })).toBeVisible();
     await expect(header.getByRole("link", { name: /bag/i })).toBeVisible();
-    await expect(width < 1280 ? header.locator("summary") : header.getByRole("link", { name: "Offers" })).toBeVisible();
+    await expect(width < 1280 ? header.locator("summary").first() : header.getByRole("button", { name: "More" })).toBeVisible();
+    // No menu label wraps: every control in the row is one line tall.
+    if (width >= 1280) {
+      const tallest = await header.getByRole("navigation").locator("ul > li > *").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().height)));
+      expect(tallest, `${width}px`).toBeLessThanOrEqual(48);
+    }
   }
 });
 

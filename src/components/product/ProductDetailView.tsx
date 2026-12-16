@@ -104,7 +104,7 @@ export function ProductDetailView({
   const colourIds = new Set(variants.filter((v) => v.colour === colour).map((v) => v.id));
   const mine = product.images.filter((i) => i.variantId && colourIds.has(i.variantId));
   const shared = product.images.filter((i) => i.variantId === null);
-  const gallery = [...mine, ...shared].map((i) => ({ url: i.url, alt: i.alt }));
+  const gallery = [...mine, ...shared];
 
   /** Ask the server for the price of this exact configuration. Only the newest answer is kept. */
   async function ask(next: { sku: string; stitching: boolean; custom: boolean; pin: string }) {

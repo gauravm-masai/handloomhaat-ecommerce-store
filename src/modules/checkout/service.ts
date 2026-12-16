@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
+import { flagPayment, issueInvoice, recordVerification } from "@/modules/finance/invoice";
 import { mediaUrl } from "@/modules/content/media";
 import { thumbnailSrcSet } from "@/modules/storefront/picture";
 import { getGstBps, getPolicy } from "@/modules/pricing/policy";
@@ -178,7 +179,6 @@ export type Confirmation =
 
 /** Order numbers are shown as HH-000123 and invoices as INV-2026-000123. */
 export const orderLabel = (n: number) => `HH-${String(n).padStart(6, "0")}`;
-const invoiceLabel = (year: number, n: number) => `INV-${year}-${String(n).padStart(6, "0")}`;
 
 /**
  * Pays for a reviewed attempt. In one transaction, with the shopper's row held:
@@ -209,7 +209,10 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
     if (earlier) {
       // The same reference may only repeat the same payment; its recorded result is returned.
       const same = earlier.checkoutAttemptId === attempt.id && earlier.method === method && earlier.outcome === outcome;
-      return same && earlier.outcome === "FAILURE" ? { kind: "failed", reference } : { kind: "invalid" };
+      if (same) return earlier.outcome === "FAILURE" ? { kind: "failed", reference } : { kind: "invalid" };
+      // Returned, not thrown, so the flag is kept.
+      await flagPayment(tx, earlier.id, "This reference was sent again for a different payment, which was refused");
+      return { kind: "invalid" };
     }
 
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: customerId }, select: { cartVersion: true, email: true } });
@@ -327,52 +330,50 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
     if (benefits.giftCouponId) await spendGiftCoupon(tx, benefits.giftCouponId, order.id, benefits.couponPaise);
 
     const billTo = input.billing ?? input.delivery;
-    const number = invoiceLabel(Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }).format(now)), order.orderNumber);
-    await tx.invoice.create({
-      data: {
-        orderId: order.id,
-        invoiceNumber: number,
-        taxPaise: BigInt(pricing.taxPaise),
-        totalPaise: BigInt(pricing.payablePaise),
-        issuedAt: now,
-        snapshot: json({
-          orderNumber: orderLabel(order.orderNumber),
-          billTo,
-          shipTo: input.delivery,
-          gstBps: pricing.gstBps,
-          payment: owes ? { method, reference } : null,
-          // The invoice shows tax on the amount after the offer; points and the gift coupon only change how it was paid.
-          totals: {
-            grossPaise: pricing.grossPaise,
-            discountPaise: benefits.discountPaise,
-            offerName: benefits.winner?.name ?? null,
-            offerCode: benefits.winner?.code ?? null,
-            pointsPaise: benefits.pointsPaise,
-            pointsUsed: benefits.pointsUsed,
-            couponPaise: benefits.couponPaise,
-            taxBasePaise: pricing.grossPaise - benefits.discountPaise,
-            payablePaise: pricing.payablePaise,
-          },
-          lines: pricing.lines.map((l) => ({
-            name: l.name,
-            weaverName: l.weaverName,
-            colour: l.colour,
-            size: l.size,
-            stitching: stitchingSummary(l.config.stitching),
-            customColour: l.config.customColour,
-            quantity: l.quantity,
-            unitBasePaise: l.unitBasePaise,
-            stitchingPaise: l.stitchingPaise,
-            colourPaise: l.colourPaise,
-            totalPaise: l.totalPaise,
-            discountPaise: l.discountPaise,
-            pointsPaise: l.pointsPaise,
-            couponPaise: l.couponPaise,
-            paidPaise: l.paidPaise,
-            taxPaise: l.taxPaise,
-          })),
-        }),
-      },
+    if (owes) await recordVerification(tx, { orderId: order.id, reference, amountPaise: pricing.payablePaise, at: now });
+    const number = await issueInvoice(tx, {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      at: now,
+      taxPaise: pricing.taxPaise,
+      totalPaise: pricing.payablePaise,
+      snapshot: json({
+        orderNumber: orderLabel(order.orderNumber),
+        billTo,
+        shipTo: input.delivery,
+        gstBps: pricing.gstBps,
+        payment: owes ? { method, reference } : null,
+        // The invoice shows tax on the amount after the offer; points and the gift coupon only change how it was paid.
+        totals: {
+          grossPaise: pricing.grossPaise,
+          discountPaise: benefits.discountPaise,
+          offerName: benefits.winner?.name ?? null,
+          offerCode: benefits.winner?.code ?? null,
+          pointsPaise: benefits.pointsPaise,
+          pointsUsed: benefits.pointsUsed,
+          couponPaise: benefits.couponPaise,
+          taxBasePaise: pricing.grossPaise - benefits.discountPaise,
+          payablePaise: pricing.payablePaise,
+        },
+        lines: pricing.lines.map((l) => ({
+          name: l.name,
+          weaverName: l.weaverName,
+          colour: l.colour,
+          size: l.size,
+          stitching: stitchingSummary(l.config.stitching),
+          customColour: l.config.customColour,
+          quantity: l.quantity,
+          unitBasePaise: l.unitBasePaise,
+          stitchingPaise: l.stitchingPaise,
+          colourPaise: l.colourPaise,
+          totalPaise: l.totalPaise,
+          discountPaise: l.discountPaise,
+          pointsPaise: l.pointsPaise,
+          couponPaise: l.couponPaise,
+          paidPaise: l.paidPaise,
+          taxPaise: l.taxPaise,
+        })),
+      }),
     });
     await tx.orderEvent.create({
       data: { orderId: order.id, eventKey: `order:${order.id}:placed`, type: "PLACED", actorKind: "CUSTOMER", actorId: customerId, data: json({ totalPaise: pricing.payablePaise }) },
@@ -528,6 +529,8 @@ const invoiceSnapshot = z.object({
     pointsPaise: z.number(),
     pointsUsed: z.number(),
     couponPaise: z.number(),
+    // Only on a replacement order: what was paid for the piece it replaces.
+    exchangeCreditPaise: z.number().default(0),
     taxBasePaise: z.number(),
     payablePaise: z.number(),
   }),
@@ -562,8 +565,13 @@ export type InvoiceView = z.infer<typeof invoiceSnapshot> & { invoiceNumber: str
 export async function getInvoice(customerId: string, orderId: string): Promise<InvoiceView | null> {
   if (!z.uuid().safeParse(orderId).success) return null;
   const row = await getDb().invoice.findFirst({ where: { orderId, order: { customerId } } });
-  const snapshot = row ? invoiceSnapshot.safeParse(row.snapshot) : null;
-  if (!row || !snapshot?.success) return null;
+  return row ? invoiceView(row) : null;
+}
+
+/** A saved invoice as it is shown. The caller has already decided who may see it. Null if the saved record is unreadable. */
+export function invoiceView(row: { snapshot: unknown; invoiceNumber: string; issuedAt: Date; totalPaise: bigint; taxPaise: bigint }): InvoiceView | null {
+  const snapshot = invoiceSnapshot.safeParse(row.snapshot);
+  if (!snapshot.success) return null;
   return {
     ...snapshot.data,
     invoiceNumber: row.invoiceNumber,

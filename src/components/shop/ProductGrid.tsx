@@ -16,6 +16,7 @@ type GridCopy = {
 export function ProductGrid({ cards, copy, moreHref }: { cards: ListingCard[]; copy: GridCopy; moreHref: string | null }) {
   return (
     <>
+      <h2 className="sr-only">{copy.results}</h2>
       <ul aria-label={copy.results} className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-6">
         {cards.map((card) => (
           <li key={card.id}>

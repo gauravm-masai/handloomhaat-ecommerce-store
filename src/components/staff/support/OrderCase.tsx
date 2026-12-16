@@ -84,7 +84,7 @@ export function OrderCase({ order, canDecide }: { order: StaffOrder; canDecide: 
             <ul className="type-label flex flex-col gap-1">
               {order.events.map((e) => (
                 <li key={e.id}>
-                  {e.atLabel} · {words(e.type)} · {e.by === "AI_AGENT" ? "AI support agent" : words(e.by)}
+                  {e.atLabel} · {words(e.type)} · {e.by !== "AI_AGENT" ? words(e.by) : ["PAYMENT_VERIFIED", "INVOICE_ISSUED", "REFUND_PREPARED"].includes(e.type) ? "AI finance agent" : "AI support agent"}
                 </li>
               ))}
             </ul>

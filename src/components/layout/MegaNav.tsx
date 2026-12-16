@@ -7,9 +7,12 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import type { NavEntry } from "@/modules/content/nav";
 
-const linkClass = "type-body rounded-control px-2 py-2 font-medium text-peacock no-underline hover:underline";
-// The full row is tight below 1440px, so its links sit closer there.
-const rowPadding = "max-[90rem]:px-1";
+const linkClass = "type-body rounded-control px-2 py-2 font-medium whitespace-nowrap text-peacock no-underline hover:underline";
+// The full row is tight below 1440px, so its links are smaller and sit closer there.
+const rowPadding = "max-[90rem]:px-1 max-[90rem]:text-sm";
+
+// Not part of the approved menu order, so they sit under "More" instead of crowding the row.
+const IN_MORE = ["/membership", "/offers"];
 
 /**
  * Centred navigation with column menus. A menu opens on hover, click, Enter or
@@ -20,17 +23,30 @@ export function MegaNav({
   entries,
   label,
   menuLabel,
+  moreLabel,
+  browseLabel,
   phoneLinks,
 }: {
   entries: NavEntry[];
   label: string;
   menuLabel: string;
+  moreLabel: string;
+  browseLabel: string;
   /** Header actions that leave the row on a phone and appear in the menu instead. */
   phoneLinks: { label: string; href: string }[];
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const closeMenu = () => menu.current?.removeAttribute("open");
+
+  const extra = entries.filter((e) => e.href && IN_MORE.includes(e.href));
+  const row: NavEntry[] = entries.filter((e) => !extra.includes(e));
+  if (extra.length > 0) {
+    const links = extra.map((e) => ({ label: e.label, href: e.href as string }));
+    row.push({ label: moreLabel, href: null, columns: [{ heading: moreLabel, links }], picture: null });
+  }
 
   useEffect(() => {
     if (open === null) return;
@@ -57,7 +73,7 @@ export function MegaNav({
       }}>
         <nav aria-label={label}>
           <ul className="flex items-center min-[90rem]:gap-1">
-            {entries.map((entry, i) => {
+            {row.map((entry, i) => {
               const hasMenu = entry.columns.length > 0;
               return (
                 <li key={entry.label} onMouseEnter={() => setOpen(hasMenu ? i : null)}>
@@ -85,7 +101,7 @@ export function MegaNav({
             })}
           </ul>
         </nav>
-        {entries.map((entry, i) =>
+        {row.map((entry, i) =>
           entry.columns.length > 0 ? (
             <div
               key={entry.label}
@@ -126,21 +142,44 @@ export function MegaNav({
         )}
       </div>
 
-      {/* Below the width the full row needs: the same top-level links in a simple menu. */}
-      <details className="relative xl:hidden">
+      {/* Below the width the full row needs: the same links in one menu, with each section's links folded under it. */}
+      <details ref={menu} className="relative xl:hidden">
         <summary className="type-body flex min-h-11 cursor-pointer items-center rounded-control border border-peacock px-4 font-semibold text-peacock">
           {menuLabel}
         </summary>
-        <nav aria-label={label} className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-panel border border-field-border bg-ivory p-2 shadow-float">
-          {entries.flatMap((entry) =>
-            entry.href ? [
-              <Link key={entry.label} href={entry.href} className={cn(linkClass, "min-h-11")}>
-                {entry.label}
-              </Link>,
-            ] : [],
-          )}
+        <nav
+          aria-label={label}
+          className="absolute right-0 z-40 mt-2 flex max-h-[75vh] w-64 flex-col overflow-y-auto rounded-panel border border-field-border bg-ivory p-2 shadow-float"
+        >
+          {entries.map((entry) => (
+            <div key={entry.label}>
+              {entry.href ? (
+                <Link href={entry.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center")}>
+                  {entry.label}
+                </Link>
+              ) : null}
+              {entry.columns.length > 0 ? (
+                <details className="pl-3">
+                  <summary className="type-label flex min-h-11 cursor-pointer items-center px-2 text-taupe">
+                    {browseLabel}
+                    <span className="sr-only">: {entry.label}</span>
+                  </summary>
+                  {entry.columns.map((column) => (
+                    <div key={column.heading} className="pb-2">
+                      <p className="type-label px-2 font-semibold uppercase tracking-widest text-madder">{column.heading}</p>
+                      {column.links.map((l) => (
+                        <Link key={l.href} href={l.href} onClick={closeMenu} className="type-label flex min-h-11 items-center px-2 text-peacock no-underline hover:underline">
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
+                </details>
+              ) : null}
+            </div>
+          ))}
           {phoneLinks.map((l) => (
-            <Link key={l.href} href={l.href} className={cn(linkClass, "min-h-11 sm:hidden")}>
+            <Link key={l.href} href={l.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center sm:hidden")}>
               {l.label}
             </Link>
           ))}

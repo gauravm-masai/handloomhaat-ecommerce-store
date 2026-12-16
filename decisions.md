@@ -802,3 +802,78 @@ Claude's suggestions, not yet decided:
 - Orders store the packing wait and shipping step they were bought under. Older orders use the standard 10 minutes and 1 minute.
 - The shipping step setting does not change return pickup and receipt, which stay one minute each.
 - The try-on limit can be set now but has no effect until virtual try-on is built.
+
+## 16 Dec 2026: finance management, Component 1 (workspace and refund queue)
+
+Claude's suggestions, not yet decided:
+
+- The Finance Manager has two new read-only permissions, `payment.record.view` and `invoice.view`. No custom role can hold them.
+- A refund request is quoted as `RF-` and the first eight characters of its ID. Support and the shopper do not show it yet.
+- The queue lists the longest waiting first. The status counts follow the search, not the status filter.
+- Finance sees the customer's name, not the email. Addresses appear only on the invoice, as issued.
+- Finance can open return photos only for returns that have a refund request.
+- "Payment questions" is renamed "Payment enquiries", following the finance build guide.
+- Financial settings has no tab until it is built (Component 6).
+
+## 16 Dec 2026: finance management, Component 2 (payment verification and invoices)
+
+Claude's suggestions, not yet decided:
+
+- A successful payment shows as Verified only when it has an order and an invoice and all three amounts agree. Otherwise it is a Mismatch, with the reason. This is worked out when the page is read, not stored.
+- A payment reference sent again for a different payment is refused and flagged on the original payment.
+- The AI Finance Agent is recorded on the order for verifying a payment and issuing the invoice. It runs inside checkout; no AI model is called.
+- An exchange replacement order gets a ₹0 invoice showing the exchange credit. Replacement orders made before this change have none.
+
+## 16 Dec 2026: finance management, Component 3 (payment enquiries)
+
+Claude's suggestions, not yet decided:
+
+- An enquiry shows the customer's name, who asked and who answered, each payment's check result and the amount paid. It never shows the chat or messages.
+- Unanswered enquiries are listed first, the longest waiting at the top; then answered ones, newest first. Ten to a page.
+- Exceptions found by the AI Finance Agent (mismatched or flagged payments) stay on Payment attempts. They do not create an enquiry, because an enquiry belongs to a support ticket.
+
+## 16 Dec 2026: finance management, Component 4 (refund preparation)
+
+Claude's suggestions, not yet decided:
+
+- The AI Finance Agent prepares a request in the same step that creates it, and the status becomes Pending review. The customer and Support see that status. No AI model is called.
+- The request's amount is the money going back to the payment method. The gift coupon share and points are recorded on its lines and shown separately.
+- Amounts come from the per-unit values saved at checkout. A request that does not add up stays Requested, with the reason shown to Finance.
+- Of two waiting requests for the same unit, the earlier one holds it.
+- To build in Component 5: a cancelled replacement order does not yet give back the gift coupon share of the piece it replaced.
+
+## 16 Dec 2026: finance management, Component 5 (decision and processing)
+
+Claude's suggestions, not yet decided:
+
+- The payment simulator (success or failure) sits on the refund case and is used by the Finance Manager. It has its own heading and is not a separate permission.
+- A failed payout returns the request to Pending review, so the amount is no longer reserved and a manager approves it again. Each try has its own reference.
+- Approval needs a private note, as declining and asking Support do. The customer's messages never include it.
+- One question to Customer Support can be open at a time. It also appears as an internal note on the support ticket, and support staff answer it on their Refunds page.
+- Declining closes the linked return, so it does not block account deletion. No money moves.
+- The customer is mailed when a refund is approved, completed or declined, and not when a payout fails.
+- A cancelled or refunded replacement gives back the points and gift coupon value of the piece it replaced (the gap noted under Component 4 is closed).
+
+## 16 Dec 2026: finance management, Component 6 (financial settings)
+
+Claude's suggestions, not yet decided:
+
+- Allowed values: GST 0 to 40% and each percentage 0 to 100%, with up to two decimals; the smallest stitching charge ₹0 to ₹10,000 in whole rupees.
+- A shopper whose checkout was reviewed before a change is shown the new figures before paying.
+- Changes are kept in the audit log. The screen does not list past changes.
+
+## 17 Dec 2026: full review
+
+Claude's suggestions, not yet decided:
+
+- The header keeps the seven entries of the homepage build guide in one row, with smaller text below 1440 px. Membership and Offers are under "More".
+- Wishlist, Ask a stylist and Our story are hidden until built (`src/config/navigation.ts`), including the stylist band on the homepage. The header's Search opens the catalogue.
+- "Sarees" opens its category. Ethnic wear, Categories, Collections and Fabrics are simple pages of links into the catalogue; Ethnic wear is every category except sarees.
+- The catalogue's `.cjs` authoring scripts are exempt from the lint rule against `require`.
+
+## 17 Dec 2026: test data cleanup
+
+### My decisions
+
+- Delete test customers and any other test data I did not provide.
+- Delete the sample offers, campaign, stories and lookbooks.

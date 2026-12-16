@@ -35,7 +35,7 @@ export async function validateCatalogue(root: string): Promise<Validated> {
 }
 
 /** Rejections with the batch folder named, in the order they were found. */
-export function describeRejection(r: Rejection, source: Source): string {
+export function describeRejection(r: Rejection): string {
   if (r.file === "products.csv" && r.row !== null && r.row >= 1_000_000) {
     const batch = Math.floor(r.row / 1_000_000);
     return `batch-${batch}/products.csv row ${r.row % 1_000_000} [${r.key}]: ${r.reason}`;

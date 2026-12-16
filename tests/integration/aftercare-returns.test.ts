@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { addLine, getCart } from "@/modules/cart/service";
-import { confirmCheckout, reviewCheckout } from "@/modules/checkout/service";
+import { confirmCheckout, getInvoice, reviewCheckout } from "@/modules/checkout/service";
 import { advanceOrder, markJobReady } from "@/modules/fulfilment/service";
 import { getTracking, listOrders } from "@/modules/orders/service";
 import { advanceReturn } from "@/modules/returns/advance";
@@ -14,7 +14,8 @@ import { AccessDenied } from "@/modules/access/guard";
 import { decideReturn } from "@/modules/returns/review";
 import { createTicket, listTickets } from "@/modules/support/tickets";
 import { cancelLines } from "@/modules/returns/cancel";
-import { answerPaymentQuestion, askFinance, listPaymentQuestions, requestRefund, ticketFinance } from "@/modules/support/finance";
+import { listPaymentEnquiries } from "@/modules/finance/enquiries";
+import { answerPaymentQuestion, askFinance, requestRefund, ticketFinance } from "@/modules/support/finance";
 import { listStaffRefunds } from "@/modules/support/orders";
 import { openCommitments, resolveTicket } from "@/modules/support/resolve";
 import { claimTicket } from "@/modules/support/staff";
@@ -22,6 +23,8 @@ import { purgeStaff } from "../support/staff";
 import { createReturn, getReturnLines } from "@/modules/returns/service";
 import { purgeShopper } from "../support/db";
 
+import { approveRefund, recordPayoutResult } from "@/modules/finance/decide";
+import { payoutReference, refundCode } from "@/modules/finance/rules";
 vi.mock("server-only", () => ({}));
 vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -181,7 +184,7 @@ describe("a return", () => {
 
     const refunds = await db.refundRequest.findMany({ where: { returnRequestId: returnId }, include: { lines: true } });
     expect(refunds).toHaveLength(1);
-    expect(refunds[0].status).toBe("REQUESTED");
+    expect(refunds[0].status).toBe("PENDING_REVIEW");
     expect(refunds[0].amountPaise).toBe(o.items[0].paidPaise);
     expect(refunds[0].lines[0].moneyPaise).toBe(o.items[0].paidPaise);
     for (const t of ["return-picked-up", "return-received", "return-refund-requested"]) expect(await db.mailMessage.count({ where: { eventKey: `${t}:${returnId}` } })).toBe(1);
@@ -190,10 +193,24 @@ describe("a return", () => {
   it("is shown on the returns page against the original line, with the refund state", async () => {
     const lines = await getReturnLines(asha, new Date(startedAt.getTime() + 11 * MINUTE));
     const line = lines.find((l) => l.itemId === itemId)!;
-    expect(line.request).toMatchObject({ remedy: "REFUND", status: "ACCEPTED", refund: { status: "REQUESTED" } });
+    expect(line.request).toMatchObject({ remedy: "REFUND", status: "ACCEPTED", refund: { status: "PENDING_REVIEW" } });
     expect(line.block).toBe("ACTIVE");
     expect(await getReturnLines(ben)).toEqual([]);
     expect((await getTracking(asha, o.orderId))?.lines[0].returnAction).toBe("VIEW");
+  });
+
+  it("once Finance completes it, closes the return, takes back the earned points once and shows the reference", async () => {
+    const before = await db.pointsEntry.findUnique({ where: { eventKey: `earn:${itemId}` } });
+    const request = await db.refundRequest.findFirstOrThrow({ where: { returnRequestId: returnId } });
+    expect(await approveRefund(finance, request.id, { version: request.version, note: "Received and checked" })).toEqual({ ok: true });
+    const reference = payoutReference(request.id, 0);
+    expect(await recordPayoutResult(finance, request.id, { reference, outcome: "SUCCESS" })).toEqual({ ok: true });
+    expect(await recordPayoutResult(finance, request.id, { reference, outcome: "SUCCESS" })).toEqual({ ok: true });
+
+    expect((await db.returnRequest.findUniqueOrThrow({ where: { id: returnId } })).status).toBe("COMPLETED");
+    const reversed = await db.pointsEntry.findMany({ where: { orderItemId: itemId, kind: "REVERSE" } });
+    expect(reversed.map((r) => r.points)).toEqual(before ? [-before.points] : []);
+    expect((await getTracking(asha, o.orderId))?.lines[0].refund).toMatchObject({ status: "COMPLETED", code: refundCode(request.id), reference });
   });
 });
 
@@ -242,6 +259,10 @@ describe("an exchange of a made-to-order piece", () => {
     const replacement = links[0].replacementOrder!;
     expect(links[0].originalOrderItemId).toBe(made.id);
     expect(links[0].creditPaise).toBe(made.paidPaise);
+    // One ₹0 invoice for the replacement, covered by the exchange credit.
+    const invoice = await getInvoice(ben, replacement.id);
+    expect(invoice).toMatchObject({ totalPaise: 0, payment: null, totals: { payablePaise: 0 } });
+    expect(invoice!.totals.exchangeCreditPaise).toBe(invoice!.totals.grossPaise - invoice!.totals.discountPaise);
     expect(replacement.items).toHaveLength(1);
     const item = replacement.items[0];
     expect(item).toMatchObject({ productId: made.productId, customised: true, paidPaise: 0n, exchangeCreditPaise: made.paidPaise });
@@ -293,15 +314,27 @@ describe("support and Finance", () => {
     expect(await askFinance(executive, ticketId, { question: "Was it captured?" })).toEqual({ ok: true });
     expect(await askFinance(executive, ticketId, { question: "Again?" })).toEqual({ ok: false, problem: "pending" });
 
-    await expect(listPaymentQuestions(executive)).rejects.toBeInstanceOf(AccessDenied);
-    const question = (await listPaymentQuestions(finance)).open.find((q) => q.subject === "Where is my money?")!;
+    await expect(listPaymentEnquiries(executive, {})).rejects.toBeInstanceOf(AccessDenied);
+    const question = (await listPaymentEnquiries(finance, { state: "OPEN" })).rows.find((q) => q.subject === "Where is my money?")!;
     // A replacement has no payment of its own: Finance is shown the original.
-    expect(question.payments.attempts.some((p) => p.outcome === "SUCCESS")).toBe(true);
+    expect(question.paidFor).not.toBe(question.order);
+    expect(question.successes).toBe(1);
+    expect(question.attempts.find((p) => p.outcome === "SUCCESS")).toMatchObject({ state: "VERIFIED", flag: null, amountPaise: question.paidPaise });
+    // Found by ticket, order and the original payment reference, and counted as waiting.
+    for (const search of [question.ticket, question.order, question.attempts[0].reference]) {
+      const found = await listPaymentEnquiries(finance, { search, state: "OPEN" });
+      expect(found.rows.map((r) => r.id), search).toContain(question.id);
+      expect(found.counts.open).toBeGreaterThan(0);
+    }
     await expect(answerPaymentQuestion(executive, question.id, { confirmed: true, reason: "x" })).rejects.toBeInstanceOf(AccessDenied);
     const orders = await db.order.count({ where: { customerId: asha } });
     expect(await answerPaymentQuestion(finance, question.id, { confirmed: true, reason: "Captured once." })).toEqual({ ok: true });
     expect(await answerPaymentQuestion(finance, question.id, { confirmed: false, reason: "No" })).toEqual({ ok: false, problem: "answered" });
     expect(await db.order.count({ where: { customerId: asha } })).toBe(orders);
+    const [answered] = (await listPaymentEnquiries(finance, { search: question.ticket, state: "ANSWERED" })).rows;
+    expect(answered.answer).toMatchObject({ confirmed: true, reason: "Captured once." });
+    expect(answered.answer?.by).toBeTruthy();
+    expect(answered.askedBy).toBeTruthy();
     expect((await ticketFinance(executive, ticketId))?.questions[0].answer).toBe("Payment confirmed. Captured once.");
     expect((await db.ticket.findUniqueOrThrow({ where: { id: ticketId } })).ownerId).toBe(executive);
     expect((await listTickets(asha)).flatMap((t) => t.messages.map((m) => m.body)).join(" ")).not.toContain("captured");
@@ -309,7 +342,7 @@ describe("support and Finance", () => {
 
   it("keeps one refund request per cancelled line, and raises another only after Finance declines", async () => {
     const ask1 = { itemId: lineId, reason: "Cancelled replacement" };
-    expect(await requestRefund(executive, ticketId, ask1)).toEqual({ ok: false, problem: "exists", status: "REQUESTED" });
+    expect(await requestRefund(executive, ticketId, ask1)).toEqual({ ok: false, problem: "exists", status: "PENDING_REVIEW" });
     const first = await db.refundRequest.findFirstOrThrow({ where: { orderId: replacementId } });
     expect(first.supportReference).toMatch(/\d/);
 
@@ -317,11 +350,11 @@ describe("support and Finance", () => {
     await expect(requestRefund(finance, ticketId, ask1)).rejects.toBeInstanceOf(AccessDenied);
     const both = await Promise.all([requestRefund(executive, ticketId, ask1), requestRefund(executive, ticketId, ask1)]);
     expect(both.filter((r) => r.ok)).toHaveLength(1);
-    const open = await db.refundRequest.findMany({ where: { orderId: replacementId, status: "REQUESTED" } });
+    const open = await db.refundRequest.findMany({ where: { orderId: replacementId, status: "PENDING_REVIEW" } });
     expect(open).toHaveLength(1);
     expect(open[0].amountPaise).toBe(paid);
 
-    const list = await listStaffRefunds(executive, { status: "REQUESTED" });
+    const list = await listStaffRefunds(executive, { status: "PENDING_REVIEW" });
     expect(list.rows.find((r) => r.id === open[0].id)).toMatchObject({ requestedPaise: Number(paid), confirmedPaise: null });
     await expect(listStaffRefunds(outsider, {})).rejects.toBeInstanceOf(AccessDenied);
   });
@@ -330,7 +363,7 @@ describe("support and Finance", () => {
     expect(await openCommitments(executive, ticketId)).toEqual(["A refund on this order is still waiting for Finance."]);
     expect(await resolveTicket(executive, ticketId, { summary: "Refunded" })).toEqual({ ok: false, problem: "blocked" });
     // Processing refunds belongs to Finance Management, so the outcome is set directly here.
-    await db.refundRequest.updateMany({ where: { orderId: replacementId, status: "REQUESTED" }, data: { status: "COMPLETED" } });
+    await db.refundRequest.updateMany({ where: { orderId: replacementId, status: "PENDING_REVIEW" }, data: { status: "COMPLETED" } });
     expect(await resolveTicket(executive, ticketId, { summary: "Refunded" })).toEqual({ ok: true });
     const bought = await db.order.findFirstOrThrow({ where: { customerId: asha, checkoutAttempt: { purpose: "PURCHASE" } }, select: { policySnapshot: true } });
     expect(bought.policySnapshot).toMatchObject({ packingWaitMs: expect.any(Number), shippingStepMs: expect.any(Number) });

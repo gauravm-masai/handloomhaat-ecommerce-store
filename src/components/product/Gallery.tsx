@@ -54,7 +54,7 @@ export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate })
           ref={opener}
           type="button"
           onClick={() => setFull(true)}
-          aria-label={t("gallery.open")}
+          aria-label={`${t("gallery.open")}, ${t("gallery.counter", { n: index + 1, total })}`}
           className="relative block aspect-[4/5] w-full overflow-hidden rounded-panel bg-sage"
         >
           <Image src={current.url} srcSet={current.srcSet} alt={current.alt} fill priority={index === 0} sizes="(min-width: 1024px) 40vw, 94vw" className="object-contain" />

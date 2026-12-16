@@ -52,6 +52,8 @@ test("an executive takes a ticket, asks a question and keeps a note private", as
 
   await page.getByLabel("Search ticket, order, customer or subject").fill(marker);
   await page.getByRole("button", { name: "Apply" }).click();
+  // Wait for the filtered page, or its late arrival undoes the next click.
+  await expect(page).toHaveURL(new RegExp(marker));
   const noOverflow = async () => {
     for (const width of [1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });

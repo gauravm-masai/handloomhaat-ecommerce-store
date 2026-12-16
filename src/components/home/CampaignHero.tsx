@@ -172,6 +172,7 @@ export function CampaignHero({
                   alt={slide.image.alt}
                   fill
                   priority={i === 0}
+                  fetchPriority={i === 0 ? "high" : undefined}
                   sizes="(min-width: 1024px) 60vw, 100vw"
                   className={cn("object-cover", active && running && "hero-zoom")}
                   style={{ objectPosition: `${slide.image.focalX}% ${slide.image.focalY}%` }}

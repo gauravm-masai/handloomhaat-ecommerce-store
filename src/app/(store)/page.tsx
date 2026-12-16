@@ -9,6 +9,7 @@ import { MakerStory } from "@/components/home/MakerStory";
 import { OccasionEdit } from "@/components/home/OccasionEdit";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { RegionExplorer } from "@/components/home/RegionExplorer";
+import { isBuilt } from "@/config/navigation";
 import { StylistBand } from "@/components/home/StylistBand";
 import { TextileExplorer } from "@/components/home/TextileExplorer";
 import { getStrings } from "@/modules/content/strings";
@@ -88,17 +89,18 @@ export default async function Home() {
         copy={{ heading: s.text("home.categories.heading"), all: s.link("home.categories.all"), pieces: pieces }}
       />
     ),
-    stylist: async () => (
-      <StylistBand
-        image={await getStylistImage()}
-        copy={{
-          label: s.text("home.stylist.label"),
-          heading: s.text("home.stylist.heading"),
-          body: s.text("home.stylist.body"),
-          cta: s.link("home.stylist.cta"),
-        }}
-      />
-    ),
+    stylist: async () =>
+      isBuilt(s.link("home.stylist.cta").href) ? (
+        <StylistBand
+          image={await getStylistImage()}
+          copy={{
+            label: s.text("home.stylist.label"),
+            heading: s.text("home.stylist.heading"),
+            body: s.text("home.stylist.body"),
+            cta: s.link("home.stylist.cta"),
+          }}
+        />
+      ) : null,
     occasions: async () => (
       <OccasionEdit
         occasions={await getOccasions()}

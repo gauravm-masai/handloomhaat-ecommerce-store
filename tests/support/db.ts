@@ -35,6 +35,8 @@ export async function purgeShopper(db: PrismaClient, customerId: string) {
   await db.exchangeLink.deleteMany({ where: { returnRequestId: { in: returns } } });
   await db.returnEvidence.deleteMany({ where: { returnRequestId: { in: returns } } });
   await db.refundLine.deleteMany({ where: { orderItemId: { in: items } } });
+  await db.refundAttempt.deleteMany({ where: { refundRequest: { orderId: { in: orders } } } });
+  await db.refundQuestion.deleteMany({ where: { refundRequest: { orderId: { in: orders } } } });
   await db.refundRequest.deleteMany({ where: { orderId: { in: orders } } });
   await db.returnRequest.deleteMany({ where: { id: { in: returns } } });
   // Rewards and reviews: reviews, offer uses, then the points and coupon ledgers (a spend points at the lot it spent), then the membership.

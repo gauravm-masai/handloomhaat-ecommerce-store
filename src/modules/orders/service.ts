@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
+import { refundCode } from "@/modules/finance/rules";
 import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
 import { passportRows, purchasedPassport, type PassportKey } from "@/modules/catalog/passport";
 import { addressSchema, MEASUREMENT_FIELDS, PAYMENT_METHODS, type AddressData } from "@/modules/checkout/contracts";
@@ -38,7 +39,7 @@ export type TrackedLine = {
   cancelled: boolean;
   /** Null when the line can be cancelled now. */
   cancelBlock: CancelBlock | null;
-  refund: { status: RefundState; amountPaise: number } | null;
+  refund: { status: RefundState; amountPaise: number; code: string; reference: string } | null;
   /** What the returns page can do for this line: start a request, or show the one that exists. */
   returnAction: "START" | "VIEW" | null;
   /** A delivered line can be reviewed once: WRITE until it is, then VIEW. Null while it cannot be. */
@@ -121,7 +122,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
   const order = await db.order.findFirst({
     where: { id: orderId, customerId },
     include: {
-      items: { orderBy: { lineNumber: "asc" }, include: { product: { select: { slug: true } }, review: { select: { id: true } }, productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { orderBy: { refundRequest: { createdAt: "desc" } }, include: { refundRequest: { select: { status: true } } } } } },
+      items: { orderBy: { lineNumber: "asc" }, include: { product: { select: { slug: true } }, review: { select: { id: true } }, productionJob: { select: { state: true } }, returnRequests: { select: { id: true }, take: 1 }, refundLines: { orderBy: { refundRequest: { createdAt: "desc" } }, include: { refundRequest: { select: { id: true, status: true, attempts: { where: { outcome: "SUCCESS" }, select: { reference: true } } } } } } } },
       events: { where: { type: { in: ["PACKING_STARTED", "DELIVERED"] } }, select: { type: true, occurredAt: true } },
       invoice: { select: { invoiceNumber: true, taxPaise: true } },
       checkoutAttempt: { include: { payments: { where: { outcome: "SUCCESS" }, take: 1 } } },
@@ -163,7 +164,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       // Only a delivered line that was not cancelled can be reviewed, and only once.
       reviewAction: item.review ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "WRITE" : null,
       productSlug: item.product.slug,
-      refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(refund.moneyPaise) } : null,
+      refund: refund ? { status: refund.refundRequest.status as RefundState, amountPaise: Number(refund.moneyPaise), code: refundCode(refund.refundRequest.id), reference: refund.refundRequest.attempts[0]?.reference ?? "" } : null,
     };
   });
 

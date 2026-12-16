@@ -17,7 +17,7 @@ export function formatValidation(v: Validated): string[] {
 
   if (plan.rejections.length) {
     lines.push("", "Rejected (these are not loaded):");
-    for (const r of plan.rejections) lines.push(`  - ${describeRejection(r, source)}`);
+    for (const r of plan.rejections) lines.push(`  - ${describeRejection(r)}`);
   }
   if (v.warnings.length) {
     lines.push("", "Warnings (these do not stop a load):");

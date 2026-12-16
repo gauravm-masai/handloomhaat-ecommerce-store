@@ -17,6 +17,8 @@ export type Workspace = {
 /** The workspaces that exist, in navigation order. Add each new one here when it is built. */
 const MARKETING_GRANTS = ["marketing.campaign.manage", "marketing.content.manage", "marketing.loyalty.manage", "marketing.analytics.view"];
 
+const FINANCE_GRANTS = ["refund.process", "payment.dispute.advise", "payment.record.view", "invoice.view", "settings.financial.change"];
+
 export const WORKSPACES: Workspace[] = [
   {
     title: "Access management",
@@ -42,9 +44,15 @@ export const WORKSPACES: Workspace[] = [
   },
   {
     title: "Finance",
-    permission: "payment.dispute.advise",
-    home: "/internal/finance/questions",
-    tabs: [{ href: "/internal/finance/questions", label: "Payment questions", icon: "tag" }],
+    permission: FINANCE_GRANTS,
+    home: "/internal/finance/refunds",
+    tabs: [
+      { href: "/internal/finance/refunds", label: "Refund requests", icon: "box", permission: "refund.process" },
+      { href: "/internal/finance/questions", label: "Payment enquiries", icon: "agent", permission: "payment.dispute.advise" },
+      { href: "/internal/finance/payments", label: "Payment attempts", icon: "tag", permission: "payment.record.view" },
+      { href: "/internal/finance/invoices", label: "Invoices", icon: "layers", permission: "invoice.view" },
+      { href: "/internal/finance/settings", label: "Financial settings", icon: "shield", permission: "settings.financial.change" },
+    ],
   },
   // Before the catalogue, so a Marketing Manager lands on their campaigns.
   {

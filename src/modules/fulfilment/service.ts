@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { creditDelivery, runLoyaltyWork } from "@/modules/loyalty/service";
+import { prepareWaitingRefunds } from "@/modules/finance/prepare";
 import { advanceDueReturns } from "@/modules/returns/advance";
 import { getEndOfDayTime } from "./settings";
 import { nextStep, orderTerms, recoveryStartAt, startWaitMs, type ShippingStatus } from "./rules";
@@ -145,6 +146,7 @@ export async function advanceDueWork(now: Date = new Date()): Promise<{ orders: 
     }
   }
   const returns = await advanceDueReturns(now);
+  await prepareWaitingRefunds(now);
   // Gift coupons for members who qualified, points that ran out, and the one reminder before they do.
   const loyalty = await runLoyaltyWork(now).catch((error) => {
     console.error("runLoyaltyWork failed", error);

@@ -3,6 +3,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { HeaderLogo } from "@/components/ui/Logo";
+import { isBuilt } from "@/config/navigation";
 import { getShopperId } from "@/lib/session";
 import { getBagCount } from "@/modules/cart/service";
 import { getHeaderNav } from "@/modules/content/nav";
@@ -19,12 +20,13 @@ const UTILITIES: { key: string; icon: IconName; hideOnPhone: boolean }[] = [
   { key: "header.bag", icon: "bag", hideOnPhone: false },
 ];
 
-/** One sticky row: logo, centred navigation, then the stylist, search, account, wishlist and bag. All text and links come from the database. */
+/** One sticky row: logo, centred navigation, then the stylist, search, account, wishlist and bag (those that are built). All text and links come from the database. */
 export async function SiteHeader() {
   const [entries, strings, customerId] = await Promise.all([getHeaderNav(), getStrings(), getShopperId()]);
   // A guest has no bag, so the count is zero and no badge shows.
   const bagCount = customerId ? await getBagCount(customerId) : 0;
   const stylist = strings.link("header.stylist");
+  const utilities = UTILITIES.filter((u) => isBuilt(strings.link(u.key).href));
   return (
     <HeaderShell>
       <Container className="flex items-center justify-between gap-4 py-2 min-[90rem]:gap-6">
@@ -33,14 +35,18 @@ export async function SiteHeader() {
           entries={entries}
           label={strings.text("header.nav")}
           menuLabel={strings.text("header.menu")}
-          phoneLinks={UTILITIES.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
+          moreLabel={strings.text("header.more")}
+          browseLabel={strings.text("header.browse")}
+          phoneLinks={utilities.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
         />
         <div className="flex items-center gap-1">
-          <Link href={stylist.href} className={buttonClasses("secondary", "max-[90rem]:hidden min-h-11 px-4 no-underline")}>
-            <Icon name="sparkle" width={20} height={20} />
-            {stylist.label}
-          </Link>
-          {UTILITIES.map(({ key, icon, hideOnPhone }) => {
+          {isBuilt(stylist.href) ? (
+            <Link href={stylist.href} className={buttonClasses("secondary", "max-[90rem]:hidden min-h-11 px-4 no-underline whitespace-nowrap")}>
+              <Icon name="sparkle" width={20} height={20} />
+              {stylist.label}
+            </Link>
+          ) : null}
+          {utilities.map(({ key, icon, hideOnPhone }) => {
             const link = strings.link(key);
             const stylistIcon = key === "header.stylist";
             const count = key === "header.bag" ? bagCount : 0;

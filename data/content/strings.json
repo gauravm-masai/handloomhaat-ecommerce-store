@@ -20,6 +20,34 @@
     "text": "Menu"
   },
   {
+    "key": "index.categories.title",
+    "text": "Shop by category"
+  },
+  {
+    "key": "index.ethnic.title",
+    "text": "Ethnic wear"
+  },
+  {
+    "key": "index.collections.title",
+    "text": "Collections"
+  },
+  {
+    "key": "index.fabrics.title",
+    "text": "Shop by fabric"
+  },
+  {
+    "key": "index.empty",
+    "text": "Nothing here yet."
+  },
+  {
+    "key": "header.more",
+    "text": "More"
+  },
+  {
+    "key": "header.browse",
+    "text": "Browse"
+  },
+  {
     "key": "header.stylist",
     "text": "Ask a stylist",
     "href": "/stylist"
@@ -2422,6 +2450,14 @@
     "text": "Refund declined"
   },
   {
+    "key": "after.refund.code",
+    "text": "Refund reference {code}."
+  },
+  {
+    "key": "after.refund.reference",
+    "text": "Payment reference {reference}."
+  },
+  {
     "key": "after.refund.expected",
     "text": "Expected refund {amount} to {method}. Finance has not confirmed it yet."
   },
@@ -3995,6 +4031,10 @@
   {
     "key": "invoice.nothingToPay",
     "text": "Nothing was left to pay, so there was no payment."
+  },
+  {
+    "key": "invoice.exchangeCredit",
+    "text": "Exchange credit"
   },
   {
     "key": "reviews.crumb.label",

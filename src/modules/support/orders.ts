@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { assertPermission } from "@/modules/access/guard";
 import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
 import { addressSchema, MEASUREMENT_FIELDS } from "@/modules/checkout/contracts";
+import { refundCode } from "@/modules/finance/rules";
 import { orderLabel } from "@/modules/checkout/service";
 import { stageOf, type ShippingStatus } from "@/modules/fulfilment/rules";
 import { advanceOrder } from "@/modules/fulfilment/service";
@@ -227,7 +228,7 @@ export async function listStaffRefunds(actorId: string, raw: unknown) {
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: (filter.page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      select: { id: true, status: true, amountPaise: true, reason: true, supportReference: true, createdAt: true, orderId: true, order: { select: { orderNumber: true, customer: { select: { name: true } } } } },
+      select: { id: true, status: true, amountPaise: true, reason: true, supportReference: true, createdAt: true, orderId: true, order: { select: { orderNumber: true, customer: { select: { name: true } } } }, lines: { select: { orderItem: { select: { productName: true } } } }, attempts: { where: { outcome: "SUCCESS" }, select: { reference: true } } },
     }),
   ]);
   return {
@@ -236,6 +237,9 @@ export async function listStaffRefunds(actorId: string, raw: unknown) {
     pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     rows: rows.map((r) => ({
       id: r.id,
+      code: refundCode(r.id),
+      items: r.lines.map((l) => l.orderItem.productName).join(", "),
+      reference: r.attempts[0]?.reference ?? "",
       orderId: r.orderId,
       order: orderLabel(r.order.orderNumber),
       customer: may.has("customer.detail.view") ? r.order.customer.name : "Customer",

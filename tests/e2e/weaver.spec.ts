@@ -54,7 +54,9 @@ test("the directory lists weavers, filters by search and state, and recovers fro
 
   await page.getByRole("searchbox", { name: "Search weavers" }).fill("kanjeevaram");
   await expect(page).toHaveURL(/q=kanjeevaram/);
-  await expect(results.getByRole("link")).toHaveCount(1);
+  // Not an exact count: other tests publish their own Kanjeevaram pieces while this one runs.
+  await expect(results.getByRole("link", { name: /Kavitha Elango/ })).toBeVisible();
+  await expect(results.getByRole("link", { name: /Junali Deka/ })).toHaveCount(0);
 
   await page.getByRole("searchbox", { name: "Search weavers" }).fill("zzzzqq");
   await expect(page.getByRole("heading", { name: "No matching weavers" })).toBeVisible();

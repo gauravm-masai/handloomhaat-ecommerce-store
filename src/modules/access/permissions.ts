@@ -103,6 +103,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   ], AUTOMATED),
   role(ROLE_CODES.finance, "Human Finance Manager", "Payments and financial settings", true, [
     ["payment.dispute.advise", "Advise on payment disputes"],
+    ["payment.record.view", "View payment attempts"],
+    ["invoice.view", "View issued invoices"],
     ["refund.process", "Process refunds"],
     ["settings.financial.change", "Change financial settings"],
   ]),
@@ -121,7 +123,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
 ];
 
 /** Kept with their named roles: no custom role may hold them (PRD-02 J10, PRD-07). */
-export const RESERVED_PERMISSIONS = new Set(["refund.process", "settings.financial.change", "settings.operational.change"]);
+export const RESERVED_PERMISSIONS = new Set(["refund.process", "settings.financial.change", "settings.operational.change", "payment.record.view", "invoice.view"]);
 
 /** What a custom role may be given, grouped by the business role it comes from. */
 // A permission shared by several roles is offered once, under the first role that has it.

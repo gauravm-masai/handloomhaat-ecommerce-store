@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { isBuilt } from "@/config/navigation";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { getViewer } from "@/modules/marketing/visibility";
@@ -82,7 +83,7 @@ export const getHeaderNav = cache(async (): Promise<NavEntry[]> => {
           .filter((c) => c.parentId === top.id)
           .map(async (c) => ({
             heading: c.label,
-            links: c.source ? await columnLinks(c.source) : c.href ? [{ label: c.label, href: c.href }] : [],
+            links: c.source ? await columnLinks(c.source) : c.href && isBuilt(c.href) ? [{ label: c.label, href: c.href }] : [],
           })),
       );
       return {
@@ -105,7 +106,7 @@ export const getFooterNav = cache(async (): Promise<FooterGroup[]> => {
     .map((group) => ({
       heading: group.label,
       links: items
-        .filter((c) => c.parentId === group.id && c.href)
+        .filter((c) => c.parentId === group.id && c.href && isBuilt(c.href))
         .map((c) => ({ label: c.label, href: c.href as string })),
     }))
     .filter((g) => g.links.length > 0);

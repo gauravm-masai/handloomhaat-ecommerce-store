@@ -1,16 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { formatInr } from "@/lib/money";
-import type { listPaymentQuestions } from "@/modules/support/finance";
+import type { listPaymentEnquiries } from "@/modules/finance/enquiries";
 import { answerPaymentQuestionAction } from "@/modules/support/staff-actions";
-import { Alert, control, PageHeading, Panel, Pill } from "../ui";
-import { words } from "../support/labels";
+import { Select } from "../marketing/shared";
+import { METHOD, words } from "../support/labels";
+import { PageLinks } from "../support/PageLinks";
+import { Alert, control, PageHeading, Panel, Pill, textButton } from "../ui";
 
-type Props = Awaited<ReturnType<typeof listPaymentQuestions>>;
-type Question = Props["open"][number];
+type Props = Awaited<ReturnType<typeof listPaymentEnquiries>> & { canViewInvoice: boolean };
+type Question = Props["rows"][number];
 
 const PROBLEMS: Record<string, string> = {
   empty: "Give the reason for your answer.",
@@ -20,7 +24,7 @@ const PROBLEMS: Record<string, string> = {
   server: "Something went wrong and nothing was saved. Try again.",
 };
 
-function QuestionCard({ q }: { q: Question }) {
+function QuestionCard({ q, canViewInvoice }: { q: Question; canViewInvoice: boolean }) {
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
@@ -48,25 +52,49 @@ function QuestionCard({ q }: { q: Question }) {
             {q.order} · {formatInr(q.totalPaise)}
           </h2>
           <Pill tone={q.priority === "HIGH" ? "off" : "plain"}>{words(q.priority)} priority</Pill>
+          <Pill>{q.answer ? "Answered" : "Needs review"}</Pill>
         </div>
         <p className="type-label text-muted">
-          {q.ticket} · {words(q.category)} · {q.subject} · asked {q.askedLabel}
+          {q.ticket} · {words(q.category)} · {q.subject} · {q.customer} · asked by {q.askedBy}, {q.askedLabel}
         </p>
         <p className="type-body">{q.question}</p>
-        <div>
-          {q.payments.attempts.length === 0 ? <p className="type-label">No payment is on record.</p> : null}
-          {q.payments.attempts.map((p) => (
-            <p key={p.id} className="type-label">
-              {formatInr(p.amountPaise)} · {p.method} · {words(p.outcome)} · {p.atLabel} · reference {p.reference}
-            </p>
+        <div className="flex flex-col gap-2">
+          <p className="type-label font-semibold">
+            Paid {formatInr(q.paidPaise)} in {q.successes} successful {q.successes === 1 ? "payment" : "payments"}
+            {q.paidFor !== q.order ? `, taken on order ${q.paidFor}` : ""}
+          </p>
+          {q.attempts.length === 0 ? <p className="type-label">No payment is on record.</p> : null}
+          {q.attempts.map((p) => (
+            <div key={p.id} className="type-label">
+              <p>
+                {formatInr(p.amountPaise)} · {METHOD[p.method]} · {words(p.outcome)} · {p.atLabel} · reference {p.reference}
+              </p>
+              <p className={p.state === "MISMATCH" ? "text-error" : "text-muted"}>
+                {words(p.state)}: {p.reason}
+              </p>
+              {p.flag ? <p className="text-error">Flagged: {p.flag}</p> : null}
+            </div>
           ))}
+          {q.invoiceNumber && canViewInvoice ? (
+            <Link href={`/internal/finance/invoices/${q.orderId}`} className={textButton}>
+              Invoice {q.invoiceNumber}
+            </Link>
+          ) : null}
         </div>
         {q.answer ? (
-          <p className="type-body font-semibold">
-            Payment {q.answer.confirmed ? "confirmed" : "not confirmed"}: {q.answer.reason}
-          </p>
+          <>
+            <p className="type-body font-semibold">
+              Payment {q.answer.confirmed ? "confirmed" : "not confirmed"}: {q.answer.reason}
+            </p>
+            <p className="type-label text-muted">
+              {q.answer.by}, {q.answer.atLabel}
+            </p>
+          </>
         ) : (
           <>
+            <p className="type-label text-muted">
+              Your finding goes privately to Support, who reply to the customer. It does not approve a refund, and these records cannot show what happened at the customer’s bank.
+            </p>
             {problem ? <Alert>{problem}</Alert> : null}
             <label className="type-label flex flex-col gap-2 font-medium">
               Reason for {q.ticket}
@@ -87,16 +115,31 @@ function QuestionCard({ q }: { q: Question }) {
   );
 }
 
-export function PaymentQuestions({ open, answered }: Props) {
+export function PaymentQuestions({ filter, rows, total, pages, counts, canViewInvoice }: Props) {
+  const href = (page: number) => `?${new URLSearchParams({ q: filter.search, state: filter.state, page: String(page) })}`;
+
   return (
     <>
-      <PageHeading title="Payment questions" />
+      <PageHeading title="Payment enquiries" />
       <div className="flex max-w-3xl flex-col gap-4">
-        {open.length === 0 ? <p className="type-body">No question is waiting.</p> : open.map((q) => <QuestionCard key={q.id} q={q} />)}
-        {answered.length > 0 ? <h2 className="type-section mt-4 text-peacock">Recently answered</h2> : null}
-        {answered.map((q) => (
-          <QuestionCard key={q.id} q={q} />
-        ))}
+        <form method="get" key={href(1)} className="flex flex-wrap items-end gap-3">
+          <Field label="Search ticket, order, payment or customer" name="q" type="search" defaultValue={filter.search} />
+          <Select
+            label="Status"
+            name="state"
+            defaultValue={filter.state}
+            options={[
+              { value: "", label: "All" },
+              { value: "OPEN", label: `Needs review (${counts.open})` },
+              { value: "ANSWERED", label: `Answered (${counts.answered})` },
+            ]}
+          />
+          <Button type="submit" variant="secondary">
+            Apply
+          </Button>
+        </form>
+        {rows.length === 0 ? <p className="type-body">No payment enquiries match.</p> : rows.map((q) => <QuestionCard key={q.id} q={q} canViewInvoice={canViewInvoice} />)}
+        <PageLinks page={filter.page} pages={pages} total={total} noun="enquiry" plural="enquiries" href={href} />
       </div>
     </>
   );
