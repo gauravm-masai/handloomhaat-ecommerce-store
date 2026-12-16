@@ -57,6 +57,7 @@ export async function yearSpendPaise(db: Db, membershipId: string, now: Date): P
  * Registration never enrols anyone; the shopper chooses to join.
  */
 export async function joinMembership(customerId: string): Promise<{ created: boolean }> {
+  const terms = await getLoyaltyConfig();
   return getDb().$transaction(async (tx) => {
     const existing = await tx.membership.findUnique({ where: { customerId }, select: { id: true } });
     if (existing) return { created: false };
@@ -72,7 +73,7 @@ export async function joinMembership(customerId: string): Promise<{ created: boo
           recipient: customer.email,
           template: "membership-welcome",
           subject: "Welcome to HandloomHaat membership",
-          body: "You have joined at Silver. You earn one point for every 100 rupees of eligible spend when an order is delivered. Each point is worth 1 rupee at checkout and lasts 12 months.",
+          body: `You have joined at Silver. You earn one point for every ${terms.paisePerPoint / 100} rupees of eligible spend when an order is delivered. Each point is worth ${terms.pointValuePaise / 100} rupees at checkout and lasts ${terms.expiryMonths} months.`,
         },
       ],
       skipDuplicates: true,
@@ -336,6 +337,35 @@ export async function sendExpiryReminders(now: Date): Promise<number> {
           template: "points-expiry",
           subject: "Your HandloomHaat points are about to expire",
           body: `${remaining} points, worth ${remaining} rupees, expire on ${date}. Use them at checkout on pieces without a discount.`,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    sent += made.count;
+  }
+  return sent + (await sendGiftReminders(now, horizon));
+}
+
+/** One reminder per gift coupon that still holds value and ends within the reminder window. */
+async function sendGiftReminders(now: Date, horizon: Date): Promise<number> {
+  const db = getDb();
+  const coupons = await db.giftCoupon.findMany({
+    where: { expiresOn: { gte: new Date(now.getTime() - 2 * 86_400_000), lte: horizon } },
+    select: { id: true, expiresOn: true, entries: { select: { amountPaise: true } }, membership: { select: { customer: { select: { email: true } } } } },
+  });
+  let sent = 0;
+  for (const coupon of coupons) {
+    const expiresOn = coupon.expiresOn.toISOString().slice(0, 10);
+    const balance = coupon.entries.reduce((sum, e) => sum + Number(e.amountPaise), 0);
+    if (balance <= 0 || couponEndsAt(expiresOn).getTime() <= now.getTime()) continue;
+    const made = await db.mailMessage.createMany({
+      data: [
+        {
+          eventKey: `gift-reminder:${coupon.id}`,
+          recipient: coupon.membership.customer.email,
+          template: "gift-expiry",
+          subject: "Your HandloomHaat gift coupon is about to expire",
+          body: `Your gift coupon still holds ${balance / 100} rupees and is valid until ${expiresOn}.`,
         },
       ],
       skipDuplicates: true,

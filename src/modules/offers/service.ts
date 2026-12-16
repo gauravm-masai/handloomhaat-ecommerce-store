@@ -1,3 +1,4 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
@@ -13,9 +14,9 @@ import { normaliseCode, unavailableReason, type OfferFacts, type Viewer } from "
 type Db = Prisma.TransactionClient;
 
 const offerInclude = {
-  campaign: { select: { paused: true, startsAt: true, endsAt: true, name: true } },
+  campaign: { select: { paused: true, startsAt: true, endsAt: true, deletedAt: true, audience: true, minTier: true, name: true } },
   products: { select: { productId: true } },
-  collections: { select: { collectionId: true, collection: { select: { slug: true, name: true } } } },
+  collections: { select: { collectionId: true, collection: { select: { slug: true, name: true, memberOnly: true } } } },
 } satisfies Prisma.OfferInclude;
 type OfferRow = Prisma.OfferGetPayload<{ include: typeof offerInclude }>;
 
@@ -83,7 +84,9 @@ export async function loadBenefitSources(db: Db, customerId: string, codeInput: 
     orderBy: { id: "asc" },
   });
   const code = codeInput ? normaliseCode(codeInput) : "";
-  const codeRow = code ? await db.offer.findFirst({ where: { code }, include: offerInclude }) : null;
+  // A code may be reused in a later window: the usable one wins, otherwise the newest says why.
+  const codeRows = code ? await db.offer.findMany({ where: { code }, include: offerInclude, orderBy: [{ startsAt: "desc" }, { id: "asc" }] }) : [];
+  const codeRow = codeRows.find((o) => o.active && o.startsAt <= now && o.endsAt > now) ?? codeRows[0] ?? null;
 
   const usage = await usageOf(db, [...automaticRows.map((o) => o.id), ...(codeRow ? [codeRow.id] : [])], customerId);
   const none = { usedTotal: 0, usedByCustomer: 0 };
@@ -174,7 +177,7 @@ export async function listOffers(customerId: string | null, now: Date = new Date
       },
       orderBy: { code: "asc" },
       take: 4,
-      select: { name: true, slug: true, images: { orderBy: { position: "asc" }, take: 1, select: { baseKey: true, kinds: true, altText: true } } },
+      select: { name: true, slug: true, images: { orderBy: coverFirst, take: 1, select: { baseKey: true, kinds: true, altText: true } } },
     });
     cards.push({
       id: o.id,
@@ -190,7 +193,7 @@ export async function listOffers(customerId: string | null, now: Date = new Date
       audience: o.audience,
       minTier: o.minTier,
       campaign: o.campaign?.name ?? null,
-      collections: o.collections.map((c) => c.collection),
+      collections: o.collections.filter((c) => viewer.tier || !c.collection.memberOnly).map((c) => ({ slug: c.collection.slug, name: c.collection.name })),
       pieces: covered.map((p) => ({ name: p.name, href: productHref(p.slug), image: toPicture(p.images[0], "homeCard") })),
       coversAll: o.products.length + collectionIds.length === 0,
     });

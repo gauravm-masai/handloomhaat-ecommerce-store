@@ -12,13 +12,14 @@ import { DEFAULT_ROLES, ROLE_CODES } from "./permissions";
 export const PAGE_SIZE = 6;
 export const NO_ROLES = "none";
 
-export type StaffRow = { id: string; name: string; email: string; status: StaffStatus; isAdministrator: boolean; roles: { id: string; code: string; name: string }[] };
+export type StaffRow = { id: string; name: string; email: string; status: StaffStatus; isAdministrator: boolean; roles: { id: string; code: string; name: string }[]; weaverId: string | null };
 
 const rowSelect = {
   id: true,
   name: true,
   email: true,
   status: true,
+  weaverId: true,
   roles: { select: { role: { select: { id: true, code: true, name: true } } }, orderBy: { assignedAt: "asc" } },
 } satisfies Prisma.StaffUserSelect;
 
@@ -29,6 +30,7 @@ const toRow = (u: Prisma.StaffUserGetPayload<{ select: typeof rowSelect }>): Sta
   status: u.status,
   isAdministrator: u.roles.some((r) => r.role.code === ROLE_CODES.accessAdmin),
   roles: u.roles.map((r) => r.role),
+  weaverId: u.weaverId,
 });
 
 export const directorySchema = z.object({
@@ -218,4 +220,47 @@ export async function setStaffRoles(actorId: string, staffId: string, roleIds: u
     });
     return { ok: true };
   });
+}
+
+export type MakerOption = { id: string; code: string; name: string; linkedTo: string | null };
+
+/** Maker profiles a login can be linked to. Only the code and name of each. */
+export async function listMakerOptions(actorId: string): Promise<MakerOption[]> {
+  await assertPermission(actorId, "access.assignment.manage");
+  const rows = await getDb().weaver.findMany({ select: { id: true, code: true, name: true, login: { select: { id: true } } }, orderBy: [{ name: "asc" }, { code: "asc" }] });
+  return rows.map(({ login, ...maker }) => ({ ...maker, linkedTo: login?.id ?? null }));
+}
+
+export type LinkResult = { ok: true } | { ok: false; problem: "missing" | "protected" | "ineligible" | "maker" | "taken" };
+
+/**
+ * Link an Artisan / Weaver login to one existing maker profile, or remove the link (null).
+ * The profile, its products, jobs and earnings are not touched.
+ */
+export async function setStaffWeaver(actorId: string, staffId: string, weaverId: unknown): Promise<LinkResult> {
+  const parsed = z.uuid().nullable().safeParse(weaverId);
+  if (!parsed.success) return { ok: false, problem: "maker" };
+  const wanted = parsed.data;
+  try {
+    return await getDb().$transaction(async (tx): Promise<LinkResult> => {
+      await assertPermission(actorId, "access.assignment.manage", tx);
+      const user = await lockEditable(tx, staffId);
+      if (typeof user === "string") return { ok: false, problem: user };
+      if (wanted) {
+        if (!user.roles.some((r) => r.role.code === ROLE_CODES.artisan)) return { ok: false, problem: "ineligible" };
+        const maker = await tx.weaver.findUnique({ where: { id: wanted }, select: { login: { select: { id: true } } } });
+        if (!maker) return { ok: false, problem: "maker" };
+        if (maker.login && maker.login.id !== staffId) return { ok: false, problem: "taken" };
+      }
+      const { weaverId: before } = await tx.staffUser.findUniqueOrThrow({ where: { id: staffId }, select: { weaverId: true } });
+      if (before === wanted) return { ok: true };
+      await tx.staffUser.update({ where: { id: staffId }, data: { weaverId: wanted } });
+      await audit(tx, actorId, { action: "staff.weaver_link", target: `staff:${staffId}`, before: { weaverId: before }, after: { weaverId: wanted } });
+      return { ok: true };
+    });
+  } catch (error) {
+    // The unique key decides when two logins claim one maker at once.
+    if (isDuplicate(error)) return { ok: false, problem: "taken" };
+    throw error;
+  }
 }

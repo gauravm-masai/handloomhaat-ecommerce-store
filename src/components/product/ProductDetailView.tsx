@@ -10,6 +10,7 @@ import { makeTranslate } from "@/lib/translate";
 import { addToBag as saveToBag } from "@/modules/cart/actions";
 import { quoteProduct, type QuoteResult } from "@/modules/pricing/actions";
 import { isIndianPin, quote as priceOf, type PricingPolicy } from "@/modules/pricing/quote";
+import { dominantShade, isShade } from "@/modules/cart/shade";
 import type { DetailImage, DetailVariant, StitchingOptions } from "@/modules/storefront/product";
 import { colourOf, findVariant, initialChoice, quotedVariant, sizesOf } from "@/modules/storefront/variants";
 import { Gallery } from "./Gallery";
@@ -88,6 +89,8 @@ export function ProductDetailView({
   const latest = useRef(0);
   const firstSize = useRef<HTMLButtonElement>(null);
   const customRef = useRef<HTMLSelectElement>(null);
+  const [photoError, setPhotoError] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
 
   const colours = colourOf(variants);
   const sizes = sizesOf(variants, colour);
@@ -142,6 +145,31 @@ export function ProductDetailView({
     if (!on) setCustomColour("");
     setWarning("");
     void ask({ ...settings(), custom: on });
+  }
+  function pickShade(shade: string) {
+    setCustomColour(shade);
+    // The picker shows the same shade, however it was chosen.
+    if (picker.current && isShade(shade)) picker.current.value = shade;
+    setPhotoError(false);
+    setWarning("");
+  }
+  /** The photo is only read here, in the browser. It is never uploaded. */
+  async function matchPhoto(file: File | undefined) {
+    if (!file) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("no canvas");
+      context.drawImage(bitmap, 0, 0, 64, 64);
+      bitmap.close();
+      const shade = dominantShade(context.getImageData(0, 0, 64, 64).data);
+      if (!shade) throw new Error("no colour");
+      pickShade(shade);
+    } catch {
+      setPhotoError(true);
+    }
   }
   function checkDelivery(event: FormEvent) {
     event.preventDefault();
@@ -279,7 +307,7 @@ export function ProductDetailView({
           </fieldset>
         ) : null}
 
-        {product.customColours && product.customColours.length > 0 ? (
+        {product.customColours ? (
           <fieldset className="flex flex-col gap-3 rounded-panel border border-sage p-4">
             <label className="type-body flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
               <input type="checkbox" checked={custom} onChange={(e) => toggleCustom(e.target.checked)} className="size-5 accent-peacock" />
@@ -288,17 +316,37 @@ export function ProductDetailView({
             </label>
             <p className="type-label text-muted">{t("custom.note", { percent: policy.customColourBps / 100, days: policy.customColourDays })}</p>
             {custom ? (
-              <label className="type-label flex flex-col gap-1 font-medium">
-                {t("custom.choose")}
-                <select ref={customRef} value={customColour} onChange={(e) => (setCustomColour(e.target.value), setWarning(""))} className={selectClass}>
-                  <option value="">{t("custom.none")}</option>
-                  {product.customColours.filter((c) => c !== colour).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="flex flex-col gap-3">
+                <label className="type-label flex flex-col gap-1 font-medium">
+                  {t("custom.choose")}
+                  <select ref={customRef} value={isShade(customColour) ? "" : customColour} onChange={(e) => pickShade(e.target.value)} className={selectClass}>
+                    <option value="">{t("custom.none")}</option>
+                    {product.customColours.filter((c) => c !== colour).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="type-label flex min-h-11 items-center gap-3 font-medium">
+                  <input ref={picker} type="color" onChange={(e) => pickShade(e.target.value.toLowerCase())} className="h-11 w-16 cursor-pointer" />
+                  {t("custom.picker")}
+                </label>
+                <label className="type-label flex flex-col gap-1 font-medium">
+                  {t("custom.photo")}
+                  <input type="file" accept="image/*" onChange={(e) => void matchPhoto(e.target.files?.[0])} className="min-h-11" />
+                  <span className="font-normal text-muted">{t("custom.photoHelp")}</span>
+                </label>
+                <p role="alert" className="type-label text-error empty:hidden">{photoError ? t("custom.photoError") : ""}</p>
+                <p role="status" className="type-label flex items-center gap-2 empty:hidden">
+                  {isShade(customColour) ? (
+                    <>
+                      <span aria-hidden="true" className="size-6 rounded-control border border-taupe" style={{ backgroundColor: customColour }} />
+                      {t("custom.selected", { shade: customColour })}
+                    </>
+                  ) : null}
+                </p>
+              </div>
             ) : null}
           </fieldset>
         ) : null}

@@ -6,15 +6,10 @@ import { productsFor } from "@/modules/catalog/visibility";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type Picture, type ProductCard } from "./catalogue";
 import { sizeUrl, toPicture } from "./picture";
+import { stitchOptionsSchema, type StitchOptions } from "@/modules/cart/config";
 import { weaverHref } from "@/modules/content/links";
 
-const stitchingOptions = z.object({
-  designs: z.array(z.string()).default([]),
-  necklines: z.array(z.string()).default([]),
-  sleeves: z.array(z.string()).default([]),
-  linings: z.array(z.string()).default([]),
-});
-export type StitchingOptions = z.infer<typeof stitchingOptions>;
+export type StitchingOptions = StitchOptions;
 
 const measurements = z.record(z.string(), z.number());
 
@@ -92,7 +87,7 @@ export const getProduct = cache(async (slug: string, isMember = false): Promise<
     db.review.aggregate({ where: { productId: p.id, visible: true }, _avg: { rating: true }, _count: true }),
     p.customColourAllowed ? termsInUse("COLOUR") : Promise.resolve([]),
   ]);
-  const options = p.stitchingAllowed ? stitchingOptions.safeParse(p.stitchingOptions) : null;
+  const options = p.stitchingAllowed ? stitchOptionsSchema.safeParse(p.stitchingOptions) : null;
   const study = p.weaver?.portfolioItems[0];
 
   return {

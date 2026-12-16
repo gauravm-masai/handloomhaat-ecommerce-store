@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { lineConfigSchema, stitchingSummary } from "@/modules/cart/config";
+import { passportRows, purchasedPassport, type PassportKey } from "@/modules/catalog/passport";
 import { addressSchema, MEASUREMENT_FIELDS, PAYMENT_METHODS, type AddressData } from "@/modules/checkout/contracts";
 import { orderLabel } from "@/modules/checkout/service";
 import { mediaUrl } from "@/modules/content/media";
@@ -31,6 +32,8 @@ export type TrackedLine = {
   imageUrl: string | null;
   imageSrcSet?: string;
   customised: boolean;
+  /** The craft passport as it was bought. */
+  passport: [PassportKey, string][];
   cancelled: boolean;
   /** Null when the line can be cancelled now. */
   cancelBlock: CancelBlock | null;
@@ -152,6 +155,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
       imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
       customised: item.customised,
+      passport: passportRows(purchasedPassport(item.productSnapshot, item)),
       cancelled: item.cancelledQuantity >= item.quantity,
       cancelBlock: cancelBlock(facts, item, now),
       returnAction: item.returnRequests.length > 0 ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "START" : null,

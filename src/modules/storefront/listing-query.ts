@@ -35,7 +35,8 @@ export type ListingProduct = {
   /** The product's category and every parent above it, as slugs. */
   categorySlugs: string[];
   categoryName: string | null;
-  collections: { slug: string; name: string }[];
+  /** `position` is where the product sits in that collection. */
+  collections: { slug: string; name: string; position?: number }[];
   weave: string | null;
   state: string | null;
   region: string | null;
@@ -294,7 +295,10 @@ export function sortProducts(products: ListingProduct[], query: ListingQuery): L
     "price-desc": (a, b) => price(b) - price(a),
     name: (a, b) => a.name.localeCompare(b.name),
   };
-  return [...products].sort((a, b) => order[query.sort](a, b) || byId(a, b));
+  // Inside a collection, "featured" is the order the Catalog Manager gave it.
+  const place = (p: ListingProduct) => p.collections.find((c) => c.slug === query.collection)?.position ?? Number.MAX_SAFE_INTEGER;
+  const curated = query.sort === "featured" && query.collection ? (a: ListingProduct, b: ListingProduct) => place(a) - place(b) : () => 0;
+  return [...products].sort((a, b) => curated(a, b) || order[query.sort](a, b) || byId(a, b));
 }
 
 /** The first page, or, with a cursor, everything up to it plus one more page. */

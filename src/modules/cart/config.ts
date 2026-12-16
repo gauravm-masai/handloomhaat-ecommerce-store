@@ -19,6 +19,28 @@ export const stitchChoiceSchema = z.object({
 });
 export type StitchChoice = z.infer<typeof stitchChoiceSchema>;
 
+/** The choices a product offers, read from its stored JSON. */
+export const stitchOptionsSchema = z.object({
+  designs: z.array(z.string()).default([]),
+  necklines: z.array(z.string()).default([]),
+  sleeves: z.array(z.string()).default([]),
+  linings: z.array(z.string()).default([]),
+});
+export type StitchOptions = z.infer<typeof stitchOptionsSchema>;
+
+/**
+ * Whether saved blouse choices are still exactly what the product offers: every
+ * choice is on its list, and no list has appeared that the line has no answer for.
+ */
+export function stitchingStillOffered(choice: StitchChoice, stored: unknown): boolean {
+  const offered = stitchOptionsSchema.safeParse(stored);
+  if (!offered.success) return false;
+  return STITCH_KEYS.every((key) => {
+    const chosen = choice[key];
+    return offered.data[key].length === 0 ? !chosen : chosen !== undefined && offered.data[key].includes(chosen);
+  });
+}
+
 /** What is saved with a line (`cart_line.config_snapshot`). Measurements join it in the measurements build. */
 export const lineConfigSchema = z.object({
   stitching: stitchChoiceSchema.nullable(),

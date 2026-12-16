@@ -1,4 +1,6 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { weaverHref } from "@/modules/content/links";
@@ -13,10 +15,12 @@ import {
   configKey,
   lineConfigSchema,
   priceLine,
+  stitchingStillOffered,
   stitchingSummary,
   type LineConfig,
   type StitchChoice,
 } from "./config";
+import { isShade } from "./shade";
 
 export type AddInput = {
   slug: string;
@@ -60,7 +64,8 @@ function validate(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, 
   const colour = input.customColour?.trim() || null;
   if (colour) {
     const variant = product.variants.find((v) => v.sku === input.sku);
-    if (!product.customColours?.includes(colour) || colour === variant?.colour) return null;
+    // A palette name, or any shade from the picker or a reference photo.
+    if (!product.customColours || !(product.customColours.includes(colour) || isShade(colour)) || colour === variant?.colour) return null;
   }
   return { stitching, customColour: colour };
 }
@@ -72,7 +77,9 @@ export async function addLine(customerId: string, input: AddInput): Promise<Cart
   if (!product || !variant) return { ok: false, reason: "unavailable" };
   const config = validate(product, input);
   if (!config) return { ok: false, reason: "invalid" };
-  const key = configKey(config);
+  // Each stitched addition is a line of its own, because measurements are asked per
+  // line and two people's sets must stay apart. Its quantity can still be raised.
+  const key = config.stitching ? `${configKey(config)}|set:${randomUUID()}` : configKey(config);
 
   return inBagTransaction(customerId, async (tx) => {
     const where = { customerId_variantId_configKey: { customerId, variantId: variant.id, configKey: key } };
@@ -190,11 +197,11 @@ export async function getCart(customerId: string): Promise<CartView> {
       include: {
         variant: {
           include: {
-            images: { orderBy: { position: "asc" }, take: 1 },
+            images: { orderBy: coverFirst, take: 1 },
             product: {
               include: {
                 weaver: { select: { name: true, slug: true } },
-                images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1 },
+                images: { where: { variantId: null }, orderBy: coverFirst, take: 1 },
               },
             },
           },
@@ -221,7 +228,7 @@ export async function getCart(customerId: string): Promise<CartView> {
       !variant.active ||
       product.status !== "PUBLISHED" ||
       (product.memberOnly && !member) ||
-      (config.stitching !== null && !product.stitchingAllowed) ||
+      (config.stitching !== null && (!product.stitchingAllowed || !stitchingStillOffered(config.stitching, product.stitchingOptions))) ||
       (config.customColour !== null && !product.customColourAllowed);
 
     const nowPaise = Number(variant.pricePaise);

@@ -49,6 +49,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     name: l.name,
     eyebrow: `${l.weave} · ${l.state}`,
     details: l.details.join(" · "),
+    passport: l.passport.map(([key, value]) => ({ label: s.text(`pdp.passport.${key}`), value })),
     measurements: l.measurements ? l.measurements.map((m) => ({ label: s.text(`checkout.m.${m.key}`), value: m.inches })) : null,
     amountPaise: l.amountPaise,
     quantityLabel: s.text("after.line.qty", { n: l.quantity }),
@@ -127,7 +128,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             items={items}
             canCancelAll={order.canCancelAll}
             method={method}
-            copy={s.group("after")}
+            copy={{ ...s.group("after"), passport: s.text("pdp.passport.heading") }}
           />
         </div>
 

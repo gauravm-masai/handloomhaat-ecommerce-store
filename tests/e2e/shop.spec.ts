@@ -19,6 +19,8 @@ test("filtering to Kanjeevaram silk shows Aruna, with removable chips", async ({
   await page.goto("/products");
   const rail = page.locator("#listing-filters");
   // On a phone the filters sit behind a button.
+  // Wait for the streamed page before asking which of the two is there.
+  await expect(rail.or(page.getByRole("button", { name: "Filters" })).filter({ visible: true }).first()).toBeVisible();
   if (!(await rail.isVisible())) await page.getByRole("button", { name: "Filters" }).click();
   await rail.getByLabel(/^Kanjeevaram/).check();
   await expect(page).toHaveURL(/weave=Kanjeevaram/);

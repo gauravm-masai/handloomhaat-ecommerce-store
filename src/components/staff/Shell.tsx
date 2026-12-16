@@ -4,51 +4,61 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { StaffLogo } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { staffSignOutAction } from "@/modules/staff-auth/actions";
+import type { Workspace } from "@/modules/staff-auth/landing";
 import { Dialog } from "./Dialog";
 import { Avatar, Note } from "./ui";
 
-const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/internal/access/staff", label: "Staff accounts", icon: "staff" },
-  { href: "/internal/access/agents", label: "AI agents", icon: "agent" },
-  { href: "/internal/access/roles", label: "Roles & permissions", icon: "shield" },
-];
+type Props = {
+  user: { id: string; name: string; role: string };
+  permissions: string[];
+  /** Only the workspaces this person may open. */
+  workspaces: Workspace[];
+  /** Shown in the profile, for accounts with a rule worth stating. */
+  note?: string;
+  children: ReactNode;
+};
 
-export const PROTECTED_NOTE =
-  "The sole Access Administrator cannot change their own privileges or deactivate this account. Contact the backend database engineer for account or password problems.";
-
-export function Shell({ user, permissions, children }: { user: { id: string; name: string; role: string }; permissions: string[]; children: ReactNode }) {
+export function Shell({ user, permissions, workspaces, note, children }: Props) {
   const path = usePathname();
   const [profile, setProfile] = useState(false);
-  const current = TABS.find((t) => path.startsWith(t.href));
+  // One tab's address can sit inside another's, so the longest match is the open one.
+  const current = workspaces
+    .flatMap((w) => w.tabs)
+    .filter((t) => path.startsWith(t.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       <aside className="relative shrink-0 bg-sage px-4 py-4 lg:w-64 lg:pb-28">
         <StaffLogo className="mx-auto h-auto w-48" />
-        <p className="mt-3 border-t border-gold px-2 pb-2 pt-5 font-serif text-sm uppercase tracking-widest text-madder">Access management</p>
-        <nav aria-label="Access management">
-          <ul className="flex flex-col gap-1">
-            {TABS.map((tab) => (
-              <li key={tab.href}>
-                <Link
-                  href={tab.href}
-                  aria-current={tab === current ? "page" : undefined}
-                  className={cn(
-                    "type-label flex min-h-14 items-center gap-4 rounded-control border-l-4 px-3 font-semibold no-underline",
-                    tab === current ? "border-madder bg-ivory text-madder" : "border-transparent text-peacock hover:bg-ivory",
-                  )}
-                >
-                  <Icon name={tab.icon} />
-                  {tab.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {workspaces.map((workspace) => (
+          <div key={workspace.title}>
+            <p className="mt-3 border-t border-gold px-2 pb-2 pt-5 font-serif text-sm uppercase tracking-widest text-madder">{workspace.title}</p>
+            <nav aria-label={workspace.title}>
+              <ul className="flex flex-col gap-1">
+                {workspace.tabs.map((tab) => (
+                  <li key={tab.href}>
+                    <Link
+                      href={tab.href}
+                      aria-current={tab === current ? "page" : undefined}
+                      className={cn(
+                        "type-label flex min-h-14 items-center gap-4 rounded-control border-l-4 px-3 font-semibold no-underline",
+                        tab === current ? "border-madder bg-ivory text-madder" : "border-transparent text-peacock hover:bg-ivory",
+                      )}
+                    >
+                      <Icon name={tab.icon} />
+                      {tab.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        ))}
         <div aria-hidden="true" className="staff-weave absolute inset-x-0 bottom-8 hidden h-12 lg:block" />
       </aside>
 
@@ -77,7 +87,7 @@ export function Shell({ user, permissions, children }: { user: { id: string; nam
           <p className="type-label text-muted">
             {user.role} · Staff ID {user.id}
           </p>
-          <Note>{PROTECTED_NOTE}</Note>
+          {note ? <Note>{note}</Note> : null}
           <h3 className="font-semibold">Your permissions</h3>
           <ul className="type-label list-disc pl-5">
             {permissions.map((p) => (

@@ -126,7 +126,7 @@ export async function writeWeaver(
 }
 
 /** The columns every stored picture carries, whoever owns it. */
-function pictureFields(prepared: PreparedImage) {
+export function pictureFields(prepared: PreparedImage) {
   return {
     baseKey: prepared.baseKey,
     masterKey: prepared.masterKey,
@@ -139,7 +139,7 @@ function pictureFields(prepared: PreparedImage) {
 }
 
 /** Makes the stored-file rows of one picture match the prepared picture. Returns true if anything changed. */
-async function syncVariations(
+export async function syncVariations(
   tx: Tx,
   owner: { productImageId: string } | { portfolioItemId: string },
   prepared: PreparedImage,

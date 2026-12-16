@@ -648,6 +648,26 @@
     "text": "Woven to order in a colour you choose. Adds {percent}% of the price and {days} days."
   },
   {
+    "key": "pdp.custom.picker",
+    "text": "Or pick any shade"
+  },
+  {
+    "key": "pdp.custom.photo",
+    "text": "Or match the colour in a photo"
+  },
+  {
+    "key": "pdp.custom.photoHelp",
+    "text": "The photo is read on your device and is not uploaded."
+  },
+  {
+    "key": "pdp.custom.photoError",
+    "text": "We could not read that photo. Try another one."
+  },
+  {
+    "key": "pdp.custom.selected",
+    "text": "Your shade: {shade}"
+  },
+  {
     "key": "pdp.custom.choose",
     "text": "Colour for the custom piece"
   },

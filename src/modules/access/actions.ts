@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/modules/staff-auth/session";
 import { AccessDenied } from "./guard";
 import { retireRole, saveRole } from "./roles";
-import { createStaff, resendSetPasswordLink, setStaffRoles, setStaffStatus, updateStaff } from "./staff";
+import { createStaff, resendSetPasswordLink, setStaffRoles, setStaffStatus, setStaffWeaver, updateStaff } from "./staff";
 
 export type Failed = { ok: false; problem: "denied" | "server" };
 
@@ -36,6 +36,9 @@ export async function sendLinkAction(staffId: string) {
 }
 export async function setStaffRolesAction(staffId: string, roleIds: string[]) {
   return run((actor) => setStaffRoles(actor, String(staffId), roleIds));
+}
+export async function setStaffWeaverAction(staffId: string, weaverId: string | null) {
+  return run((actor) => setStaffWeaver(actor, String(staffId), weaverId));
 }
 export async function saveRoleAction(roleId: string | null, input: { name: string; permissions: string[] }) {
   return run((actor) => saveRole(actor, roleId, input));

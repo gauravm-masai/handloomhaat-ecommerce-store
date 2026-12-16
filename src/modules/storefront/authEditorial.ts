@@ -1,3 +1,4 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -41,7 +42,7 @@ export async function loadAuthEditorial(slot: string): Promise<AuthEditorial | n
         state: true,
         weaver: { select: { name: true, slug: true } },
         // Lowest position is the cover, which is the front view. Try-on frames are not editorial pictures.
-        images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1, select: { baseKey: true, kinds: true, altText: true } },
+        images: { where: { variantId: null }, orderBy: coverFirst, take: 1, select: { baseKey: true, kinds: true, altText: true } },
       },
     });
     const image = product?.images[0];

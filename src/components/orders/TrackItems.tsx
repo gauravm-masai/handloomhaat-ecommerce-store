@@ -15,6 +15,8 @@ export type ItemView = {
   eyebrow: string;
   details: string;
   measurements: { label: string; value: string }[] | null;
+  /** The craft passport kept with the order. */
+  passport: { label: string; value: string }[];
   amountPaise: number;
   quantityLabel: string;
   imageUrl: string | null;
@@ -123,6 +125,19 @@ export function TrackItems({ orderId, items, canCancelAll, method, copy }: { ord
                     ))}
                   </ul>
                 </div>
+              ) : null}
+              {item.passport.length ? (
+                <details className="type-label">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold text-peacock">{copy.passport}</summary>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pb-2">
+                    {item.passport.map((row) => (
+                      <div key={row.label} className="contents">
+                        <dt className="font-semibold">{row.label}</dt>
+                        <dd className="text-muted">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
               ) : null}
               <p className="type-body">{formatInr(item.amountPaise)} · {item.quantityLabel}</p>
               <p>

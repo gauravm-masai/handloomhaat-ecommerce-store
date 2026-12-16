@@ -1,3 +1,4 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
@@ -68,7 +69,7 @@ async function loadCatalogue(where: Prisma.ProductWhereInput): Promise<Catalogue
       weaver: { select: { name: true, slug: true } },
       variants: { where: { active: true }, select: { id: true, colour: true, pricePaise: true } },
       images: {
-        orderBy: { position: "asc" },
+        orderBy: coverFirst,
         select: { baseKey: true, kinds: true, altText: true, variantId: true },
       },
     },

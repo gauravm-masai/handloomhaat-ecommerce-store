@@ -1,10 +1,23 @@
 // The shipping rules as plain functions, so they can be tested without a database.
 // Shipping state moves only forward: placed, packed, shipped, delivered.
+import { istDate } from "@/modules/auth/rules";
 
 /** Packing, packed, shipped and delivered each follow the last by one minute. */
 export const STEP_MS = 60_000;
 /** How long after confirmation (or after the last made-to-order piece is ready) packing starts. A setting. */
 export const DEFAULT_PACKING_WAIT_MINUTES = 10;
+
+/** Only a mixed order waits, so its ready piece can be cancelled. An all-custom order starts at once. */
+export const startWaitMs = (mixed: boolean, waitMs: number) => (mixed ? waitMs : 0);
+
+/**
+ * When a ready order whose start never happened is started anyway: 23:59 IST on
+ * the day the last piece was ready, but never inside a mixed order's wait.
+ */
+export function recoveryStartAt(lastReadyAt: Date, waitMs: number): Date {
+  const endOfDay = new Date(`${istDate(lastReadyAt)}T23:59:00+05:30`);
+  return new Date(Math.max(endOfDay.getTime(), lastReadyAt.getTime() + waitMs));
+}
 
 export type ShippingStatus = "PLACED" | "PACKED" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 

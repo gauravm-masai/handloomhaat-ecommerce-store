@@ -58,12 +58,15 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   role(ROLE_CODES.catalog, "Catalog Manager", "All catalog records", true, [
     ["catalog.view", "View catalog"],
     ["catalog.edit", "Edit catalog"],
+    ["catalog.price.view", "View base prices"],
     ["catalog.publish", "Publish catalog"],
     ["catalog.price.change", "Change base prices"],
+    ["catalog.collection.view", "View categories and collections"],
     ["catalog.collection.manage", "Manage collections and variants"],
     ["catalog.customisation.manage", "Manage customisation options"],
   ]),
   role(ROLE_CODES.artisanManager, "Artisan & Weaver Manager", "All artisans and production records", true, [
+    ["catalog.view", "View catalog"],
     ["artisan.profile.manage", "Manage artisan profiles"],
     ["artisan.product.link", "Link products to artisans"],
     ["production.update", "Update production"],
@@ -84,6 +87,9 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     ["settings.operational.change", "Change non-financial settings"],
   ]),
   role(ROLE_CODES.marketing, "Marketing & Loyalty Manager", "Campaigns, offers and loyalty records", true, [
+    ["catalog.view", "View catalog"],
+    ["catalog.price.view", "View base prices"],
+    ["catalog.collection.view", "View categories and collections"],
     ["marketing.campaign.manage", "Manage campaigns and offers"],
     ["marketing.coupon.create", "Create coupons"],
     ["marketing.loyalty.manage", "Manage loyalty and membership"],
@@ -103,6 +109,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   role(ROLE_CODES.artisan, "Artisan / Weaver", "Own profile and assigned jobs only", true, [
     ["artisan.own.edit", "Edit own profile"],
     ["production.assigned.update", "Update assigned jobs"],
+    ["artisan.earnings.own.view", "View own earnings"],
   ]),
   role(ROLE_CODES.owner, "Business Owner", "Business-wide, read-only", true, [
     ["report.dashboard.view", "View dashboards"],
@@ -117,13 +124,21 @@ export const DEFAULT_ROLES: DefaultRole[] = [
 export const RESERVED_PERMISSIONS = new Set(["refund.process", "settings.financial.change", "settings.operational.change"]);
 
 /** What a custom role may be given, grouped by the business role it comes from. */
+// A permission shared by several roles is offered once, under the first role that has it.
+const offered = new Set(RESERVED_PERMISSIONS);
 export const GRANTABLE_GROUPS = DEFAULT_ROLES.filter((r) => r.assignable)
-  .map((r) => ({ code: r.code, name: r.name, scope: r.scope, permissions: r.permissions.filter((p) => !RESERVED_PERMISSIONS.has(p.code)) }))
+  .map((r) => {
+    const permissions = r.permissions.filter((p) => !offered.has(p.code));
+    permissions.forEach((p) => offered.add(p.code));
+    return { code: r.code, name: r.name, scope: r.scope, permissions };
+  })
   .filter((g) => g.permissions.length > 0);
 
 export const GRANTABLE_CODES = new Set(GRANTABLE_GROUPS.flatMap((g) => g.permissions.map((p) => p.code)));
 
-// One description per code. A code shared with an agent keeps the scope of the human role.
+// One description per code. A code shared between roles keeps the scope of the first
+// human role that has it.
 export const PERMISSIONS: ReadonlyMap<string, PermissionDef> = new Map(
-  [...DEFAULT_ROLES.filter((r) => !r.assignable), ...DEFAULT_ROLES.filter((r) => r.assignable)].flatMap((r) => r.permissions.map((p) => [p.code, p] as const)),
+  // A later entry wins, so the human roles go last and in reverse.
+  [...DEFAULT_ROLES.filter((r) => !r.assignable), ...DEFAULT_ROLES.filter((r) => r.assignable).reverse()].flatMap((r) => r.permissions.map((p) => [p.code, p] as const)),
 );

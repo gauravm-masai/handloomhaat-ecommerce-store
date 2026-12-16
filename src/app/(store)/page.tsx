@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { CampaignHero } from "@/components/home/CampaignHero";
+import { FeaturedCollections } from "@/components/home/FeaturedCollections";
+import { getFeaturedCollections } from "@/modules/storefront/featured";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { ColourExplorer } from "@/components/home/ColourExplorer";
 import { MakerStory } from "@/components/home/MakerStory";
@@ -148,6 +150,8 @@ export default async function Home() {
     order.map(async (key) => ({ key, node: (await sections[key]?.()) ?? null })),
   );
 
+  const featured = await getFeaturedCollections();
+
   return (
     <>
       <CampaignHero
@@ -162,6 +166,7 @@ export default async function Home() {
           slide: s.text("home.hero.slide"),
         }}
       />
+      <FeaturedCollections collections={featured} />
       {rendered.map(({ key, node }) => (
         <div key={key}>{node}</div>
       ))}

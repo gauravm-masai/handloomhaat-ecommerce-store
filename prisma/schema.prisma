@@ -593,7 +593,8 @@ model Collection {
   slug        String  @unique
   name        String
   description String?
-  position    Int     @default(0)
+  position    Int     @default(0)
+  memberOnly  Boolean @default(false) @map("member_only")
 
   products CollectionProduct[]
   offers   OfferCollection[]
@@ -762,6 +763,7 @@ model ProductImage {
   position          Int                  @default(0) // lowest is the cover
   altText           String               @map("alt_text")
   isTryOn           Boolean              @default(false) @map("is_try_on") // the picture sent to virtual try-on
+  isCover           Boolean              @default(false) @map("is_cover") // the listing picture; with none, the first
   baseKey           String               @map("base_key")
   masterKey         String               @map("master_key")
   versionHash       String               @map("version_hash")
@@ -1312,9 +1314,10 @@ model Campaign {
   audience  Audience @default(EVERYONE)
   minTier   Tier?    @map("min_tier")
   startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
-  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
   paused    Boolean  @default(false)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   placements   Placement[]
   offers       Offer[]

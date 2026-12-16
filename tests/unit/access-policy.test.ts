@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ROLES, GRANTABLE_CODES, RESERVED_PERMISSIONS, ROLE_CODES } from "@/modules/access/permissions";
 import { effectiveAccess, roleNameKey, roleScope, staffSessionExpired } from "@/modules/access/policy";
-import { landingPath } from "@/modules/staff-auth/landing";
+import { landingPath, workspacesFor } from "@/modules/staff-auth/landing";
 
 const grant = (code: string) => {
   const role = DEFAULT_ROLES.find((r) => r.code === code)!;
@@ -58,8 +58,18 @@ describe("effective access", () => {
 describe("where staff land", () => {
   it("sends the administrator to staff accounts, and anyone without a workspace to one page", () => {
     expect(landingPath(new Set(["access.staff.manage"]))).toBe("/internal/access/staff");
-    expect(landingPath(new Set(["catalog.view"]))).toBe("/internal/no-access");
+    expect(landingPath(new Set(["catalog.view"]))).toBe("/internal/catalog/products");
+    expect(landingPath(new Set(["access.staff.manage", "catalog.view"]))).toBe("/internal/access/staff");
+    expect(landingPath(new Set(["report.report.view"]))).toBe("/internal/no-access");
     expect(landingPath(new Set())).toBe("/internal/no-access");
+  });
+});
+
+describe("workspace tabs", () => {
+  it("leave category and collection screens to those who may view them", () => {
+    const tabs = (codes: string[]) => workspacesFor(new Set(codes)).flatMap((w) => w.tabs.map((t) => t.label));
+    expect(tabs(["catalog.view"])).toEqual(["Products", "Variants & prices"]);
+    expect(tabs(["catalog.view", "catalog.collection.view"])).toEqual(["Products", "Categories", "Collections", "Variants & prices"]);
   });
 });
 

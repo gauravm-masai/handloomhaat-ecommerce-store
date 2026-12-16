@@ -11,9 +11,14 @@ export type TabItem = { id: string; label: string; panel: ReactNode; /** A small
  * is shown, so switching is instant and needs no request. Arrow keys, Home and
  * End move between tabs.
  */
-export function Tabs({ items, label, className }: { items: TabItem[]; label: string; className?: string }) {
+export function Tabs({ items, label, className, initial, selected: controlled, onSelect }: { items: TabItem[]; label: string; className?: string; initial?: string; /** With `onSelect`, the caller decides which tab is open. */ selected?: string; onSelect?: (id: string) => void }) {
   const base = useId();
-  const [selected, setSelected] = useState(items[0]?.id);
+  const [own, setOwn] = useState(items.some((i) => i.id === initial) ? initial : items[0]?.id);
+  const selected = controlled ?? own;
+  const setSelected = (id: string) => {
+    setOwn(id);
+    onSelect?.(id);
+  };
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   if (items.length === 0) return null;
@@ -43,6 +48,7 @@ export function Tabs({ items, label, className }: { items: TabItem[]; label: str
               ref={(el) => {
                 refs.current[item.id] = el;
               }}
+              type="button"
               role="tab"
               id={`${base}-tab-${item.id}`}
               aria-selected={on}

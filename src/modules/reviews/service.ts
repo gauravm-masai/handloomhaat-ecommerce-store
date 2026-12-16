@@ -1,3 +1,4 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -23,7 +24,7 @@ import {
 async function visibleProduct(slug: string, isMember: boolean) {
   return getDb().product.findFirst({
     where: { ...productsFor(isMember), slug },
-    select: { id: true, name: true, slug: true, weave: true, state: true, images: { orderBy: { position: "asc" }, take: 1, select: { baseKey: true, kinds: true } } },
+    select: { id: true, name: true, slug: true, weave: true, state: true, images: { orderBy: coverFirst, take: 1, select: { baseKey: true, kinds: true } } },
   });
 }
 

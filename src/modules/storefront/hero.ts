@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { resolveLink } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
+import { hiddenContent } from "@/modules/marketing/visibility";
 import { getStrings } from "@/modules/content/strings";
 import { selectHero, type Story } from "./hero-select";
 
@@ -23,7 +24,7 @@ export type HeroSlideView = {
  * is left out, so the hero never points at something withdrawn.
  */
 export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<HeroSlideView[]> {
-  const [rows, strings] = await Promise.all([
+  const [rows, strings, hidden] = await Promise.all([
     getDb().heroSlide.findMany({
       include: {
         media: true,
@@ -32,10 +33,11 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
       },
     }),
     getStrings(),
+    hiddenContent(),
   ]);
 
   const sellable = rows.filter(
-    (r) => !r.product || (r.product.status === publicProducts.status && r.product.memberOnly === false),
+    (r) => !hidden.has(`banner:${r.id}`) && (!r.product || (r.product.status === publicProducts.status && r.product.memberOnly === false)),
   );
 
   const resolved = new Map<string, HeroSlideView>();

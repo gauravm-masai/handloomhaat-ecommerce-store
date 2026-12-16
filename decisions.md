@@ -586,3 +586,140 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - A signed-in person goes to the page they ask for, if it exists.
 
 Claude's suggestions, not yet decided: the emailed set-password link opens without signing in; a signed-in person asking for an address that does not exist goes to their home page; a real page their role does not allow still says "Access denied" (PRD-02 J05).
+
+## 16 Dec 2026: catalog management, Component 1
+
+### Claude's suggestions, not yet decided
+
+- A new `catalog.price.view` permission, held by the Catalog Manager and Marketing. The Artisan & Weaver Manager views products without base prices (PRD-03 section 2).
+- Marketing and the Artisan & Weaver Manager now hold `catalog.view` (PRD-03 section 2).
+- Status "Withdrawn" on screen is `UNPUBLISHED` in the database.
+- The sidebar lists only the screens that exist. Categories, Collections and Variants & prices appear as each is built.
+
+## 16 Dec 2026: catalog management, Component 2
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Category and collection states | None for now (no Draft, Published or Withdrawn). Creating one makes it live at once. This overrides the publish and withdraw row of PRD-03 section 2. |
+| New category | The admin must add at least one product before clicking create. |
+
+### Claude's suggestions, not yet decided
+
+- "Add a product" means moving an existing published product into the new category. Creating a new product comes with the product editor.
+- A new collection may be empty; an empty one is left out of the store menu.
+- A new `catalog.collection.view` permission for the Catalog Manager and Marketing, so the Artisan & Weaver Manager does not see these screens.
+- Inside a collection, the store's "featured" sort follows the order set on screen.
+- Renaming or moving a category keeps its page address.
+
+## 16 Dec 2026: catalog management, Component 3
+
+### Claude's suggestions, not yet decided
+
+- The chosen cover is a new `product_image.is_cover` column. With none chosen, the first photo is the cover.
+- A draft's code is `HH-NEW-` and six random characters. It does not change later, and neither does the page address.
+- Staff photos are at least 640×800 pixels and at most 4 MB, to stay within the hosting limit for one request.
+- A new photo is saved as soon as it uploads; other changes wait for Save.
+- Removing a photo keeps its files, because past orders may show them.
+
+## 16 Dec 2026: catalog management, Component 4
+
+### Claude's suggestions, not yet decided
+
+- A saved SKU keeps its code, colour and size. To correct one, remove it and add another.
+- A removed SKU is deleted if no bag or order uses it; otherwise it is retired and can be restored.
+- Photos of a retired SKU pass to another SKU of the same colour, or to the whole product.
+- Each SKU can have one photo of its own, chosen on its row.
+- Changing a price needs the price permission; changing the list of SKUs needs the variants permission.
+
+## 16 Dec 2026: catalog management, Component 5
+
+### Claude's suggestions, not yet decided
+
+- Each stitched addition to the bag is its own line, so two people's measurements stay apart. Measurements are still asked at checkout.
+- A bag line is flagged for review when a blouse choice it holds is withdrawn, or a new kind of choice is added.
+- A shade from the colour picker or a photo is saved as its code, such as #c81020. The photo is read in the browser and never uploaded.
+- Blouse stitching needs the product type "saree" and at least one design, neckline, sleeve and lining.
+
+## 16 Dec 2026: catalog management, Component 6
+
+### Claude's suggestions, not yet decided
+
+- Publish and Withdraw sit in the product editor. Unsaved changes must be saved first.
+- Withdrawing asks for confirmation. Republishing keeps the first publication date, so an old piece does not return as a new arrival.
+
+## 16 Dec 2026: weaver management, Component 1
+
+### Claude's suggestions, not yet decided
+
+- A maker added on screen gets a code `WV-NEW-` and six random characters, so a later catalogue import cannot overwrite it.
+- State is chosen from a list, so the directory filter does not split one state into two spellings.
+- A new maker appears in the public weaver directory at once, with no pieces.
+- An Artisan & Weaver Manager now lands on Artisans & weavers, not Products.
+- A login link can be changed or removed by the Access Administrator, to correct a mistake. Removing the Artisan / Weaver role keeps the link but grants nothing.
+
+## 16 Dec 2026: weaver management, Component 2
+
+### Claude's suggestions, not yet decided
+
+- A maker's page address stays the same when the name changes.
+- A portfolio holds up to 20 photos, under the same size rules as product photos.
+- A new photo is saved as soon as it uploads; captions, order and removal wait for Save.
+- Removing a photo keeps its files in storage.
+- After a clash, the editor keeps what they typed, sees what the other person saved, and chooses.
+
+## 16 Dec 2026: marketing and loyalty management
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| Scope | Build all seven parts of the marketing build guide in one go. |
+| Campaigns | Live as soon as created: no drafts, dates, scheduling, pause or resume. This overrides PRD-05 J02 (build guide section 3). |
+
+### Claude's suggestions, not yet decided
+
+- Existing campaigns that were visible stay live with no end date; paused, expired or future ones became inactive.
+- A deactivated or deleted campaign keeps its links, so its content and offers never become independent by themselves.
+- A campaign's audience also limits who may use its offers.
+- Banner artwork is chosen from the pictures already used for banners. No upload.
+- Featured collections show under the homepage hero, and only when there is one.
+- Members see member-only pieces in the product list and search. Homepage sections stay public for everyone.
+- A published offer can be taken offline but not deleted.
+
+## 16 Dec 2026: weaver management, Component 3
+
+### Claude's suggestions, not yet decided
+
+- A maker credit can be changed to another maker but not removed.
+- A piece keeps its own state of origin, even when the maker's state differs. The dialog says so.
+- A homepage slide showing the piece moves its maker link; the slide's wording is left as it is.
+- The craft passport is now saved on the order line at checkout. Older orders show only maker, weave and state.
+
+## 16 Dec 2026: weaver management, Component 4
+
+### Claude's suggestions, not yet decided
+
+- A job is named from its order and line, for example JOB-123-1. No new column.
+- A response can be written or changed only while the job is open. The customer does not see it.
+- Who wrote a response is read from the audit log.
+- Special instructions (PRD-01) are not collected by the shop yet; the job shows them if a line has them.
+
+## 16 Dec 2026: weaver management, Component 5
+
+### Claude's suggestions, not yet decided
+
+- An order with only made-to-order pieces starts packing as soon as the last one is ready (before, it waited 10 minutes).
+- A mixed order keeps its wait even if its ready piece has been cancelled.
+- The 23:59 IST recovery is recorded as the system, not the AI agent.
+- Ready cannot be undone.
+- The development timer calls the work directly; only production needs the protected route.
+
+## 16 Dec 2026: weaver management, Component 6
+
+### Claude's suggestions, not yet decided
+
+- A new permission, "View own earnings", held by the Artisan / Weaver role only.
+- No rule for working out amounts, so nothing is added automatically. `npm run demo:earnings` adds fixed made-up amounts to finished jobs, in development only.
+- Completed work is a count with a link to "My work", beside the payment history.

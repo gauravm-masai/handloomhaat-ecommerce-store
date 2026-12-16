@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
+import { getViewer } from "@/modules/marketing/visibility";
 import { mediaUrl } from "./media";
 import { categoryHref, collectionHref, termHref, type TermKind } from "./links";
 import type { NavSource } from "@/generated/prisma/enums";
@@ -57,7 +58,7 @@ async function columnLinks(source: NavSource): Promise<NavLinkView[]> {
   const kind = TERM_SOURCES[source];
   if (kind) return (await termsInUse(kind)).map((t) => ({ label: t.name, href: termHref(kind, t.name) }));
   if (source === "COLLECTION") {
-    const rows = await db.collection.findMany({ orderBy: [{ position: "asc" }, { name: "asc" }] });
+    const rows = await db.collection.findMany({ where: { products: { some: { product: publicProducts } }, ...((await getViewer()).tier ? {} : { memberOnly: false }) }, orderBy: [{ position: "asc" }, { name: "asc" }] });
     return rows.map((c) => ({ label: c.name, href: collectionHref(c.slug) }));
   }
   const rows = await db.category.findMany({

@@ -1,3 +1,4 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -6,6 +7,7 @@ import { slugify } from "@/modules/catalog/import/slug";
 import { weaverHref } from "@/modules/content/links";
 import { getCatalogue, type ProductCard } from "@/modules/storefront/catalogue";
 import { toPicture, type Picture } from "@/modules/storefront/picture";
+import { hiddenContent } from "@/modules/marketing/visibility";
 import { isLive, matchesHeritage, type HeritageQuery, type PieceChoice, type StoryKindName } from "./rules";
 
 // What a shopper may read. Every list starts from the same two rules: the item
@@ -13,7 +15,7 @@ import { isLive, matchesHeritage, type HeritageQuery, type PieceChoice, type Sto
 // (LLD section 4, Discovery). A product that drops out takes only its own card
 // and photographs; the article or look stays readable.
 
-const imageSelect = { orderBy: { position: "asc" }, select: { baseKey: true, kinds: true, altText: true } } as const;
+const imageSelect = { orderBy: coverFirst, select: { baseKey: true, kinds: true, altText: true } } as const;
 
 type Photos = { cover: Picture | null; detail: Picture | null; study: Picture | null };
 
@@ -59,7 +61,8 @@ async function liveStories() {
     where: { status: "PUBLISHED" },
     orderBy: [{ position: "asc" }, { title: "asc" }],
   });
-  return rows.filter((r) => isLive(r, now));
+  const hidden = await hiddenContent();
+  return rows.filter((r) => isLive(r, now) && !hidden.has(`article:${r.id}`));
 }
 
 async function toCards(rows: Awaited<ReturnType<typeof liveStories>>): Promise<StoryCard[]> {
@@ -325,7 +328,8 @@ async function liveLooks() {
       },
     },
   });
-  return rows.filter((r) => isLive(r, now));
+  const hidden = await hiddenContent();
+  return rows.filter((r) => isLive(r, now) && !hidden.has(`lookbook:${r.id}`));
 }
 
 export const getLookTabs = cache(async () => (await liveLooks()).map((l) => ({ slug: l.slug, occasion: l.occasion, href: lookHref(l.slug) })));

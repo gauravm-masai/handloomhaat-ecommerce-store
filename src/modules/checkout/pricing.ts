@@ -1,7 +1,8 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
-import { lineConfigSchema, priceLine, type LineConfig } from "@/modules/cart/config";
+import { lineConfigSchema, priceLine, stitchingStillOffered, type LineConfig } from "@/modules/cart/config";
 import { applyBenefits, type BenefitResult, type CodeStatus } from "@/modules/pricing/benefits";
 import { promisedDate, type PricingPolicy } from "@/modules/pricing/quote";
 import { collectionsOf, loadBenefitSources } from "@/modules/offers/service";
@@ -107,11 +108,11 @@ export async function priceBag(
     include: {
       variant: {
         include: {
-          images: { orderBy: { position: "asc" }, take: 1 },
+          images: { orderBy: coverFirst, take: 1 },
           product: {
             include: {
               weaver: { select: { name: true } },
-              images: { where: { variantId: null }, orderBy: { position: "asc" }, take: 1 },
+              images: { where: { variantId: null }, orderBy: coverFirst, take: 1 },
             },
           },
         },
@@ -133,7 +134,7 @@ export async function priceBag(
       (product.memberOnly && !member) ||
       !product.weaverId ||
       !product.weaver ||
-      (parsed.data.stitching !== null && !product.stitchingAllowed) ||
+      (parsed.data.stitching !== null && (!product.stitchingAllowed || !stitchingStillOffered(parsed.data.stitching, product.stitchingOptions))) ||
       (parsed.data.customColour !== null && !product.customColourAllowed)
     ) {
       return { ok: false, reason: "unavailable" };

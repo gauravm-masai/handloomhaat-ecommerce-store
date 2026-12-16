@@ -1,9 +1,11 @@
+import { coverFirst } from "@/modules/catalog/cover";
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
-import { publicProducts } from "@/modules/catalog/visibility";
+import { productsFor } from "@/modules/catalog/visibility";
+import { getViewer } from "@/modules/marketing/visibility";
 import { productHref, weaverHref } from "@/modules/content/links";
 import { toPicture } from "./picture";
 import type { Picture, ProductCard } from "./catalogue";
@@ -41,16 +43,18 @@ const settingNumber = z.number().int().min(1).max(100);
 /** Every public product with its variants, read once per request. The listing narrows it in memory. */
 const load = cache(async () => {
   const db = getDb();
+  // Members also find member-only pieces and collections; nobody else is sent them.
+  const member = (await getViewer()).tier !== null;
   const [rows, categories, settings] = await Promise.all([
     db.product.findMany({
-      where: publicProducts,
+      where: productsFor(member),
       select: {
         id: true, code: true, slug: true, name: true, description: true, categoryId: true,
         weave: true, state: true, region: true, fabric: true, occasion: true, craft: true, publishedAt: true,
         weaver: { select: { slug: true, name: true } },
-        collections: { select: { collection: { select: { slug: true, name: true, position: true } } } },
+        collections: { where: member ? {} : { collection: { memberOnly: false } }, select: { position: true, collection: { select: { slug: true, name: true, position: true } } } },
         variants: { where: { active: true }, select: { id: true, sku: true, colour: true, size: true, pricePaise: true } },
-        images: { orderBy: { position: "asc" }, select: { baseKey: true, kinds: true, altText: true, variantId: true } },
+        images: { orderBy: coverFirst, select: { baseKey: true, kinds: true, altText: true, variantId: true } },
       },
     }),
     db.category.findMany({ select: { id: true, slug: true, name: true, parentId: true } }),
@@ -79,7 +83,7 @@ const load = cache(async () => {
       id: p.id, code: p.code, slug: p.slug, name: p.name, description: p.description,
       categorySlugs: chain(p.categoryId),
       categoryName: p.categoryId ? (byId.get(p.categoryId)?.name ?? null) : null,
-      collections: p.collections.sort((a, b) => a.collection.position - b.collection.position).map((c) => ({ slug: c.collection.slug, name: c.collection.name })),
+      collections: p.collections.sort((a, b) => a.collection.position - b.collection.position).map((c) => ({ slug: c.collection.slug, name: c.collection.name, position: c.position })),
       weave: p.weave, state: p.state, region: p.region, fabric: p.fabric, occasion: p.occasion, craft: p.craft,
       artisan: p.weaver,
       publishedAt: p.publishedAt?.getTime() ?? 0,

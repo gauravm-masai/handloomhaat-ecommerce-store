@@ -153,14 +153,14 @@ test("a new staff member sets a password from the link once and is refused acces
   await page.goto(`${link.pathname}${link.search}`);
   await expect(page.locator("main [role=alert]")).toContainText("not valid");
 
-  // The new staff member has no workspace yet.
+  // They still hold the Catalog Manager role, so they land in the catalogue.
   await page.goto("/internal/access/roles");
   await page.getByLabel("Staff email").fill(staffEmail);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "No workspace available" })).toBeVisible();
+  await expect(page).toHaveURL(/\/internal\/catalog\/products$/);
   await page.goto("/internal");
-  await expect(page).toHaveURL(/\/internal\/no-access$/);
+  await expect(page).toHaveURL(/\/internal\/catalog\/products$/);
   await page.goto("/internal/access/roles");
   await expect(page.getByRole("heading", { name: "Access denied" })).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);

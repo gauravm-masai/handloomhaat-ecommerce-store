@@ -48,6 +48,7 @@ export async function purgeShopper(db: PrismaClient, customerId: string) {
     await db.pointsEntry.deleteMany({ where: { membershipId: membership.id } });
     await db.membership.delete({ where: { id: membership.id } });
   }
+  await db.earningEntry.deleteMany({ where: { orderItemId: { in: items } } });
   await db.productionJob.deleteMany({ where: { orderItemId: { in: items } } });
   await db.orderItem.deleteMany({ where: { orderId: { in: orders } } });
   await db.order.deleteMany({ where: { customerId } });

@@ -4,13 +4,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { createStaffAction, sendLinkAction, setStaffRolesAction, setStaffStatusAction, updateStaffAction } from "@/modules/access/actions";
+import { createStaffAction, sendLinkAction, setStaffRolesAction, setStaffStatusAction, setStaffWeaverAction, updateStaffAction } from "@/modules/access/actions";
+import { ROLE_CODES } from "@/modules/access/permissions";
 import { effectiveAccess } from "@/modules/access/policy";
 import type { RoleView } from "@/modules/access/roles";
-import type { Directory, DirectoryQuery, StaffRow } from "@/modules/access/staff";
+import type { Directory, DirectoryQuery, MakerOption, StaffRow } from "@/modules/access/staff";
 import { AccessList } from "./AccessList";
 import { Dialog } from "./Dialog";
-import { PROTECTED_NOTE } from "./Shell";
+import { PROTECTED_NOTE } from "./notes";
 import { Alert, Avatar, control, Note, PageHeading, Pager, Panel, Pill, td, textButton, th } from "./ui";
 
 const PROBLEMS: Record<string, string> = {
@@ -22,6 +23,9 @@ const PROBLEMS: Record<string, string> = {
   role: "One of those roles can no longer be assigned. Close this window and choose again.",
   denied: "You no longer have permission to do this. No changes were made.",
   server: "Something went wrong and nothing was saved. Try again.",
+  ineligible: "Give this account the Artisan / Weaver role before linking a maker profile.",
+  maker: "That maker profile no longer exists. Choose again.",
+  taken: "That maker profile already has another login.",
 };
 
 const MAIL_SENT = "A set-password message was placed in the Mail Outbox.";
@@ -30,9 +34,9 @@ const MAIL_FAILED = "The set-password message could not be sent. Open the accoun
 const statusPill = (status: StaffRow["status"]) => (status === "ACTIVE" ? <Pill>● Active</Pill> : <Pill tone="off">● Inactive</Pill>);
 const roleNames = (row: StaffRow) => row.roles.map((r) => r.name).join(", ") || "No roles";
 
-type Props = { directory: Directory; roles: RoleView[]; selected: StaffRow | null; pageSize: number };
+type Props = { directory: Directory; roles: RoleView[]; makers: MakerOption[]; selected: StaffRow | null; pageSize: number };
 
-export function StaffDirectory({ directory, roles, selected, pageSize }: Props) {
+export function StaffDirectory({ directory, roles, makers, selected, pageSize }: Props) {
   const router = useRouter();
   const path = usePathname();
   const { query, rows, total, page, pages } = directory;
@@ -188,7 +192,7 @@ export function StaffDirectory({ directory, roles, selected, pageSize }: Props) 
       ) : null}
 
       {selected ? (
-        <StaffDialog key={selected.id} staff={selected} roles={roles} onClose={() => open("")} onExisting={open} onNotice={setNotice} />
+        <StaffDialog key={selected.id} staff={selected} roles={roles} makers={makers} onClose={() => open("")} onExisting={open} onNotice={setNotice} />
       ) : null}
     </>
   );
@@ -248,9 +252,9 @@ function DetailsForm({ initial, submit, note, onCancel, save, onSaved, onExistin
   );
 }
 
-type View = "detail" | "edit" | "roles" | "link" | "status";
+type View = "detail" | "edit" | "roles" | "link" | "status" | "maker";
 
-function StaffDialog({ staff, roles, onClose, onExisting, onNotice }: { staff: StaffRow; roles: RoleView[]; onClose: () => void; onExisting: (id: string) => void; onNotice: (text: string) => void }) {
+function StaffDialog({ staff, roles, makers, onClose, onExisting, onNotice }: { staff: StaffRow; roles: RoleView[]; makers: MakerOption[]; onClose: () => void; onExisting: (id: string) => void; onNotice: (text: string) => void }) {
   const [view, setView] = useState<View>("detail");
   const [chosen, setChosen] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -258,10 +262,14 @@ function StaffDialog({ staff, roles, onClose, onExisting, onNotice }: { staff: S
   const active = staff.status === "ACTIVE";
   const held = (ids: string[]) => roles.filter((r) => ids.includes(r.id));
   const current = staff.roles.map((r) => r.id);
+  const [maker, setMaker] = useState("");
+  const isArtisan = staff.roles.some((r) => r.code === ROLE_CODES.artisan);
+  const linked = makers.find((m) => m.id === staff.weaverId);
 
   const show = (next: View) => {
     setError("");
     if (next === "roles") setChosen(current);
+    if (next === "maker") setMaker(staff.weaverId ?? "");
     setView(next);
   };
   const run = (work: () => Promise<{ ok: true; mail?: "sent" | "failed" } | { ok: false; problem: string }>, done: (mail?: string) => string) => {
@@ -274,7 +282,7 @@ function StaffDialog({ staff, roles, onClose, onExisting, onNotice }: { staff: S
     });
   };
 
-  const title = { detail: staff.name, edit: "Edit staff details", roles: "Manage roles", link: "Send set-password link", status: active ? "Deactivate account" : "Reactivate account" }[view];
+  const title = { detail: staff.name, edit: "Edit staff details", roles: "Manage roles", link: "Send set-password link", maker: "Link maker profile", status: active ? "Deactivate account" : "Reactivate account" }[view];
   const actions = (label: string, onConfirm: () => void) => (
     <div className="flex justify-end gap-3">
       <Button variant="secondary" onClick={() => show("detail")}>
@@ -324,6 +332,17 @@ function StaffDialog({ staff, roles, onClose, onExisting, onNotice }: { staff: S
               </Button>
             </div>
           )}
+          {isArtisan || linked ? (
+            <>
+              <h3 className="font-semibold">Maker profile</h3>
+              <p className="type-label">{linked ? `${linked.name} · ${linked.code}` : "Not linked. This login can see no maker records."}</p>
+              <div>
+                <Button variant="secondary" onClick={() => show("maker")}>
+                  {linked ? "Change maker profile" : "Link maker profile"}
+                </Button>
+              </div>
+            </>
+          ) : null}
           <h3 className="font-semibold">Effective permissions</h3>
           {active ? (
             <AccessList access={effectiveAccess(held(current))} />
@@ -372,6 +391,29 @@ function StaffDialog({ staff, roles, onClose, onExisting, onNotice }: { staff: S
           <AccessList access={effectiveAccess(held(chosen))} />
           {error ? <Alert>{error}</Alert> : null}
           {actions("Save roles", () => run(() => setStaffRolesAction(staff.id, chosen), () => "Roles saved."))}
+        </>
+      ) : null}
+
+      {view === "maker" ? (
+        <>
+          <Note>Linking gives this login one existing profile. Its products, jobs and earnings stay as they are. Deactivating the account only ends sign-in.</Note>
+          <label className="type-label flex flex-col gap-2 font-medium">
+            Maker profile
+            <select value={maker} onChange={(e) => setMaker(e.target.value)} className={`${control} font-normal`}>
+              <option value="">No maker profile</option>
+              {makers.map((m) => {
+                const other = m.linkedTo !== null && m.linkedTo !== staff.id;
+                return (
+                  <option key={m.id} value={m.id} disabled={other}>
+                    {m.name} · {m.code}
+                    {other ? " (has a login)" : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          {error ? <Alert>{error}</Alert> : null}
+          {actions("Save link", () => run(() => setStaffWeaverAction(staff.id, maker || null), () => (maker ? "Maker profile linked." : "Maker link removed.")))}
         </>
       ) : null}
 

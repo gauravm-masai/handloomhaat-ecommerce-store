@@ -5,10 +5,84 @@ export const SIGN_IN_PATH = "/internal";
 export const NO_ACCESS_PATH = "/internal/no-access";
 export const PASSWORD_PATH = "/internal/set-password";
 
+export type Workspace = {
+  title: string;
+  /** One grant, or any of several. */
+  permission: string | string[];
+  home: string;
+  /** A tab with its own permission is shown only to those who hold it. */
+  tabs: { href: string; label: string; icon: "staff" | "agent" | "shield" | "box" | "grid" | "layers" | "tag" | "sparkle"; permission?: string }[];
+};
+
 /** The workspaces that exist, in navigation order. Add each new one here when it is built. */
-const WORKSPACES = [{ permission: "access.staff.manage", home: "/internal/access/staff" }];
+const MARKETING_GRANTS = ["marketing.campaign.manage", "marketing.content.manage", "marketing.loyalty.manage", "marketing.analytics.view"];
+
+export const WORKSPACES: Workspace[] = [
+  {
+    title: "Access management",
+    permission: "access.staff.manage",
+    home: "/internal/access/staff",
+    tabs: [
+      { href: "/internal/access/staff", label: "Staff accounts", icon: "staff" },
+      { href: "/internal/access/agents", label: "AI agents", icon: "agent" },
+      { href: "/internal/access/roles", label: "Roles & permissions", icon: "shield" },
+    ],
+  },
+  // Before the catalogue, so a Marketing Manager lands on their campaigns.
+  {
+    title: "Marketing & loyalty",
+    permission: MARKETING_GRANTS,
+    home: "/internal/marketing/campaigns",
+    tabs: [
+      { href: "/internal/marketing/campaigns", label: "Campaigns", icon: "sparkle", permission: "marketing.campaign.manage" },
+      { href: "/internal/marketing/content", label: "Storefront content", icon: "layers", permission: "marketing.content.manage" },
+      { href: "/internal/marketing/offers", label: "Offers & coupons", icon: "tag", permission: "marketing.campaign.manage" },
+      { href: "/internal/marketing/members", label: "Members & points", icon: "staff", permission: "marketing.loyalty.manage" },
+      { href: "/internal/marketing/rules", label: "Loyalty rules", icon: "shield", permission: "marketing.loyalty.manage" },
+      { href: "/internal/marketing/reports", label: "Reports", icon: "grid", permission: "marketing.analytics.view" },
+    ],
+  },
+  // Before the catalogue, so an Artisan & Weaver Manager lands on their makers.
+  {
+    title: "Maker management",
+    permission: ["artisan.profile.manage", "production.update"],
+    home: "/internal/artisans",
+    tabs: [
+      { href: "/internal/artisans", label: "Artisans & weavers", icon: "staff", permission: "artisan.profile.manage" },
+      { href: "/internal/artisans/products", label: "Product links", icon: "layers", permission: "artisan.product.link" },
+      { href: "/internal/artisans/jobs", label: "Production jobs", icon: "box", permission: "production.update" },
+    ],
+  },
+  {
+    title: "My workspace",
+    permission: ["artisan.own.edit", "production.assigned.update", "artisan.earnings.own.view"],
+    home: "/internal/maker/profile",
+    tabs: [
+      { href: "/internal/maker/profile", label: "My profile", icon: "staff", permission: "artisan.own.edit" },
+      { href: "/internal/maker/work", label: "My work", icon: "box", permission: "production.assigned.update" },
+      { href: "/internal/maker/earnings", label: "My earnings", icon: "tag", permission: "artisan.earnings.own.view" },
+    ],
+  },
+  {
+    title: "Catalog management",
+    permission: "catalog.view",
+    home: "/internal/catalog/products",
+    tabs: [
+      { href: "/internal/catalog/products", label: "Products", icon: "box" },
+      { href: "/internal/catalog/categories", label: "Categories", icon: "grid", permission: "catalog.collection.view" },
+      { href: "/internal/catalog/collections", label: "Collections", icon: "layers", permission: "catalog.collection.view" },
+      { href: "/internal/catalog/variants", label: "Variants & prices", icon: "tag" },
+    ],
+  },
+];
+
+export const opens = (permissions: ReadonlySet<string>, needed: string | string[]) => [needed].flat().some((p) => permissions.has(p));
+
+/** Every workspace these permissions open, shown together with no role switching. */
+export const workspacesFor = (permissions: ReadonlySet<string>) =>
+  WORKSPACES.filter((w) => opens(permissions, w.permission)).map((w) => ({ ...w, tabs: w.tabs.filter((t) => !t.permission || permissions.has(t.permission)) }));
 
 /** Where sign-in takes someone, whatever address they started from. */
 export function landingPath(permissions: ReadonlySet<string>): string {
-  return WORKSPACES.find((w) => permissions.has(w.permission))?.home ?? NO_ACCESS_PATH;
+  return workspacesFor(permissions)[0]?.tabs[0]?.href ?? NO_ACCESS_PATH;
 }

@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { creditDelivery, runLoyaltyWork } from "@/modules/loyalty/service";
 import { advanceDueReturns } from "@/modules/returns/advance";
 import { getPackingWaitMs } from "./settings";
-import { nextStep, STEP_MS, type ShippingStatus } from "./rules";
+import { nextStep, recoveryStartAt, startWaitMs, STEP_MS, type ShippingStatus } from "./rules";
 
 const MILESTONE_LABEL = { PACKED: "packed", SHIPPED: "shipped", DELIVERED: "delivered" } as const;
 
@@ -80,20 +80,60 @@ export async function advanceOrder(orderId: string, now: Date = new Date()): Pro
   });
 }
 
+/** A mixed order, as bought: it keeps its wait even if the ready piece has since been cancelled. */
+const isMixed = async (tx: Prisma.TransactionClient, orderId: string) => (await tx.orderItem.count({ where: { orderId, customised: false } })) > 0;
+
+// Made-to-order orders that are fully ready, yet have no start on record and none scheduled.
+const stalled = {
+  status: "PLACED",
+  nextDueAt: null,
+  events: { none: { type: "PACKING_STARTED" } },
+  items: { some: { productionJob: { is: { state: "READY" } } }, none: { productionJob: { is: { state: "ASSIGNED" } } } },
+} satisfies Prisma.OrderWhereInput;
+
+/**
+ * The end-of-day safety net: starts packing for one ready order that the normal
+ * start missed, once 23:59 IST has come. Recorded as the system, not the agent.
+ */
+export async function recoverStart(orderId: string, now: Date = new Date()): Promise<boolean> {
+  const wait = await getPackingWaitMs();
+  return getDb().$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const order = await tx.order.findFirst({ where: { id: orderId, ...stalled }, select: { items: { select: { productionJob: { select: { readyAt: true } } } } } });
+    if (!order) return false;
+    const readied = order.items.flatMap((i) => (i.productionJob?.readyAt ? [i.productionJob.readyAt.getTime()] : []));
+    if (readied.length === 0) return false;
+    const at = recoveryStartAt(new Date(Math.max(...readied)), startWaitMs(await isMixed(tx, orderId), wait));
+    if (at.getTime() > now.getTime()) return false;
+    await tx.orderEvent.createMany({ data: [{ orderId, eventKey: `order:${orderId}:PACKING_STARTED`, type: "PACKING_STARTED", actorKind: "SYSTEM", occurredAt: at }], skipDuplicates: true });
+    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(at.getTime() + STEP_MS) } });
+    return true;
+  });
+}
+
 /**
  * The one-minute timer's work: every order whose next step is due, oldest first.
  * A failed order is skipped for this run and stays due for the next, so one bad
  * record never stops the others.
  */
 export async function advanceDueWork(now: Date = new Date()): Promise<{ orders: number; steps: number; failed: number }> {
+  let steps = 0;
+  let failed = 0;
+  // First, so a recovered order also takes any step already due in this run.
+  for (const { id } of await getDb().order.findMany({ where: stalled, select: { id: true }, take: 500 })) {
+    try {
+      if (await recoverStart(id, now)) steps++;
+    } catch (error) {
+      failed++;
+      console.error(`recoverStart ${id} failed`, error);
+    }
+  }
   const due = await getDb().order.findMany({
     where: { nextDueAt: { lte: now }, status: { in: ["PLACED", "PACKED", "SHIPPED"] } },
     orderBy: [{ nextDueAt: "asc" }, { id: "asc" }],
     select: { id: true },
     take: 500,
   });
-  let steps = 0;
-  let failed = 0;
   for (const { id } of due) {
     try {
       steps += await advanceOrder(id, now);
@@ -117,8 +157,9 @@ export type ReadyOutcome = { ok: true; started: boolean } | { ok: false; reason:
  * The weaver, or the manager for them, marks one made-to-order piece ready. The
  * order is shown as ready whoever pressed it. A repeat does nothing, so the
  * ready time (and so the packing time) cannot be pushed back. When the last
- * piece is ready the packing time is set ten minutes ahead (a setting), which
- * is what the AI Customer Support Agent's automatic start follows.
+ * piece is ready the packing time is set, which the AI Customer Support Agent's
+ * automatic start follows: ten minutes ahead (a setting) when a ready piece was
+ * bought with it, so that piece can be cancelled, otherwise at once.
  */
 export async function markJobReady(jobId: string, actor: { kind: "STAFF" | "AI_AGENT"; id: string | null }, now: Date = new Date()): Promise<ReadyOutcome> {
   const wait = await getPackingWaitMs();
@@ -140,7 +181,7 @@ export async function markJobReady(jobId: string, actor: { kind: "STAFF" | "AI_A
     const waiting = await tx.productionJob.count({ where: { orderItem: { orderId }, state: "ASSIGNED" } });
     if (waiting > 0) return { ok: true, started: false };
     await tx.orderEvent.create({ data: { orderId, eventKey: `order:${orderId}:ALL_READY`, type: "ALL_READY", actorKind: "AI_AGENT", occurredAt: now } });
-    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(now.getTime() + wait) } });
+    await tx.order.update({ where: { id: orderId }, data: { nextDueAt: new Date(now.getTime() + startWaitMs(await isMixed(tx, orderId), wait)) } });
     return { ok: true, started: true };
-  });
+  }, { timeout: 30_000 });
 }

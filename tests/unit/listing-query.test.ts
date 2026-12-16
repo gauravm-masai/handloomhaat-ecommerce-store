@@ -154,3 +154,13 @@ describe("order and pages", () => {
     expect(pageOf(items, "gone", 3).shown.length).toBe(3);
   });
 });
+
+describe("the order inside a collection", () => {
+  const inEdit = (id: string, position: number, publishedAt: number) => product({ id, code: id, publishedAt, collections: [{ slug: "edit", name: "Edit", position }] });
+  const list = [inEdit("new", 1, 2), inEdit("old", 0, 1)];
+
+  it("leads the featured sort there, and nowhere else", () => {
+    expect(sortProducts(list, parseListingQuery({ collection: "edit" })).map((p) => p.id)).toEqual(["old", "new"]);
+    expect(sortProducts(list, parseListingQuery({})).map((p) => p.id)).toEqual(["new", "old"]);
+  });
+});

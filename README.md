@@ -25,9 +25,11 @@ Needs Node.js 22.12 or later.
 
 All three are safe to repeat and never overwrite edits made later.
 
+For the demo, `npm run demo:earnings` (development only) adds made-up earnings to finished jobs. After a change to staff permissions, run `npm run setup:staff` against each database.
+
 ## Where decisions differ from the brief
 
-`decisions.md` and the PRDs override the brief and `PLAN.md`: flat ₹799 stitching is replaced by ₹799 or 10%, a single "admin" by staff roles, and admin-updated delivery and sold-out states no longer apply.
+`decisions.md` and the PRDs override the brief and `PLAN.md`: flat ₹799 stitching is replaced by ₹799 or 10%, a single "admin" by staff roles, and admin-updated delivery and sold-out states no longer apply. Categories and collections have no draft or withdrawn state: they are live as soon as they are created (PRD-03 gives the Catalog Manager publish and withdraw).
 
 ## Checks
 
@@ -39,6 +41,21 @@ All three are safe to repeat and never overwrite edits made later.
 | `npm run test:integration` | Database rule tests against the development database. They roll back |
 | `npm run test:e2e` | Browser tests. Run `npx playwright install chromium` once first |
 | `npm run build` | Production build |
+
+## The timer
+
+Orders, returns and loyalty work move on a one-minute timer.
+
+- **Development:** with `APP_ENV=development`, run `npm run timer` beside `npm run dev`.
+- **Production:** set `TIMER_SECRET`, then have Supabase Cron call the site every minute. Not yet set up. Run this once in the production database's SQL editor, with your own address and secret, and never save the filled-in version in the repository:
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule('handloomhaat-timer', '* * * * *', $$
+  select net.http_post(url := 'https://YOUR-SITE/api/timer', headers := '{"Authorization": "Bearer YOUR-TIMER-SECRET"}'::jsonb);
+$$);
+```
 
 ## Database
 
