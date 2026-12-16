@@ -5347,5 +5347,285 @@
   {
     "key": "wishlist.account.link",
     "text": "Open my wishlist"
+  },
+  {
+    "key": "stylist.title",
+    "text": "Ask a stylist"
+  },
+  {
+    "key": "stylist.intro",
+    "text": "Tell the stylist about the occasion, your budget and what you love. It suggests pieces from our weavers."
+  },
+  {
+    "key": "stylist.blocked.guest",
+    "text": "Sign in to get styling suggestions and share reference photos."
+  },
+  {
+    "key": "stylist.signin",
+    "text": "Sign in"
+  },
+  {
+    "key": "stylist.browse",
+    "text": "Browse all pieces"
+  },
+  {
+    "key": "stylist.talk",
+    "text": "Your stylist"
+  },
+  {
+    "key": "stylist.left",
+    "text": "{n} messages left today"
+  },
+  {
+    "key": "stylist.greeting",
+    "text": "What are you dressing for? Tell me the occasion, your budget and anything you would love to wear."
+  },
+  {
+    "key": "stylist.you",
+    "text": "You"
+  },
+  {
+    "key": "stylist.stylist",
+    "text": "Stylist"
+  },
+  {
+    "key": "stylist.thinking",
+    "text": "Choosing pieces for you…"
+  },
+  {
+    "key": "stylist.message",
+    "text": "Message the stylist"
+  },
+  {
+    "key": "stylist.placeholder",
+    "text": "A December wedding in Chennai, under ₹20,000…"
+  },
+  {
+    "key": "stylist.send",
+    "text": "Send"
+  },
+  {
+    "key": "stylist.sending",
+    "text": "Sending…"
+  },
+  {
+    "key": "stylist.stop",
+    "text": "Stop"
+  },
+  {
+    "key": "stylist.new",
+    "text": "New conversation"
+  },
+  {
+    "key": "stylist.cleared",
+    "text": "Conversation cleared."
+  },
+  {
+    "key": "stylist.prompt.1",
+    "text": "A silk saree for a wedding under ₹20,000"
+  },
+  {
+    "key": "stylist.prompt.2",
+    "text": "Something cotton and airy for hot office days"
+  },
+  {
+    "key": "stylist.prompt.3",
+    "text": "A complete festive look under ₹10,000"
+  },
+  {
+    "key": "stylist.prompt.more",
+    "text": "Show me something different"
+  },
+  {
+    "key": "stylist.prompt.cheaper",
+    "text": "Something less expensive"
+  },
+  {
+    "key": "stylist.prompt.look",
+    "text": "Make it a complete look"
+  },
+  {
+    "key": "stylist.style.prompt",
+    "text": "Build a look around {name}."
+  },
+  {
+    "key": "stylist.photo.inspiration",
+    "text": "Inspiration photo"
+  },
+  {
+    "key": "stylist.photo.wardrobe",
+    "text": "Wardrobe photo"
+  },
+  {
+    "key": "stylist.photo.inspiration.hint",
+    "text": "I will look for similar pieces."
+  },
+  {
+    "key": "stylist.photo.wardrobe.hint",
+    "text": "I will suggest pieces to go with what you own."
+  },
+  {
+    "key": "stylist.photo.alt",
+    "text": "Your chosen photo"
+  },
+  {
+    "key": "stylist.photo.remove",
+    "text": "Remove photo"
+  },
+  {
+    "key": "stylist.consent",
+    "text": "I agree to send this photo to Google to get suggestions. HandloomHaat does not save it. Google may keep it for a limited period to check for abuse. Please avoid photos of other people."
+  },
+  {
+    "key": "stylist.privacy",
+    "text": "This conversation is not saved. It ends when you sign out, reload or start a new one. Suggestions are AI-generated. The daily limit is shared with support chat and image search."
+  },
+  {
+    "key": "stylist.picks",
+    "text": "Selected for you"
+  },
+  {
+    "key": "stylist.picks.look",
+    "text": "Your complete look"
+  },
+  {
+    "key": "stylist.empty",
+    "text": "Your suggestions will appear here."
+  },
+  {
+    "key": "stylist.pref.budget",
+    "text": "Under ₹{amount}"
+  },
+  {
+    "key": "stylist.pref.look",
+    "text": "Complete look"
+  },
+  {
+    "key": "stylist.pref.remove",
+    "text": "Remove {name}"
+  },
+  {
+    "key": "stylist.from",
+    "text": "From {price}"
+  },
+  {
+    "key": "stylist.alternative",
+    "text": "Alternative: different {what}"
+  },
+  {
+    "key": "stylist.mismatch.occasion",
+    "text": "occasion"
+  },
+  {
+    "key": "stylist.mismatch.fabric",
+    "text": "fabric"
+  },
+  {
+    "key": "stylist.mismatch.weave",
+    "text": "weave"
+  },
+  {
+    "key": "stylist.mismatch.colour",
+    "text": "colour"
+  },
+  {
+    "key": "stylist.stitchable",
+    "text": "Blouse stitching available, charged extra."
+  },
+  {
+    "key": "stylist.add",
+    "text": "Add to bag"
+  },
+  {
+    "key": "stylist.options",
+    "text": "Choose options"
+  },
+  {
+    "key": "stylist.addLook",
+    "text": "Add the look to bag"
+  },
+  {
+    "key": "stylist.total",
+    "text": "Look total: {total}"
+  },
+  {
+    "key": "stylist.lookChoices",
+    "text": "Choose a size or options for each piece to add this look."
+  },
+  {
+    "key": "stylist.added",
+    "text": "Added to your bag."
+  },
+  {
+    "key": "stylist.viewBag",
+    "text": "View bag"
+  },
+  {
+    "key": "stylist.reply.picks",
+    "text": "Here is what I would start with."
+  },
+  {
+    "key": "stylist.reply.none",
+    "text": "I could not find a match. Try removing one of your preferences."
+  },
+  {
+    "key": "stylist.reply.budget",
+    "text": "Nothing fits that budget. The lowest price for this is {price}. Raise the budget or change a preference."
+  },
+  {
+    "key": "stylist.reply.alternatives",
+    "text": "I could not match everything within your budget, so these are alternatives. Each one says what differs. Raise the budget or remove a preference to change them."
+  },
+  {
+    "key": "stylist.reply.nopair",
+    "text": "I could not put two pieces together within that budget, so here are single pieces."
+  },
+  {
+    "key": "stylist.reply.offTopic",
+    "text": "I can help with clothing, styling and pieces from this store."
+  },
+  {
+    "key": "stylist.error.consent",
+    "text": "Tick the box to share your photo, or remove it."
+  },
+  {
+    "key": "stylist.error.photo",
+    "text": "Choose a clear JPG, PNG or WebP photo of up to 10 MB, at least 320 by 480 pixels."
+  },
+  {
+    "key": "stylist.error.limit",
+    "text": "You have used all {limit} AI messages for today. They reset at midnight India time."
+  },
+  {
+    "key": "stylist.error.unavailable",
+    "text": "AI is not available right now."
+  },
+  {
+    "key": "stylist.error.invalid",
+    "text": "That message could not be sent. Please try again."
+  },
+  {
+    "key": "stylist.error.signin",
+    "text": "Please sign in again to continue."
+  },
+  {
+    "key": "stylist.error.expired",
+    "text": "This page was opened under another account. Reload it to continue."
+  },
+  {
+    "key": "stylist.error.add",
+    "text": "That could not be added. Open the product to check its options."
+  },
+  {
+    "key": "stylist.error.bagLimit",
+    "text": "Your bag already holds the most allowed of that piece."
+  },
+  {
+    "key": "pdp.stylist",
+    "text": "Style this with AI"
+  },
+  {
+    "key": "cart.stylist",
+    "text": "Ask a stylist what goes with your bag"
   }
 ]

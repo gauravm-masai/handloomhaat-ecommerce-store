@@ -3,6 +3,7 @@
 import { useActionState, useMemo } from "react";
 import { Field } from "@/components/ui/Field";
 import { makeTranslate } from "@/lib/translate";
+import { forget } from "@/components/stylist/memory";
 import { changePasswordAction, closeAccountAction, signOutAction, updateProfileAction } from "@/modules/auth/actions";
 import { idle } from "@/modules/auth/formState";
 import { FormMessage, PasswordField, Submit, fieldError } from "@/components/auth/formParts";
@@ -59,7 +60,8 @@ export function CloseForm({ copy }: { copy: Copy }) {
 
 export function SignOutButton({ label }: { label: string }) {
   return (
-    <form action={signOutAction}>
+    // The stylist conversation in this tab ends with the session.
+    <form action={signOutAction} onSubmit={forget}>
       <Submit label={label} pendingLabel={label} variant="secondary" />
     </form>
   );

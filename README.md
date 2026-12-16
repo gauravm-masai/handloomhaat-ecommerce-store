@@ -11,7 +11,9 @@ Payment, delivery and email are simulated. Makers and demo records are fictional
 
 **Virtual try-on:** signed-in adults only, with consent, 5 previews a day; the photo and preview are never saved. It needs a `GEMINI_API_KEY` on a billed Google project.
 
-**Not built:** AI stylist, image search, the AI weave story, "Our story", business reports and the visitor funnel (PRD-08). Links to missing pages are hidden (`src/config/navigation.ts`).
+**AI stylist:** signed-in shoppers ask for suggestions in words or with an inspiration or wardrobe photo. The server applies the budget and shows its own prices. Conversations and photos are never saved. It shares 20 AI messages a day with support chat.
+
+**Not built:** image search, the AI weave story, "Our story", business reports and the visitor funnel (PRD-08). Links to missing pages are hidden (`src/config/navigation.ts`).
 
 ## Stack
 

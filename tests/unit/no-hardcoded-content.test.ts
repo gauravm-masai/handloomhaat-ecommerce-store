@@ -39,6 +39,8 @@ const roots = [
   "src/components/tryon",
   "src/app/(store)/try-on",
   "src/components/wishlist",
+  "src/app/(store)/stylist",
+  "src/components/stylist",
   "src/app/(store)/wishlist",
 ];
 

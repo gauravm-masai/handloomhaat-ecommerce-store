@@ -133,6 +133,9 @@ export function CartView({
             <Link href={shopHref} className="type-body mt-4 inline-block font-medium text-peacock underline underline-offset-4">
               {t("continue")}
             </Link>
+            <Link href="/stylist" className="type-body mt-3 block font-medium text-peacock underline underline-offset-4">
+              {t("stylist")}
+            </Link>
           </aside>
         </div>
       )}

@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy", "src/app/(store)/try-on", "src/components/tryon", "src/app/(store)/wishlist", "src/components/wishlist"];
+const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy", "src/app/(store)/try-on", "src/components/tryon", "src/app/(store)/wishlist", "src/components/wishlist", "src/app/(store)/stylist", "src/components/stylist"];
 const keys = new Set((JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string }[]).map((r) => r.key));
 
 const files = (path: string): string[] =>
@@ -28,6 +28,17 @@ describe("strings the listing and product pages use", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("have every stylist key the browser asks for", () => {
+    const wanted = [
+      ...[...readFileSync("src/components/stylist/StylistStudio.tsx", "utf8").matchAll(/\bt\(\s*"([\w.-]+)"/g)].map((m) => m[1]),
+      ...["1", "2", "3", "more", "cheaper", "look"].map((k) => `prompt.${k}`),
+      ...["inspiration", "wardrobe"].flatMap((k) => [`photo.${k}`, `photo.${k}.hint`]),
+      ...["occasion", "fabric", "weave", "colour"].map((k) => `mismatch.${k}`),
+      ...["consent", "photo", "unavailable", "invalid", "signin", "expired"].map((k) => `error.${k}`),
+    ];
+    expect(wanted.filter((k) => !keys.has(`stylist.${k}`))).toEqual([]);
   });
 
   it("have every wishlist key the browser asks for", () => {

@@ -397,6 +397,9 @@ export function ProductDetailView({
             {t("tryOn")}
           </ButtonLink>
         ) : null}
+        <ButtonLink variant="secondary" href={`/stylist?with=${encodeURIComponent(product.slug)}`} className="w-full">
+          {t("stylist")}
+        </ButtonLink>
 
         <form onSubmit={checkDelivery} noValidate className="flex flex-col gap-2">
           <label htmlFor="pdp-pin" className="type-label font-medium">

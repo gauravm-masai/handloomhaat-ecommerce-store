@@ -3,7 +3,7 @@ import "server-only";
 /** Thrown for any failure of the AI service: no key, a timeout, an error reply or an unusable answer. */
 export class AiUnavailable extends Error {}
 
-export type Turn = { role: "user" | "model"; text: string };
+export type Turn = { role: "user" | "model"; text: string; images?: ImageData[] };
 export type Generate = (input: { system: string; turns: Turn[] }) => Promise<string>;
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -40,7 +40,10 @@ export const generate: Generate = async ({ system, turns }) => {
       body: JSON.stringify({
         model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
         system_instruction: system,
-        input: turns.map((t) => ({ type: t.role === "user" ? "user_input" : "model_output", content: [{ type: "text", text: t.text }] })),
+        input: turns.map((t) => ({
+          type: t.role === "user" ? "user_input" : "model_output",
+          content: [{ type: "text", text: t.text }, ...(t.images ?? []).map((i) => ({ type: "image", mime_type: i.mimeType, data: i.data }))],
+        })),
         store: false,
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),

@@ -969,3 +969,14 @@ Claude's suggestions, not yet decided:
 - There is no "out of stock" state, because ready items never run out. A withdrawn piece shows no details and can only be removed.
 - Stitching and custom colour are chosen on the product page; adding to the bag from there removes the saved entry.
 - The stylist does not exist yet, so it has no hearts.
+
+## 17 Dec 2026: AI personal stylist (PRD-01 J10 and J11)
+
+Claude's suggestions, not yet decided:
+
+- Following PRD-09 over Architecture.md: stylist conversations are never saved. They stay in the browser tab until sign-out, reload or "New conversation".
+- Removing a preference chip re-ranks without the AI and takes no daily message. Off-topic and failed requests take none either.
+- The budget and the kind of piece are binding. Other wishes only change the order, and a piece that misses one is labelled an alternative with a fixed message.
+- A complete look is two pieces: a saree with a blouse, or a kurta with a dupatta, stole or shawl.
+- Stitching, sizes and custom colour are chosen on the product page. The stylist adds only pieces that need no choice.
+- Photos go to the text model with the request and need consent each time. There is no age limit on the stylist.
