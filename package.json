@@ -26,6 +26,8 @@
     "catalog:cleanup": "tsx --conditions=react-server scripts/catalog.ts cleanup",
     "import:catalog": "npm run catalog:import --",
     "import:heroes": "tsx --conditions=react-server scripts/import-heroes.ts",
+    "setup:staff": "tsx --conditions=react-server scripts/setup-staff.ts",
+    "staff:mail": "tsx --conditions=react-server scripts/staff-mail.ts",
     "demo:resolve-ticket": "tsx --conditions=react-server scripts/demo-resolve-ticket.ts",
     "seed:content": "tsx --conditions=react-server scripts/seed-content.ts",
     "seed:offers": "tsx --conditions=react-server scripts/seed-offers.ts",

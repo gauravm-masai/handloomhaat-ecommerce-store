@@ -25,3 +25,9 @@ export function FooterLogo() {
   const { src, width, height } = ART.stackedIvory;
   return <Image src={src} width={width} height={height} alt="HandloomHaat" sizes="200px" className="h-auto w-44 sm:w-52" />;
 }
+
+/** Horizontal logo for the staff workspace, which does not link to the storefront. */
+export function StaffLogo({ className = "h-auto w-52" }: { className?: string }) {
+  const { src, width, height } = ART.horizontal;
+  return <Image src={src} width={width} height={height} alt="HandloomHaat" priority sizes="210px" className={className} />;
+}

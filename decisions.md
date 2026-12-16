@@ -563,3 +563,26 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - Layout follows the wireframe: 49/51 split above 820px; a shallow strip (120–205px) above the form below it, where the state/weave line is hidden and the name and weaver stay.
 - Difference from the wireframe: it hides the site header and footer on these pages. I kept them so shoppers can still browse and the account link stays in view. Say if you want the full-screen version (it needs these pages in their own layout group).
 - `scripts/generate-zoom57.cjs` is excluded from lint, and `src/modules/media/image-processor.ts` from the "no hex colours" test, as you asked.
+
+## 16 Dec 2026: staff sign-in and access management
+
+### My decisions
+
+| Topic | Decision |
+| --- | --- |
+| First administrator | A fictional name and email. The password is generated into the ignored env file. |
+| Scope | Build all five components of the access management build guide in one go. |
+
+### Claude's suggestions, not yet decided
+
+- Custom roles cannot hold refund processing or either settings permission, because PRD-02 J10 and PRD-07 keep those with named roles. The wireframe offered them.
+- `npm run staff:mail` shows a staff set-password message in development until the Mail Outbox screen exists.
+- Assigning the Artisan / Weaver role does not yet link the login to a weaver profile; that belongs with artisan management.
+
+### Internal addresses (my decision, 16 Dec 2026)
+
+- Internal sign-in is at `/internal`. Any address under it takes a signed-out visitor there.
+- After sign-in, each person goes to their own home page, whatever address they started from. This replaces the return-to-page rule in the staff sign-in build guide.
+- A signed-in person goes to the page they ask for, if it exists.
+
+Claude's suggestions, not yet decided: the emailed set-password link opens without signing in; a signed-in person asking for an address that does not exist goes to their home page; a real page their role does not allow still says "Access denied" (PRD-02 J05).

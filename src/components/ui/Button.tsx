@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "accent";
 
 const base =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-6 py-2 " +
@@ -12,6 +12,8 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "border border-peacock bg-peacock text-ivory hover:bg-tobacco hover:border-tobacco",
   secondary: "border border-peacock bg-transparent text-peacock hover:bg-sage",
+  // The staff workspace's primary action, as approved in the access management wireframe.
+  accent: "border border-madder bg-madder text-ivory hover:bg-tobacco hover:border-tobacco",
 };
 
 export function buttonClasses(variant: Variant = "primary", className?: string) {

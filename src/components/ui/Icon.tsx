@@ -13,6 +13,10 @@ const PATHS = {
   play: "M7 4.5v15L19.5 12Z",
   pause: "M8.25 5v14M15.75 5v14",
   up: "m6 15 6-6 6 6",
+  staff: "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM16 3q7 4 0 8M17 14q5 1 5 7",
+  agent: "M3 8h18v12H3zM12 8V3M10 3h4M8 13v2M16 13v2M1 12v4M23 12v4",
+  shield: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6z",
+  close: "M6 6l12 12M18 6 6 18",
 } as const;
 
 export type IconName = keyof typeof PATHS;

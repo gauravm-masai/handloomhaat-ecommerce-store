@@ -124,7 +124,7 @@ describe("starting editorial content", () => {
 describe("words the lookbook screen asks for", () => {
   it("exist in the starting content, for the page and for the client component", () => {
     const missing: string[] = [];
-    const roots = ["src/components/editorial", "src/app/stories", "src/app/weaves", "src/app/regions", "src/app/lookbook"];
+    const roots = ["src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook"];
     for (const f of roots.flatMap(files).filter((f) => f.endsWith(".tsx"))) {
       const text = readFileSync(f, "utf8");
       // Client components ask t("size.label") for "lookbook.size.label"; the error screen asks t(`${prefix}.error.heading`).

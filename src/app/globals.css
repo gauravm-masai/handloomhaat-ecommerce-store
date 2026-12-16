@@ -183,3 +183,11 @@
 @utility hero-rise {
   animation: hero-rise 0.6s ease-out both;
 }
+
+/* The woven band in the staff workspace, drawn from the approved tokens. */
+@utility staff-weave {
+  opacity: 0.32;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, var(--taupe) 9px 12px, transparent 12px 15px, var(--gold) 15px 17px, transparent 17px 34px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, var(--taupe) 9px 12px, transparent 12px 15px, var(--gold) 15px 17px, transparent 17px 34px);
+}

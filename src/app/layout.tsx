@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Inter, Source_Serif_4 } from "next/font/google";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/ui/SkipLink";
 import "./globals.css";
 
@@ -37,11 +35,7 @@ export default async function RootLayout({
     <html lang="en-IN" className={`${serif.variable} ${sans.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <SkipLink />
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );
