@@ -12,7 +12,7 @@ export function formatValidation(v: Validated): string[] {
   const { plan, assets, source } = v;
 
   lines.push(`Batches: ${source.batches.map((b) => b.name).join(", ") || "none"}`);
-  lines.push(`Master weaver list: ${source.masterBatch?.name ?? "none"}`);
+  lines.push(`Weaver lists first found in: ${source.masterBatch?.name ?? "none"}`);
   for (const message of v.fatal) lines.push(`  PROBLEM ${message}`);
 
   if (plan.rejections.length) {

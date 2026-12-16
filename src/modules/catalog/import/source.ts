@@ -4,8 +4,8 @@
 //
 // Per batch:
 //   products.csv                   the products and SKUs
-//   weavers.csv                    the master weaver list (exactly one batch has it)
-//   weaver-references.csv          lookups of weavers defined in the master list
+//   weavers.csv, new-weavers.csv   weaver lists; every one found is added to one combined list
+//   weaver-references.csv          lookups of weavers defined in a weaver list
 //   image-audit.csv                one row per baseline picture: size, checksum
 //   all-views/manifest.csv         one row per generated size of each picture
 //   images/                        the baseline pictures and weaver portfolio photos
@@ -56,7 +56,7 @@ export type Problem = { where: string; reason: string };
 export type Source = {
   root: string;
   batches: Batch[];
-  /** The batch that holds weavers.csv. */
+  /** The first batch that holds a weaver list (its first one, for messages). */
   masterBatch: Batch | null;
   products: CsvResult;
   weavers: CsvResult;
@@ -157,17 +157,14 @@ export async function loadSource(root: string): Promise<Source> {
     }
 
     // weavers.csv: the master list. Only one batch may have it.
-    const weaversText = await readText(file("weavers.csv"));
-    if (weaversText !== null) {
-      if (masterBatch) {
-        problems.push({ where: `${batch.name}/weavers.csv`, reason: `a second master weaver list; ${masterBatch.name} already has one` });
-      } else {
-        masterBatch = batch;
-        const csv = readCsv(weaversText, WEAVER_COLUMNS);
-        if (csv.fatal) fatals.push(`${batch.name}/weavers.csv: ${csv.fatal}`);
-        weavers.rows.push(...csv.rows);
-        weavers.badRows.push(...csv.badRows);
-      }
+    for (const listName of ["weavers.csv", "new-weavers.csv"]) {
+      const weaversText = await readText(file(listName));
+      if (weaversText === null) continue;
+      masterBatch ??= batch;
+      const csv = readCsv(weaversText, WEAVER_COLUMNS);
+      if (csv.fatal) fatals.push(`${batch.name}/${listName}: ${csv.fatal}`);
+      weavers.rows.push(...csv.rows.map((r) => ({ ...r, row: encodeRow(batch.number, r.row) })));
+      weavers.badRows.push(...csv.badRows.map((r) => ({ ...r, row: encodeRow(batch.number, r.row) })));
     }
 
     // weaver-references.csv: lookups only.
@@ -236,7 +233,7 @@ export async function loadSource(root: string): Promise<Source> {
   }
 
   if (batches.length > 0 && !masterBatch) {
-    problems.push({ where: root, reason: "no batch has weavers.csv (the master weaver list)" });
+    problems.push({ where: root, reason: "no batch has weavers.csv or new-weavers.csv (a weaver list)" });
   }
   for (const fatal of fatals) problems.push({ where: fatal.split(": ")[0] ?? fatal, reason: fatal.split(": ").slice(1).join(": ") });
 

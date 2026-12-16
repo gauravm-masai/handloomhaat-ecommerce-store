@@ -110,21 +110,28 @@ export async function checkAssets(plan: Plan, source: Source): Promise<AssetRepo
   const batchDir = new Map(source.batches.map((b) => [b.name, b.dir]));
 
   // ───────────── Weavers: master list plus portfolio photos ─────────────
-  const master = source.masterBatch;
+  const byNumber = new Map(source.batches.map((b) => [b.number, b]));
+  /** Each weaver's own batch: where its list was found. Its photos are in images/ or maker-images/ there. */
+  const ownerOf = new Map(plan.weavers.map((w) => [w.code, byNumber.get(Math.floor(w.row / 1_000_000))]));
   const weavers: Plan["weavers"] = [];
   const portfolioFiles = [...new Set(plan.weavers.flatMap((w) => w.portfolio.map((p) => p.file)))];
   const portfolioResult = new Map<string, PortfolioAsset | string>();
   // Portfolio photos too small for some sizes, grouped by what could be made.
   const portfolioGroups = new Map<string, string[]>();
   await mapLimit(portfolioFiles, CONCURRENCY, async (file) => {
-    if (!master) return portfolioResult.set(file, "has no master weaver batch");
-    const absPath = path.join(master.dir, "images", file);
-    let bytes: Buffer;
-    try {
-      bytes = await readFile(absPath);
-    } catch {
-      return portfolioResult.set(file, `not found in ${master.name}/images`);
+    const ownerCode = plan.weavers.find((w) => w.portfolio.some((p) => p.file === file))?.code ?? "";
+    const home = ownerOf.get(ownerCode);
+    if (!home) return portfolioResult.set(file, "has no weaver batch");
+    let bytes: Buffer | null = null;
+    for (const folder of ["images", "maker-images"]) {
+      try {
+        bytes = await readFile(path.join(home.dir, folder, file));
+        break;
+      } catch {
+        /* try the next folder */
+      }
     }
+    if (!bytes) return portfolioResult.set(file, `not found in ${home.name}/images or maker-images`);
     try {
       const info = await inspectMaster(bytes, file);
       const processed = await processProductImage(bytes, { fit: "cover" });

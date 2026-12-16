@@ -41,8 +41,8 @@ export function describeRejection(r: Rejection, source: Source): string {
     return `batch-${batch}/products.csv row ${r.row % 1_000_000} [${r.key}]: ${r.reason}`;
   }
   if (r.file === "weavers.csv") {
-    const where = source.masterBatch?.name ?? "weavers.csv";
-    return `${where}/weavers.csv${r.row === null ? "" : ` row ${r.row}`} [${r.key}]: ${r.reason}`;
+    const at = r.row !== null && r.row >= 1_000_000 ? `batch-${Math.floor(r.row / 1_000_000)} weaver list row ${r.row % 1_000_000}` : "weaver list";
+    return `${at} [${r.key}]: ${r.reason}`;
   }
   return `${r.file}${r.row === null ? "" : ` row ${r.row}`} [${r.key}]: ${r.reason}`;
 }
