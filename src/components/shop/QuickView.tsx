@@ -4,6 +4,7 @@ import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
+import { HeartButton } from "@/components/wishlist/HeartButton";
 import { cn } from "@/lib/cn";
 import type { ListingCard } from "@/modules/storefront/listing";
 
@@ -107,9 +108,12 @@ export function QuickView({ card, copy }: { card: ListingCard; copy: QuickViewCo
                   <span className="font-semibold">{copy.sizes}</span> {card.sizes.join(", ")}
                 </p>
               ) : null}
-              <Link href={card.href} className={buttonClasses("primary", "self-start no-underline")}>
-                {copy.full}
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link href={card.href} className={buttonClasses("primary", "no-underline")}>
+                  {copy.full}
+                </Link>
+                <HeartButton product={{ id: card.id, name: card.name }} returnTo={card.href} />
+              </div>
             </div>
           </div>
         </dialog>

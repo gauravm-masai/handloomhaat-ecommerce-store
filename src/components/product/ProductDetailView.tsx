@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { HeartButton } from "@/components/wishlist/HeartButton";
 import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
@@ -19,6 +20,8 @@ import { SizeGuide } from "./SizeGuide";
 type Ok = Extract<QuoteResult, { ok: true }>;
 
 export type ConfiguratorProduct = {
+  id: string;
+  name: string;
   slug: string;
   description: string | null;
   dimensions: string | null;
@@ -51,6 +54,7 @@ const selectClass = "type-body min-h-11 w-full rounded-control border border-fie
 export function ProductDetailView({
   product,
   initialSku,
+  wishlistItemId,
   initialQuote,
   policy,
   copy,
@@ -59,6 +63,8 @@ export function ProductDetailView({
 }: {
   product: ConfiguratorProduct;
   initialSku: string | null;
+  /** Set when the shopper came from this entry of their wishlist: adding to the bag moves it. */
+  wishlistItemId?: string;
   initialQuote: Ok;
   /** The live settings, so the fee beside a switch is the one the server will charge. */
   policy: PricingPolicy;
@@ -202,6 +208,7 @@ export function ProductDetailView({
       stitching: stitching ? stitch : null,
       customColour: custom ? customColour : null,
       quantity: 1,
+      wishlistItemId,
     });
     setAdding(false);
     if (result.ok) {
@@ -384,6 +391,7 @@ export function ProductDetailView({
         <Button onClick={addToBag} disabled={busy} pending={adding} className="w-full">
           {t("add")} · {formatInr(q.totalPaise)}
         </Button>
+        <HeartButton product={{ id: product.id, name: product.name }} returnTo={`/products/${product.slug}?variant=${priced.sku}`} variant="button" />
         {product.tryOn ? (
           <ButtonLink variant="secondary" href={tryOnHref} className="w-full">
             {t("tryOn")}

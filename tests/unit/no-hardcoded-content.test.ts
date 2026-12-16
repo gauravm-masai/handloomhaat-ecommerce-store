@@ -38,6 +38,8 @@ const roots = [
   "src/app/(store)/lookbook",
   "src/components/tryon",
   "src/app/(store)/try-on",
+  "src/components/wishlist",
+  "src/app/(store)/wishlist",
 ];
 
 function files(path: string): string[] {

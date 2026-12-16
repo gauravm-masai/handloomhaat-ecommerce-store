@@ -958,3 +958,14 @@ Claude's suggestions, not yet decided:
 - A preview already being made when the shopper cancels may still count, and the page says so.
 - If the try-on picture shows another colour, the chosen variant's own picture is sent instead.
 - Up to five eligible sarees can be chosen on the page, the same weave first. The photo is kept while switching.
+
+## 17 Dec 2026: wishlist (PRD-01 J11, story 83 and 84)
+
+Claude's suggestions, not yet decided:
+
+- Built from the wishlist wireframe and its build guide. Sharing and restock alerts stay deferred.
+- A heart saves the product. A piece moved from the bag also keeps its size, blouse choices, custom colour and quantity, so one product can have several entries. This needed a migration on `wishlist_item`.
+- Taking the heart off a product removes all its entries, with Undo.
+- There is no "out of stock" state, because ready items never run out. A withdrawn piece shows no details and can only be removed.
+- Stitching and custom colour are chosen on the product page; adding to the bag from there removes the saved entry.
+- The stylist does not exist yet, so it has no hearts.

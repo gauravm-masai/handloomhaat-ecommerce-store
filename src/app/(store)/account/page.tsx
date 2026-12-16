@@ -59,6 +59,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           {s.text("after.account.link")}
         </ButtonLink>
       </Section>
+      <Section id="wishlist" title={s.text("wishlist.account.heading")}>
+        <p className="type-body measure mb-4">{s.text("wishlist.account.body")}</p>
+        <ButtonLink href="/wishlist" variant="secondary">
+          {s.text("wishlist.account.link")}
+        </ButtonLink>
+      </Section>
       <Section id="membership" title={s.text("membership.account.heading")}>
         <p className="type-body measure mb-4">
           {member ? s.text("membership.account.joined", { tier: s.text(`membership.tier.${member.tier}`), points: member.pointsAvailable }) : s.text("membership.account.none")}

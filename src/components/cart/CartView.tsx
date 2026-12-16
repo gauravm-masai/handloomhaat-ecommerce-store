@@ -9,6 +9,7 @@ import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
 import { changeQuantity, removeFromBag, type CartActionResult } from "@/modules/cart/actions";
 import type { CartView as Cart, CartLineView } from "@/modules/cart/service";
+import { moveBagLineToWishlist } from "@/modules/wishlist/actions";
 
 /**
  * The bag. Every price and date here arrived from the server; this component only
@@ -31,12 +32,14 @@ export function CartView({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [movedToWishlist, setMovedToWishlist] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  function run(lineId: string, action: () => Promise<CartActionResult>, done: string, removed = false) {
+  function run(lineId: string, action: () => Promise<CartActionResult | Awaited<ReturnType<typeof moveBagLineToWishlist>>>, done: string, removed = false) {
     setBusyId(lineId);
     setError("");
     setMessage("");
+    setMovedToWishlist(false);
     start(async () => {
       const result = await action();
       setBusyId(null);
@@ -55,6 +58,18 @@ export function CartView({
   const remove = (line: CartLineView) =>
     run(line.id, () => removeFromBag({ lineId: line.id }), t("removed", { name: line.name }), true);
 
+  const save = (line: CartLineView) =>
+    run(
+      line.id,
+      async () => {
+        const result = await moveBagLineToWishlist({ lineId: line.id });
+        if (result.ok) setMovedToWishlist(true);
+        return result;
+      },
+      t("moved", { name: line.name }),
+      true,
+    );
+
   return (
     <>
       <h1 ref={heading} tabIndex={-1} className="type-page-title text-peacock outline-none">
@@ -64,6 +79,11 @@ export function CartView({
 
       <div role="status" className="type-body mt-2 empty:hidden">
         {message}
+        {movedToWishlist ? (
+          <Link href="/wishlist" className="ml-3 font-semibold text-peacock underline underline-offset-4">
+            {t("moved.view")}
+          </Link>
+        ) : null}
       </div>
       <div role="alert" className="type-body mt-2 font-medium text-error empty:hidden">
         {error}
@@ -81,7 +101,7 @@ export function CartView({
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
           <ul className="flex flex-col divide-y divide-sage border-y border-sage">
             {cart.lines.map((line) => (
-              <Line key={line.id} line={line} t={t} max={max} working={pending && busyId === line.id} onQuantity={setQty} onRemove={remove} />
+              <Line key={line.id} line={line} t={t} max={max} working={pending && busyId === line.id} onQuantity={setQty} onRemove={remove} onSave={save} />
             ))}
           </ul>
 
@@ -136,6 +156,7 @@ function Line({
   working,
   onQuantity,
   onRemove,
+  onSave,
 }: {
   line: CartLineView;
   t: ReturnType<typeof makeTranslate>;
@@ -143,6 +164,7 @@ function Line({
   working: boolean;
   onQuantity: (line: CartLineView, quantity: number) => void;
   onRemove: (line: CartLineView) => void;
+  onSave: (line: CartLineView) => void;
 }) {
   const step = "grid size-11 place-items-center rounded-control border border-field-border text-ink hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60";
   return (
@@ -204,6 +226,15 @@ function Line({
               <span aria-hidden="true">+</span>
             </button>
           </div>
+          <button
+            type="button"
+            disabled={working}
+            aria-label={t("move.aria", { name: line.name })}
+            onClick={() => onSave(line)}
+            className="type-body min-h-11 font-medium text-peacock underline underline-offset-4 disabled:opacity-60"
+          >
+            {t("move")}
+          </button>
           <button
             type="button"
             disabled={working}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { z } from "zod";
 import { BackToShop } from "@/components/product/BackToShop";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { PdpReviews } from "@/components/reviews/PdpReviews";
@@ -74,6 +75,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         </div>
         <ProductDetailView
           product={{
+            id: product.id,
+            name: product.name,
             slug: product.slug,
             description: product.description,
             dimensions: product.dimensions,
@@ -84,6 +87,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             tryOn: product.tryOn,
           }}
           initialSku={variant}
+          wishlistItemId={z.uuid().safeParse(query.wishlist).data}
           initialQuote={first}
           policy={policy}
           copy={copy}

@@ -14,6 +14,7 @@ const addInput = z.object({
   stitching: stitchChoiceSchema.nullable(),
   customColour: z.string().max(80).nullable(),
   quantity: z.number().int().min(1).max(MAX_QUANTITY).default(1),
+  wishlistItemId: z.uuid().optional(),
 });
 const lineInput = z.object({ lineId: z.uuid() });
 const quantityInput = lineInput.extend({ quantity: z.number().int().min(1).max(MAX_QUANTITY) });

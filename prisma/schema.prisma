@@ -744,8 +744,9 @@ model Variant {
 
   product    Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   images     ProductImage[]
-  cartLines  CartLine[]
-  orderItems OrderItem[]
+  cartLines     CartLine[]
+  orderItems    OrderItem[]
+  wishlistItems WishlistItem[]
 
   @@unique([productId, colour, size])
   @@index([productId, active, pricePaise])
@@ -835,16 +836,26 @@ model CartLine {
   @@map("cart_line")
 }
 
+// A plain heart saves the product (empty configKey). A piece moved out of the bag
+// also keeps its variant, choices and quantity, so it can go back unchanged.
 model WishlistItem {
-  customerId String   @map("customer_id") @db.Uuid
-  productId  String   @map("product_id") @db.Uuid
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId      String   @map("customer_id") @db.Uuid
+  productId       String   @map("product_id") @db.Uuid
+  variantId       String?  @map("variant_id") @db.Uuid
+  configKey       String   @default("") @map("config_key")
+  configSnapshot  Json?    @map("config_snapshot")
+  quantity        Int      @default(1)
+  savedPricePaise BigInt?  @map("saved_price_paise") // one unit with fees, to flag a later change
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   customer Customer @relation(fields: [customerId], references: [id])
   product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant  Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 
-  @@id([customerId, productId])
+  @@unique([customerId, productId, configKey])
   @@index([productId])
+  @@index([variantId])
   @@map("wishlist_item")
 }
 

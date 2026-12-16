@@ -28,6 +28,8 @@ export type AddInput = {
   stitching: StitchChoice | null;
   customColour: string | null;
   quantity: number;
+  /** The saved piece this came from: it leaves the wishlist in the same transaction. */
+  wishlistItemId?: string;
 };
 
 export type CartFailure = "unavailable" | "invalid" | "limit" | "not_found";
@@ -37,7 +39,7 @@ export type CartOutcome = { ok: true } | { ok: false; reason: CartFailure };
  * Lock the shopper's row so two tabs changing the bag at once take turns, then
  * run the change and move the bag's version on, all in one transaction (LLD section 3).
  */
-async function inBagTransaction<T>(customerId: string, change: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+export async function inBagTransaction<T>(customerId: string, change: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   return getDb().$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM customer WHERE id = ${customerId}::uuid FOR UPDATE`;
     const result = await change(tx);
@@ -47,7 +49,7 @@ async function inBagTransaction<T>(customerId: string, change: (tx: Prisma.Trans
 }
 
 /** Checks the choices against what the product really offers. A forged request for an option it lacks is refused. */
-function validate(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, input: AddInput): LineConfig | null {
+export function validate(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, input: AddInput): LineConfig | null {
   let stitching: StitchChoice | null = null;
   if (input.stitching) {
     const offered = product.stitching;
@@ -100,6 +102,7 @@ export async function addLine(customerId: string, input: AddInput): Promise<Cart
         },
       });
     }
+    if (input.wishlistItemId) await tx.wishlistItem.deleteMany({ where: { id: input.wishlistItemId, customerId, productId: product.id } });
     return { ok: true } as const;
   });
 }

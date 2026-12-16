@@ -1,4 +1,5 @@
 import { CatalogImage as Image } from "@/components/ui/CatalogImage";
+import { HeartButton } from "@/components/wishlist/HeartButton";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ProductCard as Card } from "@/modules/storefront/catalogue";
@@ -37,6 +38,7 @@ export function ProductCard({ product, fromLabel, action }: Props) {
             ) : null}
           </div>
         </Link>
+        <HeartButton product={{ id: product.id, name: product.name }} returnTo={product.href} className="absolute right-2 top-2" />
         {action}
       </div>
       <div className="flex flex-col gap-1">

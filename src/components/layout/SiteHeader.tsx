@@ -8,6 +8,7 @@ import { getShopperId } from "@/lib/session";
 import { getBagCount } from "@/modules/cart/service";
 import { getHeaderNav } from "@/modules/content/nav";
 import { getStrings } from "@/modules/content/strings";
+import { getSaved } from "@/modules/wishlist/service";
 import { HeaderShell } from "./HeaderShell";
 import { MegaNav } from "./MegaNav";
 
@@ -26,6 +27,7 @@ export async function SiteHeader() {
   // A guest has no bag, so the count is zero and no badge shows.
   const bagCount = customerId ? await getBagCount(customerId) : 0;
   const stylist = strings.link("header.stylist");
+  const savedCount = customerId ? (await getSaved(customerId)).count : 0;
   const utilities = UTILITIES.filter((u) => isBuilt(strings.link(u.key).href));
   return (
     <HeaderShell>
@@ -49,8 +51,8 @@ export async function SiteHeader() {
           {utilities.map(({ key, icon, hideOnPhone }) => {
             const link = strings.link(key);
             const stylistIcon = key === "header.stylist";
-            const count = key === "header.bag" ? bagCount : 0;
-            const label = count > 0 ? strings.text("cart.header.label", { n: count }) : link.label;
+            const count = key === "header.bag" ? bagCount : key === "header.wishlist" ? savedCount : 0;
+            const label = count > 0 ? strings.text(key === "header.bag" ? "cart.header.label" : "wishlist.header.label", { n: count }) : link.label;
             return (
               <Link
                 key={key}

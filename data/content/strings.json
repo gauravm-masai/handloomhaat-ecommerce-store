@@ -5091,5 +5091,261 @@
   {
     "key": "tryon.error.max",
     "text": "Your bag already holds the most allowed of this piece."
+  },
+  {
+    "key": "cart.move",
+    "text": "Move to wishlist"
+  },
+  {
+    "key": "cart.move.aria",
+    "text": "Move {name} to your wishlist"
+  },
+  {
+    "key": "cart.moved",
+    "text": "{name} moved to your wishlist."
+  },
+  {
+    "key": "cart.moved.view",
+    "text": "View wishlist"
+  },
+  {
+    "key": "wishlist.title",
+    "text": "My wishlist"
+  },
+  {
+    "key": "wishlist.intro",
+    "text": "Your handwoven favourites, saved to your account."
+  },
+  {
+    "key": "wishlist.loading",
+    "text": "Loading your wishlist"
+  },
+  {
+    "key": "wishlist.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "wishlist.crumb",
+    "text": "Saved pieces"
+  },
+  {
+    "key": "wishlist.count.one",
+    "text": "{n} piece"
+  },
+  {
+    "key": "wishlist.count.other",
+    "text": "{n} pieces"
+  },
+  {
+    "key": "wishlist.header.label",
+    "text": "Wishlist, {n} saved"
+  },
+  {
+    "key": "wishlist.save.aria",
+    "text": "Save {name} to wishlist"
+  },
+  {
+    "key": "wishlist.remove.aria",
+    "text": "Remove {name} from wishlist"
+  },
+  {
+    "key": "wishlist.button.save",
+    "text": "Save to wishlist"
+  },
+  {
+    "key": "wishlist.button.saved",
+    "text": "Saved to wishlist"
+  },
+  {
+    "key": "wishlist.saved",
+    "text": "{name} saved."
+  },
+  {
+    "key": "wishlist.removed",
+    "text": "{name} removed."
+  },
+  {
+    "key": "wishlist.restored",
+    "text": "Restored to your wishlist."
+  },
+  {
+    "key": "wishlist.undo",
+    "text": "Undo"
+  },
+  {
+    "key": "wishlist.view",
+    "text": "View wishlist"
+  },
+  {
+    "key": "wishlist.dismiss",
+    "text": "Close message"
+  },
+  {
+    "key": "wishlist.filter.label",
+    "text": "Filter by category"
+  },
+  {
+    "key": "wishlist.filter.all",
+    "text": "All"
+  },
+  {
+    "key": "wishlist.sort.label",
+    "text": "Sort"
+  },
+  {
+    "key": "wishlist.sort.recent",
+    "text": "Recently saved"
+  },
+  {
+    "key": "wishlist.sort.low",
+    "text": "Price: low to high"
+  },
+  {
+    "key": "wishlist.sort.high",
+    "text": "Price: high to low"
+  },
+  {
+    "key": "wishlist.from",
+    "text": "From"
+  },
+  {
+    "key": "wishlist.maker",
+    "text": "By {maker}"
+  },
+  {
+    "key": "wishlist.line.size",
+    "text": "Size: {value}"
+  },
+  {
+    "key": "wishlist.line.stitching",
+    "text": "Blouse stitching: {details}"
+  },
+  {
+    "key": "wishlist.line.custom",
+    "text": "Custom colour: {colour}"
+  },
+  {
+    "key": "wishlist.line.quantity",
+    "text": "Quantity: {n}"
+  },
+  {
+    "key": "wishlist.priceChanged",
+    "text": "Price changed from {was} to {now}."
+  },
+  {
+    "key": "wishlist.unavailable",
+    "text": "The saved options are no longer available."
+  },
+  {
+    "key": "wishlist.open",
+    "text": "Quick view"
+  },
+  {
+    "key": "wishlist.open.aria",
+    "text": "Quick view of {name}"
+  },
+  {
+    "key": "wishlist.close",
+    "text": "Close"
+  },
+  {
+    "key": "wishlist.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "wishlist.size",
+    "text": "Size"
+  },
+  {
+    "key": "wishlist.choose.colour",
+    "text": "Choose a colour before moving to your bag."
+  },
+  {
+    "key": "wishlist.choose.size",
+    "text": "Choose a size before moving to your bag."
+  },
+  {
+    "key": "wishlist.move",
+    "text": "Move to bag"
+  },
+  {
+    "key": "wishlist.move.confirm",
+    "text": "Confirm new price and move"
+  },
+  {
+    "key": "wishlist.price.confirm",
+    "text": "The price is now {price}. Confirm to move it to your bag."
+  },
+  {
+    "key": "wishlist.moved",
+    "text": "{name} moved to your bag."
+  },
+  {
+    "key": "wishlist.moved.view",
+    "text": "View bag"
+  },
+  {
+    "key": "wishlist.full",
+    "text": "View full details"
+  },
+  {
+    "key": "wishlist.customise",
+    "text": "Add stitching or a custom colour"
+  },
+  {
+    "key": "wishlist.hidden.name",
+    "text": "A piece no longer available"
+  },
+  {
+    "key": "wishlist.hidden.body",
+    "text": "It has been withdrawn from the shop. You can remove it."
+  },
+  {
+    "key": "wishlist.error.update",
+    "text": "That did not work. Nothing changed; please try again."
+  },
+  {
+    "key": "wishlist.error.move",
+    "text": "It could not be moved, and is still in your wishlist. Please try again."
+  },
+  {
+    "key": "wishlist.error.limit",
+    "text": "Your bag already holds the most of this piece we can take."
+  },
+  {
+    "key": "wishlist.error.heading",
+    "text": "We could not load your wishlist"
+  },
+  {
+    "key": "wishlist.error.body",
+    "text": "Your saved pieces are safe. Please try again."
+  },
+  {
+    "key": "wishlist.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "wishlist.empty.heading",
+    "text": "Nothing saved yet"
+  },
+  {
+    "key": "wishlist.empty.body",
+    "text": "Select the heart on any piece to keep it here."
+  },
+  {
+    "key": "wishlist.empty.cta",
+    "text": "Shop all products"
+  },
+  {
+    "key": "wishlist.account.heading",
+    "text": "Wishlist"
+  },
+  {
+    "key": "wishlist.account.body",
+    "text": "See the pieces you have saved."
+  },
+  {
+    "key": "wishlist.account.link",
+    "text": "Open my wishlist"
   }
 ]
