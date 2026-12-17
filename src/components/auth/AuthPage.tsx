@@ -10,12 +10,13 @@ import { getStrings } from "@/modules/content/strings";
  * Manager has published an editorial placement, the picture fills the left half on wide
  * screens and a shallow strip above the form on narrow ones. With none, only the form shows.
  */
-export async function AuthPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+export async function AuthPage({ title, intro, notice, children }: { title: string; intro?: string; notice?: ReactNode; children: ReactNode }) {
   const [editorial, s] = await Promise.all([getAuthEditorial(), getStrings()]);
 
   const form = (
     <div className="mx-auto w-full max-w-[430px]">
       <h1 className="type-page-title text-peacock">{title}</h1>
+      {notice}
       {intro ? <p className="type-body mt-3">{intro}</p> : null}
       <div className="mt-8">{children}</div>
     </div>

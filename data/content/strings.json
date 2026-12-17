@@ -1454,7 +1454,7 @@
   },
   {
     "key": "checkout.pay.failed",
-    "text": "The payment did not go through. Your bag and details are kept. You can try again."
+    "text": "The payment did not go through. Your bag and details are kept, and no points, coupon or offer were used. Choose a payment method and try again."
   },
   {
     "key": "checkout.pay.review",

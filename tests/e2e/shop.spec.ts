@@ -124,8 +124,8 @@ test("the gallery opens full screen, steps with the arrow keys and closes with E
 
 test("a product that is not available shows a calm page with the way back", async ({ page }) => {
   await page.goto("/products/no-such-saree");
-  await expect(page.getByRole("heading", { name: "This piece is not available" })).toBeVisible();
-  await page.getByRole("link", { name: "Back to shop" }).last().click();
+  await expect(page.getByRole("heading", { name: "This piece is no longer available." })).toBeVisible();
+  await page.getByRole("link", { name: "Shop the collection" }).last().click();
   await expect(page).toHaveURL(/\/products$/);
 });
 

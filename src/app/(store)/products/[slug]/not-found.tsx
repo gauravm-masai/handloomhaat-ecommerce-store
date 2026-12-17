@@ -1,18 +1,27 @@
 import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { getStrings } from "@/modules/content/strings";
+import { ErrorScreen } from "@/components/ui/ErrorScreen";
+import { ERROR_COPY } from "@/lib/error-copy";
 
-/** A product that does not exist, was withdrawn or may not be shown: a calm page with the way back. */
-export default async function ProductNotFound() {
-  const s = await getStrings();
-  const back = s.link("pdp.unavailable.link");
+/**
+ * A product that does not exist, was withdrawn or may not be shown gets one generic page, so
+ * it never reveals whether a private or unpublished record exists. It offers the collection
+ * and Help instead.
+ */
+export default function ProductNotFound() {
+  const c = ERROR_COPY;
   return (
-    <Container className="py-16">
-      <h1 className="type-page-title text-peacock">{s.text("pdp.unavailable.heading")}</h1>
-      <p className="type-body measure mt-3">{s.text("pdp.unavailable.body")}</p>
-      <ButtonLink href={back.href} className="mt-6">
-        {back.label}
-      </ButtonLink>
-    </Container>
+    <ErrorScreen
+      kicker={c.discontinued.kicker}
+      heading={c.discontinued.heading}
+      body={c.discontinued.body}
+      actions={
+        <>
+          <ButtonLink href="/products">{c.shop}</ButtonLink>
+          <ButtonLink href="/help" variant="secondary">
+            {c.help}
+          </ButtonLink>
+        </>
+      }
+    />
   );
 }
