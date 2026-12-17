@@ -60,7 +60,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
   return (
     <AuthPage title={s.text("auth.signin.title")} notice={notice} intro={intro("signin")}>
-      <SignInForm copy={copy} next={target} registerHref={query("register")} forgotHref="/forgot-password" />
+      <SignInForm copy={copy} next={target} registerHref={query("register")} forgotHref={next ? `/forgot-password?next=${encodeURIComponent(target)}` : "/forgot-password"} />
     </AuthPage>
   );
 }

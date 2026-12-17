@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -17,32 +17,84 @@ export function Submit({ label, pendingLabel, variant }: { label: string; pendin
   );
 }
 
-/** A password box with a show/hide button. It never keeps the value after the form is sent. */
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off ? <path d="M4 4l16 16" /> : null}
+    </svg>
+  );
+}
+
+/**
+ * A password box with an eye button inside it. It never keeps the value after the form is sent.
+ * Changing `resetKey` (for example after a failed sign-in) hides the password again.
+ */
 export function PasswordField({
   t,
   label,
   error,
   help,
   autoComplete,
+  resetKey,
   ...rest
-}: { t: Translate; label: string; error?: string; help?: string; autoComplete: "current-password" | "new-password" } & Omit<
+}: { t: Translate; label: string; error?: string; help?: string; resetKey?: unknown; autoComplete: "current-password" | "new-password" } & Omit<
   ComponentProps<typeof Field>,
-  "label" | "error" | "help" | "type" | "autoComplete"
+  "label" | "error" | "help" | "type" | "autoComplete" | "endAdornment"
 >) {
-  const [shown, setShown] = useState(false);
+  // The choice belongs to one reply: a new reply (resetKey) puts the password back to hidden.
+  const [choice, setChoice] = useState<{ key: unknown; shown: boolean }>({ key: resetKey, shown: false });
+  const shown = choice.key === resetKey && choice.shown;
+  const setShown = (next: boolean) => setChoice({ key: resetKey, shown: next });
   return (
-    <div>
-      <Field {...rest} label={label} error={error} help={help} type={shown ? "text" : "password"} autoComplete={autoComplete} spellCheck={false} autoCapitalize="none" />
-      <button
-        type="button"
-        aria-pressed={shown}
-        onClick={() => setShown((v) => !v)}
-        className="type-label mt-2 min-h-11 text-action underline underline-offset-4"
-      >
-        {shown ? t("password.hide") : t("password.show")}
-      </button>
-    </div>
+    <Field
+      {...rest}
+      label={label}
+      error={error}
+      help={help}
+      type={shown ? "text" : "password"}
+      autoComplete={autoComplete}
+      spellCheck={false}
+      autoCapitalize="none"
+      endAdornment={
+        <button
+          type="button"
+          aria-pressed={shown}
+          aria-label={shown ? t("password.hide") : t("password.show")}
+          onClick={() => setShown(!shown)}
+          className="flex h-11 w-11 items-center justify-center text-ink"
+        >
+          <EyeIcon off={shown} />
+        </button>
+      }
+    />
   );
+}
+
+/**
+ * Keeps field errors in step with what the shopper is doing. An error goes as soon as its
+ * field is edited, and when a new reply arrives with errors the first invalid field is
+ * scrolled into view and focused. Attach `ref` and `onChange` to the form.
+ */
+export function useFieldErrors(state: FormState) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [cleared, setCleared] = useState<{ state: FormState; names: string[] }>({ state, names: [] });
+  const names = cleared.state === state ? cleared.names : [];
+  useEffect(() => {
+    if (state.status !== "error" || !state.fields) return;
+    const first = ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    first?.scrollIntoView({ block: "center" });
+    first?.focus({ preventScroll: true });
+  }, [state]);
+  return {
+    ref,
+    onChange: (event: FormEvent<HTMLFormElement>) => {
+      const name = (event.target as HTMLInputElement).name;
+      if (name) setCleared((c) => ({ state, names: [...(c.state === state ? c.names : []), name] }));
+    },
+    error: (name: string, t: Translate) => (names.includes(name) ? undefined : fieldError(state, t, name)),
+  };
 }
 
 /** A message about the whole form. Errors interrupt a screen reader; confirmations wait their turn. */

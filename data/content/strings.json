@@ -2005,12 +2005,40 @@
     "text": "The two passwords do not match."
   },
   {
+    "key": "auth.error.email.required",
+    "text": "Enter your email address."
+  },
+  {
+    "key": "auth.error.password.required",
+    "text": "Enter your password."
+  },
+  {
+    "key": "auth.error.confirmRequired",
+    "text": "Confirm your password by typing it again."
+  },
+  {
+    "key": "auth.register.legal.before",
+    "text": "By creating an account you agree to our"
+  },
+  {
+    "key": "auth.register.legal.terms",
+    "text": "Terms and Conditions"
+  },
+  {
+    "key": "auth.register.legal.and",
+    "text": "and"
+  },
+  {
+    "key": "auth.register.legal.privacy",
+    "text": "Privacy Notice"
+  },
+  {
     "key": "auth.forgot.title",
     "text": "Forgot your password?"
   },
   {
     "key": "auth.forgot.intro",
-    "text": "Enter your email. If it belongs to an account, we send a reset link to the Mail Outbox."
+    "text": "Enter your email. If it belongs to an account, we send a reset link to your registered email address."
   },
   {
     "key": "auth.forgot.submit",

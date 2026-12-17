@@ -29,6 +29,16 @@ const DEFAULT_ERASE_YEARS = 8;
 
 export type SignInResult = { ok: true } | { ok: false };
 
+/** Empty or malformed entries, reported per field before any account is looked up. */
+export function signInProblems(input: { email: string; password: string }): Record<string, string> {
+  const problems: Record<string, string> = {};
+  const email = input.email.trim();
+  if (!email) problems.email = "error.email.required";
+  else if (!isEmail(canonicalEmail(email))) problems.email = "error.email";
+  if (!input.password) problems.password = "error.password.required";
+  return problems;
+}
+
 /**
  * Sign in. Every failure looks the same (wrong password, no such email, closed
  * account, paused account), so the answer never says whether an email has an account.
@@ -82,7 +92,8 @@ export type RegisterProblem =
   | "taken"
   | `birthDate.${BirthDateProblem}`
   | `password.${PasswordProblem}`
-  | "confirm";
+  | "confirm"
+  | "confirmRequired";
 export type RegisterResult = { ok: true } | { ok: false; problems: Partial<Record<RegisterField, RegisterProblem>> };
 
 /** Create a shopper account and sign them in. An email that ever had an account, open or closed, is refused. */
@@ -100,7 +111,8 @@ export async function register(raw: unknown, requestHeaders: Headers, now = new 
   if (!born.ok) problems.birthDate = `birthDate.${born.problem}`;
   const weak = passwordProblem(password);
   if (weak) problems.password = `password.${weak}`;
-  else if (password !== confirm) problems.confirm = "confirm";
+  if (!confirm) problems.confirm = "confirmRequired";
+  else if (!weak && password !== confirm) problems.confirm = "confirm";
   if (Object.keys(problems).length || !born.ok) return { ok: false, problems };
 
   // Closed accounts stay in this table, so this check also covers them.

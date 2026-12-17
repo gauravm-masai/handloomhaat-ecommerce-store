@@ -379,12 +379,35 @@ function relevance(product: ListingProduct, query: ListingQuery): number {
   return searchOf(query.q).words.filter((w) => wordMatches(w, name)).length;
 }
 
+/**
+ * The order categories appear in when a listing mixes more than one (decisions.md, "Category order in listings").
+ * Each entry is the category's slug(s): Women > Kurtas is "women-kurtas", Blouses is "blouses".
+ */
+export const CATEGORY_ORDER: readonly (readonly string[])[] = [
+  ["sarees-silk-sarees"],
+  ["sarees-silk-cotton-sarees"],
+  ["sarees-cotton-sarees"],
+  ["women-kurtas"],
+  ["blouses", "women-blouses"],
+  ["men-kurtas"],
+  ["men-shirts"],
+  ["accessories-dupattas"],
+  ["accessories-shawls"],
+  ["accessories-stoles"],
+];
+
+/** Where a product's category sits in CATEGORY_ORDER. A category not named there goes after all that are. */
+export function categoryRank(product: ListingProduct): number {
+  const at = CATEGORY_ORDER.findIndex((slugs) => slugs.some((s) => product.categorySlugs.includes(s)));
+  return at < 0 ? CATEGORY_ORDER.length : at;
+}
+
 /** `sold` is units sold by product id, needed only for the popularity order. */
 export function sortProducts(products: ListingProduct[], query: ListingQuery, sold: ReadonlyMap<string, number> = new Map()): ListingProduct[] {
   const price = (p: ListingProduct) => displayPaise(p, query);
   const byId = (a: ListingProduct, b: ListingProduct) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const order: Record<SortKey, (a: ListingProduct, b: ListingProduct) => number> = {
-    featured: (a, b) => relevance(b, query) - relevance(a, query) || b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
+    featured: (a, b) => relevance(b, query) - relevance(a, query) || categoryRank(a) - categoryRank(b) || b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
     newest: (a, b) => b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
     popular: (a, b) => (sold.get(b.id) ?? 0) - (sold.get(a.id) ?? 0) || b.publishedAt - a.publishedAt,
     "price-asc": (a, b) => price(a) - price(b),

@@ -177,3 +177,23 @@ describe("a menu section's scope", () => {
     expect(listingHref("/products", query)).toBe("/products?not=sarees&fabric=Silk");
   });
 });
+
+describe("the order of categories in a mixed listing", () => {
+  const inCat = (id: string, slugs: string[], publishedAt: number) => product({ id, code: id, publishedAt, categorySlugs: slugs });
+  const mixed = [
+    inCat("stole", ["accessories", "accessories-stoles"], 9),
+    inCat("shirt", ["men", "men-shirts"], 8),
+    inCat("blouse", ["blouses"], 7),
+    inCat("silk-old", ["sarees", "sarees-silk-sarees"], 1),
+    inCat("silk-new", ["sarees", "sarees-silk-sarees"], 2),
+    inCat("kurta", ["women", "women-kurtas"], 6),
+    inCat("cotton", ["sarees", "sarees-cotton-sarees"], 5),
+    inCat("other", ["sarees", "sarees-silk-cotton-sarees"], 10),
+  ];
+  it("groups Featured by category, newest first inside each group", () => {
+    expect(sortProducts(mixed, parseListingQuery({})).map((p) => p.id)).toEqual(["silk-new", "silk-old", "other", "cotton", "kurta", "blouse", "shirt", "stole"]);
+  });
+  it("leaves an explicit sort alone", () => {
+    expect(sortProducts(mixed, parseListingQuery({ sort: "newest" }))[0].id).toBe("other");
+  });
+});

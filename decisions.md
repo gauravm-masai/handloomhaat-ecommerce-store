@@ -1092,3 +1092,25 @@ Claude's suggestions, not yet decided:
 - Rows D027 onward follow the rule above. Rows that said "not built" and are now built (for example the cart extras, My Account pages, the woven pattern, the sign-in picture, quick view) are approved. Those still not built stay Later.
 - The one-minute timer in production (D049) is already planned: Supabase Cron calls the protected route every minute (README, production section). It is set up with B10 tomorrow.
 - D033 (shorten the wait for a demo) was replaced by D194 earlier and stays replaced.
+
+## 17 Dec 2026: Category order in listings
+
+When a product listing (PLP) shows more than one category, the default "Featured" order groups them like this:
+
+1. Silk Sarees
+2. Silk Cotton Sarees
+3. Cotton Sarees
+4. Women Kurtas
+5. Women Blouses
+6. Men Kurtas
+7. Men Shirts
+8. Dupattas
+9. Shawls
+10. Stoles
+
+- Inside each group, the newest product comes first. A search keeps its best word match first, then this order.
+- A collection still follows the Catalog Manager's own order.
+- Explicit sorts (price, newest, popular, name) are not grouped, so they stay a true price, date or name order.
+- A category not in the list goes after Stoles, until you place it.
+- Where it lives: `CATEGORY_ORDER` in `src/modules/storefront/listing-query.ts`. Change the order there.
+

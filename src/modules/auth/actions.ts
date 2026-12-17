@@ -8,7 +8,7 @@ import { getShopperId } from "@/lib/session";
 import { getAuth } from "./auth";
 import type { FormState } from "./formState";
 import { passwordProblem, safeReturnPath } from "./rules";
-import { closeAccount, register, requestPasswordReset, resetPassword, signIn, updateProfile } from "./service";
+import { closeAccount, register, requestPasswordReset, resetPassword, signIn, signInProblems, updateProfile } from "./service";
 
 // Forms post here. The reply (see formState.ts) holds copy keys, which the page turns
 // into words, and the harmless values to put back in the form. A password is never sent back.
@@ -20,7 +20,11 @@ const text = (data: FormData, name: string) => {
 
 export async function signInAction(_: FormState, data: FormData): Promise<FormState> {
   const email = text(data, "email");
-  const result = await signIn({ email, password: text(data, "password") }, await headers());
+  const password = text(data, "password");
+  // Mistakes in the entries are named on the field and never count as a failed attempt.
+  const fields = signInProblems({ email, password });
+  if (Object.keys(fields).length) return { status: "error", fields, values: { email } };
+  const result = await signIn({ email, password }, await headers());
   if (!result.ok) return { status: "error", message: "signin.failed", values: { email } };
   revalidatePath("/", "layout");
   redirect(safeReturnPath(text(data, "next")));
