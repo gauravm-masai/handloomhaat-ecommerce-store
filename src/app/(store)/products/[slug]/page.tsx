@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { RecordView } from "@/components/recent/RecordView";
 import { BackToShop } from "@/components/product/BackToShop";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { PdpReviews } from "@/components/reviews/PdpReviews";
@@ -66,6 +67,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   return (
     <>
       <FunnelStep step="PRODUCT_VIEW" page={product.slug} />
+      <RecordView productId={product.id} />
       <Container className="pb-12">
         <div className="flex flex-wrap items-center gap-x-6">
           <div className="py-4">

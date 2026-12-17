@@ -4,6 +4,7 @@ import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
+import { useRecent } from "@/components/recent/RecentProvider";
 import { HeartButton } from "@/components/wishlist/HeartButton";
 import { cn } from "@/lib/cn";
 import type { ListingCard } from "@/modules/storefront/listing";
@@ -33,6 +34,7 @@ export function QuickView({ card, copy }: { card: ListingCard; copy: QuickViewCo
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const { record } = useRecent();
 
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -46,6 +48,7 @@ export function QuickView({ card, copy }: { card: ListingCard; copy: QuickViewCo
         ref={trigger}
         type="button"
         onClick={() => {
+          record(card.id);
           setView(0);
           setOpen(true);
         }}

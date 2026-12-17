@@ -15,6 +15,7 @@ import {
   filterProducts,
   matchingVariants,
   pageOf,
+  parseListingQuery,
   priceBands,
   sortProducts,
   type FacetGroup,
@@ -207,4 +208,20 @@ export async function getListing(query: ListingQuery): Promise<Listing> {
     states: new Set(sorted.map((p) => p.state).filter(Boolean)).size,
     banner: cards[0]?.pictures[1] ?? cards[0]?.pictures[0] ?? null,
   };
+}
+
+/** A listing card with the top-level category its "Recently viewed" filter groups by. */
+export type RecentCard = ListingCard & { category: string };
+
+/** The cards for these products, in the order asked for. Anything this visitor may not see is left out. */
+export async function getCardsByIds(ids: string[]): Promise<RecentCard[]> {
+  const { products, images, categories } = await load();
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const query = parseListingQuery({});
+  return ids.flatMap((id) => {
+    const product = byId.get(id);
+    if (!product) return [];
+    const top = categories.find((c) => c.slug === product.categorySlugs.at(-1));
+    return [{ ...toCard(product, images.get(id) ?? [], query), category: top?.name ?? "" }];
+  });
 }

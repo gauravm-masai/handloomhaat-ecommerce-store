@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RecentStrip } from "@/components/recent/RecentStrip";
 import { ActiveFilters } from "@/components/shop/ActiveFilters";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { EmptyResults } from "@/components/shop/EmptyResults";
@@ -52,6 +53,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <Suspense key={listingHref(PATH, query, true)} fallback={<ListingSkeleton label={s.text("listing.loading")} />}>
         <Listing query={query} s={s} />
       </Suspense>
+      <RecentStrip copy={s.group("recent")} />
     </ListingShell>
   );
 }

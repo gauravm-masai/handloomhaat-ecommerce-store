@@ -39,6 +39,7 @@ export async function SiteHeader() {
           menuLabel={strings.text("header.menu")}
           moreLabel={strings.text("header.more")}
           browseLabel={strings.text("header.browse")}
+          moreLinks={[strings.link("header.recent")]}
           phoneLinks={utilities.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
         />
         <div className="flex items-center gap-1">

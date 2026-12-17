@@ -980,3 +980,14 @@ Claude's suggestions, not yet decided:
 - A complete look is two pieces: a saree with a blouse, or a kurta with a dupatta, stole or shawl.
 - Stitching, sizes and custom colour are chosen on the product page. The stylist adds only pieces that need no choice.
 - Photos go to the text model with the request and need consent each time. There is no age limit on the stylist.
+
+## 17 Dec 2026: Recently Viewed (PRD-01 J05, story 33)
+
+Claude's suggestions, not yet decided:
+
+- Built from the Recently Viewed wireframe and its build guide. The history is product IDs only, held in the browser tab; nothing is saved to the database.
+- The list is wiped on sign-in, sign-out, expiry, account switch and password change.
+- "Recently viewed" sits under "More" and in the phone menu. A sixth header icon overflowed the page at 1440px.
+- Cards behave as in the shop: the card opens the product page and "Quick view" opens the dialog.
+- One visit holds at most 100 products.
+- There is no "temporarily unavailable" label, because this release has no such state. Hidden or withdrawn products are left out.

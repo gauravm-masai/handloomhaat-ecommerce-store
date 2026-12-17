@@ -48,6 +48,13 @@ describe("strings the listing and product pages use", () => {
     expect(missing).toEqual([]);
   });
 
+  it("have every recently viewed key the browser asks for", () => {
+    const missing = files("src/components/recent").flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/\bt\(\s*"([\w.-]+)"/g)].filter((m) => !keys.has(`recent.${m[1]}`)).map((m) => `${file}: ${m[1]}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it("have every sort and facet the page builds a key for", () => {
     const wanted = [
       ...["featured", "price-asc", "price-desc", "name"].map((k) => `listing.sort.${k}`),

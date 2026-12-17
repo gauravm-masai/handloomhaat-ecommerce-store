@@ -10,6 +10,7 @@ import { formatInr } from "@/lib/money";
 import { makeTranslate, type Translate } from "@/lib/translate";
 import { moveSavedToBag, removeFromWishlist } from "@/modules/wishlist/actions";
 import type { WishlistEntry } from "@/modules/wishlist/service";
+import { useRecent } from "@/components/recent/RecentProvider";
 import { useWishlist } from "./WishlistProvider";
 
 type Saved = Extract<WishlistEntry, { hidden: false }>;
@@ -226,6 +227,9 @@ function Piece({ entry, t, onClose, onMoved }: { entry: Saved; t: Translate; onC
   useEffect(() => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
   }, []);
+
+  const { record } = useRecent();
+  useEffect(() => record(entry.productId), [record, entry.productId]);
 
   function chooseColour(next: string) {
     const only = sizesOf(next);

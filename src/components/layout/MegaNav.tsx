@@ -25,6 +25,7 @@ export function MegaNav({
   menuLabel,
   moreLabel,
   browseLabel,
+  moreLinks,
   phoneLinks,
 }: {
   entries: NavEntry[];
@@ -32,6 +33,8 @@ export function MegaNav({
   menuLabel: string;
   moreLabel: string;
   browseLabel: string;
+  /** Pages listed under "More" that are not part of the menu held in the database. */
+  moreLinks: { label: string; href: string }[];
   /** Header actions that leave the row on a phone and appear in the menu instead. */
   phoneLinks: { label: string; href: string }[];
 }) {
@@ -43,8 +46,8 @@ export function MegaNav({
 
   const extra = entries.filter((e) => e.href && IN_MORE.includes(e.href));
   const row: NavEntry[] = entries.filter((e) => !extra.includes(e));
-  if (extra.length > 0) {
-    const links = extra.map((e) => ({ label: e.label, href: e.href as string }));
+  const links = [...extra.map((e) => ({ label: e.label, href: e.href as string })), ...moreLinks];
+  if (links.length > 0) {
     row.push({ label: moreLabel, href: null, columns: [{ heading: moreLabel, links }], picture: null });
   }
 
@@ -177,6 +180,11 @@ export function MegaNav({
                 </details>
               ) : null}
             </div>
+          ))}
+          {moreLinks.map((l) => (
+            <Link key={l.href} href={l.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center")}>
+              {l.label}
+            </Link>
           ))}
           {phoneLinks.map((l) => (
             <Link key={l.href} href={l.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center sm:hidden")}>
