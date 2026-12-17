@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { formatInr } from "@/lib/money";
+import { clickThrough } from "@/modules/funnel/campaign-rules";
 import type { getReport } from "@/modules/marketing/reports";
 import { Alert, control, PageHeading, Panel, td, th } from "../ui";
 
@@ -91,13 +92,22 @@ export function ReportView({ report: r }: { report: Report }) {
         empty="No confirmed order used a campaign offer in this period."
       />
 
+      <h2 className="type-section mb-3 mt-8 text-peacock">Campaign reach</h2>
+      <Totals items={[["Views", r.views], ["Clicks", r.clicks], ["Click-through", r.views ? `${clickThrough(r.views, r.clicks)}%` : "–"]]} />
+      <Table
+        caption="Campaign views and clicks"
+        head={["Campaign", "Views", "Clicks", "Click-through"]}
+        rows={r.byCampaign.map((c) => [c.name, c.views, c.clicks, c.clickThroughPct === null ? "–" : `${c.clickThroughPct}%`])}
+        empty="There are no campaigns yet."
+      />
+      <p className="type-label mt-2 text-muted">Counted for campaign banners and featured collections on the homepage, once for each visitor and minute. Click-through is clicks as a share of views.</p>
+
       <h2 className="type-section mb-3 mt-8 text-peacock">Programme totals · all campaigns</h2>
       <Totals items={[["Enrolments", r.enrolments], ["Opening points", r.openingPoints], ["Closing points (outstanding)", r.closingPoints]]} />
       <Table caption="Points activity" head={["Activity", "Net points"]} rows={r.activity.map((a) => [a.label, a.points])} empty="No activity." />
 
       <h2 className="type-section mb-3 mt-8 text-peacock">Membership at the end of these dates</h2>
       <Totals items={r.tiers.map((t) => [`${t.tier.charAt(0)}${t.tier.slice(1).toLowerCase()} members`, t.count])} />
-      <p className="type-label text-muted">Views and clicks are not tracked.</p>
     </>
   );
 }

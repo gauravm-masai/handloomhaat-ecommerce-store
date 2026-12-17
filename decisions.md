@@ -1196,3 +1196,18 @@ When a product listing (PLP) shows more than one category, the default "Featured
 | B04 to B07 | Later. If time allows, do the "someone else's order returns 404" test first, as it is a CLAUDE.md security rule. |
 | Demo data | The 60 days of sample orders and the pre-seeded demo orders at different stages must be on the production database. Not yet confirmed. |
 | AI colour preview in the cart's Edit dialog | Not built. The studio has it. |
+
+
+## 18 Dec 2026: Artisan Production reports built
+
+### My decisions
+
+- Build production stages and delivery performance for the Business Owner, replacing the "Coming soon" placeholders.
+- Update `CLAUDE.md` and PRD-08 (J05) to match. This supersedes the earlier row in this file that said stages and delivery performance are placeholders.
+
+### Claude's note
+
+- Both reports are read-only and use existing order and job data, so there is no migration. Delivery is credited to the assigned artisan against the order's promised date. A job promised on the last day of the period is not counted late yet.
+- Campaign views and clicks were then built at the owner's request. They use a new `campaign_event` table (migration `20261228000100_campaign_events`, applied to the development database only; production needs `npm run db:migrate`) and the existing anonymous visitor cookie.
+- A view is counted when a campaign banner slide shows or a featured collection is half on screen; a click when its link is followed. One row for each visitor, campaign and kind per minute. Only running campaigns are counted. Not counted: campaign articles and lookbooks, and anything off the homepage.
+- Click-through is clicks as a share of views, shown in both marketing reports. This supersedes the "not tracked" line in PRD-05, which was updated.

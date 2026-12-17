@@ -80,7 +80,9 @@ test("the Business Owner reads the overview; an access administrator is refused"
 
   await page.getByRole("navigation", { name: "Business analytics" }).getByRole("link", { name: "Artisan production" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Artisan production" })).toBeVisible();
-  await expect(page.getByText("Coming soon")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Production stages" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Delivery performance" })).toBeVisible();
+  await expect(page.getByText("Coming soon")).toHaveCount(0);
   await noOverflow(page);
   await page.screenshot({ path: test.info().outputPath("artisans.png"), fullPage: true });
 

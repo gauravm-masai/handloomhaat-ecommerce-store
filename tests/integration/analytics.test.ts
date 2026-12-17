@@ -228,7 +228,7 @@ describe("business analytics", () => {
   it("counts an order once per campaign, reconciles points and matches the Marketing figures", async () => {
     const filter = { ...query, campaign: made.campaign };
     const report = await getMarketingReport(owner, filter);
-    expect(report.byCampaign).toEqual([{ id: made.campaign, name: marker, orders: 1, discountPaise: 3_000 }]);
+    expect(report.byCampaign).toEqual([{ id: made.campaign, name: marker, orders: 1, discountPaise: 3_000, views: 0, clicks: 0, clickThroughPct: null }]);
     expect(report).toMatchObject({ orders: 1, discountPaise: 3_000, enrolments: 1, openingPoints: 0, closingPoints: 40 });
     expect(report.tiers.map((t) => t.count)).toEqual([1, 0, 0]);
     expect(await getMarketingReport(owner, { from: "2019-03-11", to: "2019-03-20" })).toMatchObject({ openingPoints: 40, closingPoints: 25, orders: 0 });

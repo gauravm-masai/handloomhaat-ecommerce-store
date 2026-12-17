@@ -60,6 +60,7 @@ export function OrderCase({ order, canDecide }: { order: StaffOrder; canDecide: 
                       </p>
                       <p className="type-label text-muted">
                         Asked {r.askedLabel} · {r.awaitingReview ? "Waiting for review" : words(r.status)}
+                        {r.waiting ? ` · ${r.waiting.overdue ? "Overdue, waiting" : "waiting"} ${r.waiting.label}` : ""}
                       </p>
                       {r.note ? <p className="mt-1 whitespace-pre-wrap">{r.note}</p> : null}
                       {r.photos.map((p) => (

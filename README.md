@@ -34,6 +34,8 @@ The application does not persist stylist conversations, stylist photos, try-on p
 
 Sign in and open `/internal`. Permissions determine which tools each person sees. The initial Access Administrator manages access. Assign functional roles to staff accounts to explore the other areas.
 
+> **Demo staff logins** — Each fixture staff member in `data/test/HH-CSV/staff.csv` signs in with the email in that file, which is `firstname.lastname@handloomhaat.in` (for example `isha.iyer@handloomhaat.in`), and the shared demo password. The five artisan logins are linked to existing maker profiles by `weaver_code` in that file. Kavitha Elango (S16) is the login for the maker profile of the same name (WV001); the other four artisan logins have their own names, which do not match their makers, so "My profile" names the linked maker before you save. Asha Menon is managed in the database and is not part of the fixtures.
+
 | Workspace | Responsibilities |
 | --- | --- |
 | Access | Staff accounts, roles, permissions and AI identities |
@@ -170,5 +172,6 @@ The [decision log](decisions.md) and the product requirements override the origi
 - **Ready pieces never sell out.** There are no stock counts or sold-out states, and weavers have unlimited capacity.
 - **Cancellations and returns** apply to a whole order line. Categories and collections go live on creation.
 - **"Our story" is not built.** The weaver and story pages cover the brand narrative.
-- **Later, not in this release:** the Business Owner's production-stage and delivery-performance reports are "Coming soon" placeholders, and mobile and tablet layouts are out of scope. This evaluation targets desktop browsers.
+- **Production stages and delivery performance are built.** They replace the "Coming soon" placeholders in PRD-08 and CLAUDE.md, at the owner's request, and are read-only reports from existing order and job data.
+- **Later, not in this release:** mobile and tablet layouts are out of scope. This evaluation targets desktop browsers.
 

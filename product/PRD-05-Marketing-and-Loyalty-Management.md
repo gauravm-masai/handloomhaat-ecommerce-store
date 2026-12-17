@@ -78,7 +78,7 @@ PRD-02 governs permissions. Membership is a shopper account state. It grants no 
 
 ### J08 · Review campaign and loyalty results
 
-- [ ] Filter by period and campaign. Show confirmed orders using the campaign offer, discount totals and points from real store data. Count a multi-item order once. View and click counts are not tracked.
+- [ ] Filter by period and campaign. Show confirmed orders using the campaign offer, discount totals and points from real store data. Count a multi-item order once. Show views, clicks and click-through for each campaign, counted anonymously on campaign banners and featured collections on the homepage (built 18 Dec 2026; articles and lookbooks are not counted).
 - [ ] Show enrolments, members by tier, points earned, redeemed, expired and outstanding. Verify closing balances include adjustments and reversals.
 
 ## 4. Agreed rules

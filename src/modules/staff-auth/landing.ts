@@ -11,7 +11,7 @@ export type Workspace = {
   permission: string | string[];
   home: string;
   /** A tab with its own permission is shown only to those who hold it. */
-  tabs: { href: string; label: string; icon: "staff" | "agent" | "shield" | "box" | "grid" | "layers" | "tag" | "sparkle"; permission?: string }[];
+  tabs: { href: string; label: string; icon: "staff" | "agent" | "shield" | "box" | "grid" | "layers" | "tag" | "sparkle"; permission?: string; /** Shown instead of the label to those who may not see prices. */ unpricedLabel?: string }[];
 };
 
 /** The workspaces that exist, in navigation order. Add each new one here when it is built. */
@@ -112,16 +112,24 @@ export const WORKSPACES: Workspace[] = [
       { href: "/internal/catalog/products", label: "Products", icon: "box" },
       { href: "/internal/catalog/categories", label: "Categories", icon: "grid", permission: "catalog.collection.view" },
       { href: "/internal/catalog/collections", label: "Collections", icon: "layers", permission: "catalog.collection.view" },
-      { href: "/internal/catalog/variants", label: "Variants & prices", icon: "tag" },
+      { href: "/internal/catalog/variants", label: "Variants & prices", unpricedLabel: "Variants", icon: "tag" },
     ],
   },
 ];
+
+/** The grants that let someone see prices; the server uses the same two. */
+const PRICE_GRANTS = ["catalog.price.view", "catalog.price.change"];
 
 export const opens = (permissions: ReadonlySet<string>, needed: string | string[]) => [needed].flat().some((p) => permissions.has(p));
 
 /** Every workspace these permissions open, shown together with no role switching. */
 export const workspacesFor = (permissions: ReadonlySet<string>) =>
-  WORKSPACES.filter((w) => opens(permissions, w.permission)).map((w) => ({ ...w, tabs: w.tabs.filter((t) => !t.permission || permissions.has(t.permission)) }));
+  WORKSPACES.filter((w) => opens(permissions, w.permission)).map((w) => ({
+    ...w,
+    tabs: w.tabs
+      .filter((t) => !t.permission || permissions.has(t.permission))
+      .map((t) => (t.unpricedLabel && !PRICE_GRANTS.some((p) => permissions.has(p)) ? { ...t, label: t.unpricedLabel } : t)),
+  }));
 
 /** Where sign-in takes someone, whatever address they started from. */
 export function landingPath(permissions: ReadonlySet<string>): string {

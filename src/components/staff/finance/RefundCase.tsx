@@ -62,12 +62,20 @@ export function RefundCase({ refund: r, canViewInvoice }: { refund: Case; canVie
       </Link>
       <PageHeading title={`${r.code} · ${formatInr(r.amountPaise)}`} action={<Pill tone={r.status === "DECLINED" ? "off" : "plain"}>{words(r.status)}</Pill>} />
       <div className="flex max-w-5xl flex-col gap-4">
-        {r.preparedLabel ? <Note>Prepared by the AI Finance Agent, {r.preparedLabel}. Only the Finance Manager approves, declines or pays it.</Note> : null}
+        {r.preparedLabel ? (
+          <Note>
+            Requested {r.askedLabel}. Prepared by the AI Finance Agent, {r.preparedLabel}. Only the Finance Manager approves, declines or pays it.
+            {r.preparedAfterDays > 1
+              ? ` Preparation took ${r.preparedAfterDays} days because the agent prepares a request only when the one-minute timer runs or someone opens the refund queue, and neither happened sooner. The amounts below are checked again when you decide.`
+              : ""}
+          </Note>
+        ) : null}
         {r.exception ? <Alert>Not prepared: {r.exception}.</Alert> : null}
 
         <Section title="Proposed refund">
           <p className="type-body font-semibold">
-            {formatInr(r.amountPaise)} money{r.couponPaise ? ` · ${formatInr(r.couponPaise)} gift coupon` : ""}
+            {formatInr(r.amountPaise)} to be paid back{r.destination ? ` to ${METHOD[r.destination.method]} (payment ${r.destination.reference})` : ", but no successful payment is on record to send it to"}
+            {r.couponPaise ? ` · ${formatInr(r.couponPaise)} gift coupon returned separately` : ""}
           </p>
           {r.pointsPaise ? <p className="type-label">Points worth {formatInr(r.pointsPaise)} are handled separately and are never paid as money.</p> : null}
           {r.items.map((i) =>
@@ -82,7 +90,7 @@ export function RefundCase({ refund: r, canViewInvoice }: { refund: Case; canVie
                   i.requested.calculation.discountPaise ? `less discount ${formatInr(i.requested.calculation.discountPaise)}` : "",
                   i.requested.calculation.pointsPaise ? `less points ${formatInr(i.requested.calculation.pointsPaise)}` : "",
                   i.requested.calculation.couponPaise ? `less gift coupon ${formatInr(i.requested.calculation.couponPaise)}` : "",
-                  `money ${formatInr(i.requested.calculation.moneyPaise)}`,
+                  `to be paid back ${formatInr(i.requested.calculation.moneyPaise)}`,
                 ]
                   .filter(Boolean)
                   .join(" · ")}

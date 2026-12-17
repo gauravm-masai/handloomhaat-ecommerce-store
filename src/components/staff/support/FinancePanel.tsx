@@ -30,6 +30,9 @@ export function FinancePanel({ ticketId, finance, canAct, canRequestRefund }: Pr
   const [notice, setNotice] = useState("");
   const [pending, startTransition] = useTransition();
   const waiting = finance.questions.some((q) => !q.answer);
+  // Only items with money to refund or a refund request on record; the rest are not what this ticket is about.
+  const relevant = finance.lines.filter((l) => l.remainingPaise > 0 || l.existingStatus);
+  const hidden = finance.lines.length - relevant.length;
 
   const run = (work: () => ReturnType<typeof askFinanceAction>, done: string, after: () => void) =>
     startTransition(async () => {
@@ -90,7 +93,8 @@ export function FinancePanel({ ticketId, finance, canAct, canRequestRefund }: Pr
 
       <div className="flex flex-col gap-3">
         <h3 className="type-body font-semibold">Refunds</h3>
-        {finance.lines.map((l) => (
+        {finance.lines.length > 0 && relevant.length === 0 ? <p className="type-label text-muted">Nothing in this order can be refunded: no item is cancelled or has an accepted return.</p> : null}
+        {relevant.map((l) => (
           <div key={l.itemId} className="rounded-control border border-field-border p-3">
             <p className="type-label font-semibold">{l.name}</p>
             <p className="type-label text-muted">
@@ -98,7 +102,7 @@ export function FinancePanel({ ticketId, finance, canAct, canRequestRefund }: Pr
                 ? `${l.reason} · ${formatInr(l.remainingPaise)} can be requested`
                 : l.existingStatus
                   ? `Refund request on record: ${words(l.existingStatus)}`
-                  : "Nothing to refund: not cancelled and no accepted return."}
+                  : ""}
             </p>
             {canAct && canRequestRefund && l.remainingPaise > 0 ? (
               <div className="mt-2 flex flex-col gap-2">
@@ -118,6 +122,7 @@ export function FinancePanel({ ticketId, finance, canAct, canRequestRefund }: Pr
             ) : null}
           </div>
         ))}
+        {hidden > 0 && relevant.length > 0 ? <p className="type-label text-muted">{hidden === 1 ? "1 other item has" : `${hidden} other items have`} nothing to refund.</p> : null}
       </div>
       <Note>Only the Human Finance Manager can approve and process a refund.</Note>
     </div>

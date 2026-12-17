@@ -49,6 +49,20 @@ export function PageHeading({ title, action }: { title: string; action?: ReactNo
   );
 }
 
+/** The page numbers to show: the first, the last and those around the current page, with null for each gap. */
+export function pageWindow(page: number, pages: number): (number | null)[] {
+  const keep = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages));
+  const out: (number | null)[] = [];
+  let last = 0;
+  for (const n of [...keep].sort((a, b) => a - b)) {
+    if (n - last === 2) out.push(last + 1);
+    else if (n - last > 2) out.push(null);
+    out.push(n);
+    last = n;
+  }
+  return out;
+}
+
 /** "Showing 1–6 of 14" with page buttons. */
 export function Pager({ page, pages, total, size, onPage }: { page: number; pages: number; total: number; size: number; onPage: (page: number) => void }) {
   return (
@@ -57,18 +71,24 @@ export function Pager({ page, pages, total, size, onPage }: { page: number; page
         Showing {(page - 1) * size + 1}–{Math.min(page * size, total)} of {total}
       </p>
       <div className="flex gap-2">
-        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-label={`Page ${n}`}
-            aria-current={n === page ? "page" : undefined}
-            onClick={() => onPage(n)}
-            className={cn("type-label size-11 rounded-control border", n === page ? "border-madder bg-madder text-ivory" : "border-field-border text-ink hover:bg-sage")}
-          >
-            {n}
-          </button>
-        ))}
+        {pageWindow(page, pages).map((n, i) =>
+          n === null ? (
+            <span key={`gap-${i}`} aria-hidden="true" className="type-label flex size-11 items-center justify-center text-muted">
+              …
+            </span>
+          ) : (
+            <button
+              key={n}
+              type="button"
+              aria-label={`Page ${n}`}
+              aria-current={n === page ? "page" : undefined}
+              onClick={() => onPage(n)}
+              className={cn("type-label size-11 rounded-control border", n === page ? "border-madder bg-madder text-ivory" : "border-field-border text-ink hover:bg-sage")}
+            >
+              {n}
+            </button>
+          ),
+        )}
       </div>
     </nav>
   );

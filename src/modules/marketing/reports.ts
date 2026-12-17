@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { assertPermission } from "@/modules/access/guard";
 import { getLoyaltyConfig } from "@/modules/loyalty/config";
 import { istYear, istYearRange, tierForSpend, TIERS } from "@/modules/loyalty/rules";
+import { clickThrough } from "@/modules/funnel/campaign-rules";
 import { istDate, istDayStart } from "./rules";
 
 const ACTIVITY = [
@@ -26,8 +27,9 @@ export async function getReport(actorId: string, raw: ReportQuery, now = new Dat
 
 /**
  * Campaign and programme totals, shared with the Business Owner's report so both
- * read the same figures for the same dates. Actual orders and ledger entries only;
- * views and clicks are not tracked. The caller checks the permission first.
+ * read the same figures for the same dates. Actual orders and ledger entries, plus
+ * the anonymous views and clicks counted on the homepage banners and featured
+ * collections of campaigns. The caller checks the permission first.
  */
 export async function programmeReport(raw: ReportQuery, now = new Date()) {
   const db = getDb();
@@ -63,6 +65,10 @@ export async function programmeReport(raw: ReportQuery, now = new Date()) {
     perCampaign.set(r.offer.campaignId!, row);
   }
 
+  // Views and clicks, counted once for each visitor and minute, in the same dates.
+  const reach = await db.campaignEvent.groupBy({ by: ["campaignId", "kind"], where: { occurredAt: { gte: start, lt: end }, ...(campaign ? { campaignId: campaign } : {}) }, _count: { _all: true } });
+  const seen = (id: string, kind: "VIEW" | "CLICK") => reach.find((e) => e.campaignId === id && e.kind === kind)?._count._all ?? 0;
+
   // Tiers as they stood at the close: that year's spend, so far, of those who had joined.
   const close = new Date(Math.min(end.getTime(), now.getTime()));
   const year = istYearRange(istYear(new Date(close.getTime() - 1)));
@@ -87,7 +93,14 @@ export async function programmeReport(raw: ReportQuery, now = new Date()) {
     orders: list,
     byCampaign: campaigns
       .filter((c) => !campaign || c.id === campaign)
-      .map((c) => ({ id: c.id, name: c.deletedAt ? `${c.name} (deleted)` : c.name, orders: perCampaign.get(c.id)?.orders.size ?? 0, discountPaise: perCampaign.get(c.id)?.discountPaise ?? 0 })),
+      .map((c) => ({ id: c.id, name: c.deletedAt ? `${c.name} (deleted)` : c.name, orders: perCampaign.get(c.id)?.orders.size ?? 0,
+        discountPaise: perCampaign.get(c.id)?.discountPaise ?? 0,
+        views: seen(c.id, "VIEW"),
+        clicks: seen(c.id, "CLICK"),
+        clickThroughPct: clickThrough(seen(c.id, "VIEW"), seen(c.id, "CLICK")),
+      })),
+    views: reach.filter((e) => e.kind === "VIEW").reduce((n, e) => n + e._count._all, 0),
+    clicks: reach.filter((e) => e.kind === "CLICK").reduce((n, e) => n + e._count._all, 0),
     discountPaise: list.reduce((s, o) => s + o.discountPaise, 0),
     earned: list.reduce((s, o) => s + o.earned, 0),
     enrolments,

@@ -155,7 +155,7 @@ async function main() {
 
       // ═════════ Staff (the real administrator and the AI agents are never touched) ═════════
       // Staff sign in with firstname.lastname@handloomhaat.in, built from the name in the CSV (decision of 17 Dec 2026).
-      const staffEmail = (s: Row) => `${s.name.trim().toLowerCase().replace(/\s+/g, ".")}@handloomhaat.in`;
+      const staffEmail = (s: Row) => s.email.trim().toLowerCase();
       const staffRows = staff.map((s) => ({ id: sid(s.staff_key), email: staffEmail(s), name: s.name, emailVerified: true, kind: "HUMAN" as const, status: s.status as "ACTIVE" | "DEACTIVATED", weaverId: s.weaver_code ? weaverByCode.get(s.weaver_code)?.id ?? null : null }));
       await put("staff_user", staffRows, (data) => tx.staffUser.createMany({ data, skipDuplicates: true }));
       let renamed = 0;

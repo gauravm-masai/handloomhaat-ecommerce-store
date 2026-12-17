@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { formatInr } from "@/lib/money";
 import type { MarketingReport } from "@/modules/analytics/marketing";
 import { periodParams } from "@/modules/analytics/period";
+import { clickThrough } from "@/modules/funnel/campaign-rules";
 import { control, Note, PageHeading, Panel, td, th } from "../ui";
 import { PeriodBar } from "./PeriodBar";
 import { RefreshButton } from "./RefreshButton";
@@ -49,7 +50,7 @@ export function MarketingView({ report: r, today }: { report: MarketingReport; t
               <caption className="sr-only">Campaign performance</caption>
               <thead className="bg-sage">
                 <tr>
-                  {["Campaign", "Confirmed orders", "Discounts granted"].map((h) => (
+                  {["Campaign", "Views", "Clicks", "Click-through", "Confirmed orders", "Discounts granted"].map((h) => (
                     <th key={h} scope="col" className={th}>
                       {h}
                     </th>
@@ -62,6 +63,9 @@ export function MarketingView({ report: r, today }: { report: MarketingReport; t
                     <th scope="row" className={`${td} text-left font-medium`}>
                       {c.name}
                     </th>
+                    <td className={td}>{count(c.views)}</td>
+                    <td className={td}>{count(c.clicks)}</td>
+                    <td className={td}>{c.clickThroughPct === null ? "–" : `${c.clickThroughPct}%`}</td>
                     <td className={td}>{count(c.orders)}</td>
                     <td className={td}>{formatInr(c.discountPaise)}</td>
                   </tr>
@@ -70,6 +74,9 @@ export function MarketingView({ report: r, today }: { report: MarketingReport; t
               <tfoot>
                 <tr className="border-t-2 border-gold font-semibold">
                   <td className={td}>Total</td>
+                  <td className={td}>{count(r.views)}</td>
+                  <td className={td}>{count(r.clicks)}</td>
+                  <td className={td}>{r.views ? `${clickThrough(r.views, r.clicks)}%` : "–"}</td>
                   <td className={td}>{count(r.orders)}</td>
                   <td className={td}>{formatInr(r.discountPaise)}</td>
                 </tr>
@@ -114,7 +121,7 @@ export function MarketingView({ report: r, today }: { report: MarketingReport; t
         </div>
       </Panel>
       <div className="mt-4">
-        <Note>The campaign filter applies to campaign results only. Points redeemed, expired and reversed show as minus figures, so the lines add up to the closing balance. Views and clicks are not tracked.</Note>
+        <Note>The campaign filter applies to campaign results only. Points redeemed, expired and reversed show as minus figures, so the lines add up to the closing balance. Views and clicks are counted for campaign banners and featured collections on the homepage, once for each visitor and minute; click-through is clicks as a share of views.</Note>
       </div>
       <ReportFooter refreshedAt={r.refreshedAt} />
     </>

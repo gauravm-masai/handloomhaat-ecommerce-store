@@ -68,8 +68,9 @@ describe("where staff land", () => {
 describe("workspace tabs", () => {
   it("leave category and collection screens to those who may view them", () => {
     const tabs = (codes: string[]) => workspacesFor(new Set(codes)).flatMap((w) => w.tabs.map((t) => t.label));
-    expect(tabs(["catalog.view"])).toEqual(["Products", "Variants & prices"]);
-    expect(tabs(["catalog.view", "catalog.collection.view"])).toEqual(["Products", "Categories", "Collections", "Variants & prices"]);
+    expect(tabs(["catalog.view"])).toEqual(["Products", "Variants"]);
+    expect(tabs(["catalog.view", "catalog.price.view"])).toEqual(["Products", "Variants & prices"]);
+    expect(tabs(["catalog.view", "catalog.collection.view"])).toEqual(["Products", "Categories", "Collections", "Variants"]);
   });
 });
 

@@ -39,7 +39,7 @@ export default async function MyEarningsPage({ searchParams }: { searchParams: P
           </div>
         ))}
         <div className="rounded-panel border border-parchment bg-ivory p-4">
-          <dt className="type-label text-muted">Completed jobs</dt>
+          <dt className="type-label text-muted">Completed made-to-order jobs</dt>
           <dd className="type-section text-peacock">{earnings.completedJobs}</dd>
           <dd>
             <Link href="/internal/maker/work?view=ready" className={textButton}>
@@ -49,6 +49,10 @@ export default async function MyEarningsPage({ searchParams }: { searchParams: P
         </div>
       </dl>
 
+      <p className="type-label mb-4 text-muted">
+        The {total} payment entries below cover every piece sold from you: {earnings.madeToOrderEntries} made to order (these have jobs) and {earnings.readyMadeEntries} ready-made (no job). Completed jobs counts only
+        made-to-order pieces marked ready, so it is smaller than the number of entries.
+      </p>
       <Panel>
         {entries.length === 0 ? (
           <p className="type-body p-10 text-center">No earnings have been recorded yet.</p>
@@ -70,7 +74,7 @@ export default async function MyEarningsPage({ searchParams }: { searchParams: P
                 {entries.map((e) => (
                   <tr key={e.id} className="border-t border-parchment">
                     <td className={td}>
-                      <span className="block font-semibold whitespace-nowrap">{e.job?.ref ?? "No job"}</span>
+                      <span className="block font-semibold whitespace-nowrap">{e.job ? (e.job.madeToOrder ? e.job.ref : "Ready-made") : "No job"}</span>
                       {e.job ? <span className="block text-muted whitespace-nowrap">{e.job.orderRef}</span> : null}
                     </td>
                     <td className={td}>

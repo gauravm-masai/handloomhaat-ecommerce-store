@@ -18,6 +18,8 @@ export async function getMarketingReport(actorId: string, query: PeriodQuery & {
     campaign: report.campaign,
     campaigns: report.campaigns,
     byCampaign: report.byCampaign,
+    views: report.views,
+    clicks: report.clicks,
     // Over all the shown campaigns, so an order with two of them counts once.
     orders: report.orders.length,
     discountPaise: report.discountPaise,

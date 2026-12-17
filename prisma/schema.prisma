@@ -1382,6 +1382,7 @@ model Campaign {
   placements   Placement[]
   offers       Offer[]
   funnelEvents FunnelEvent[]
+  events       CampaignEvent[]
 
   @@index([startsAt, endsAt])
   @@map("campaign")
@@ -1619,6 +1620,28 @@ model FunnelEvent {
   @@index([productId])
   @@index([campaignId])
   @@map("funnel_event")
+}
+
+// Someone saw a campaign's banner or collection, or followed its link. Anonymous: the visitor is only the random number in the visitor cookie.
+enum CampaignEventKind {
+  VIEW
+  CLICK
+
+  @@map("campaign_event_kind")
+}
+
+model CampaignEvent {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventKey   String            @unique @map("event_key") // a repeat within a minute is ignored
+  visitorId  String            @map("visitor_id") @db.Uuid
+  campaignId String            @map("campaign_id") @db.Uuid
+  kind       CampaignEventKind
+  occurredAt DateTime          @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, kind, occurredAt])
+  @@map("campaign_event")
 }
 
 // ───────────────────── Storefront content (homepage) ─────────────────────

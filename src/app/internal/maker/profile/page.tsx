@@ -18,5 +18,5 @@ export default async function MyProfilePage() {
       </>
     );
   }
-  return <ProfileEditor key={profile.id} profile={profile} title="My profile" />;
+  return <ProfileEditor key={profile.id} profile={profile} title="My profile" signedInAs={actor.name} />;
 }

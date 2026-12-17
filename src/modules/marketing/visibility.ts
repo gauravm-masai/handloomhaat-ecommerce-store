@@ -43,3 +43,13 @@ export async function hiddenContent(viewer?: Viewer): Promise<ReadonlySet<string
       .map((r) => `${r.targetType}:${r.targetRef}`),
   );
 }
+
+/** The running campaign each piece of content belongs to, as "kind:id" to campaign id, so views and clicks can be counted for it. */
+export async function campaignOfContent(): Promise<ReadonlyMap<string, string>> {
+  const rows = await getDb().placement.findMany({
+    where: { campaignId: { not: null }, targetRef: { not: "" } },
+    select: { targetType: true, targetRef: true, campaignId: true, campaign: { select: { paused: true, deletedAt: true, startsAt: true, endsAt: true } } },
+  });
+  const now = new Date();
+  return new Map(rows.filter((r) => r.campaignId && r.campaign && isRunning(r.campaign, now)).map((r) => [`${r.targetType}:${r.targetRef}`, r.campaignId!]));
+}

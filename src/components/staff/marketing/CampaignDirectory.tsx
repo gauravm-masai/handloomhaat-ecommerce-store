@@ -11,6 +11,8 @@ import { Dialog } from "../Dialog";
 import { Alert, Note, PageHeading, Panel, Pill, td, textButton, th } from "../ui";
 import { Check, Select, Status, toggle, useRun } from "./shared";
 
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
 type Open = { type: "new" } | { type: "preview" | "deactivate" | "delete"; row: CampaignRow } | null;
 
 export function CampaignDirectory({ rows, choices }: { rows: CampaignRow[]; choices: CampaignChoices }) {
@@ -57,7 +59,7 @@ export function CampaignDirectory({ rows, choices }: { rows: CampaignRow[]; choi
                         {row.name}
                       </button>
                       <span className="block text-muted">
-                        {row.placements.length} placements · {row.offers.length} offers
+                        {count(row.placements.length, "placement")} · {count(row.offers.length, "offer")}
                       </span>
                     </td>
                     <td className={td}>{audienceLabel(row.audience)}</td>
@@ -83,7 +85,7 @@ export function CampaignDirectory({ rows, choices }: { rows: CampaignRow[]; choi
           </div>
         )}
       </Panel>
-      <p className="type-label mt-4 text-muted">Campaigns go live as soon as they are created. Select a campaign to check what each audience can see.</p>
+      <p className="type-label mt-4 text-muted">A new campaign is reviewed, as each audience would see it, before it goes live. Select a campaign to check it again later.</p>
       {open?.type === "new" ? <CampaignForm choices={choices} onClose={close} onDone={done} /> : null}
       {open?.type === "preview" ? <Preview row={open.row} onClose={close} /> : null}
       {open?.type === "deactivate" || open?.type === "delete" ? <Stop row={open.row} remove={open.type === "delete"} onClose={close} onDone={done} /> : null}
@@ -97,11 +99,36 @@ function CampaignForm({ choices, onClose, onDone }: { choices: CampaignChoices; 
   const [audience, setAudience] = useState<AudienceKey>("EVERYONE");
   const [placements, setPlacements] = useState<string[]>([]);
   const [offerIds, setOfferIds] = useState<string[]>([]);
+  const [reviewing, setReviewing] = useState(false);
   const { problem, pending, run } = useRun(onDone);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (!reviewing) return setReviewing(true);
     run(() => createCampaignAction({ id, name, audience, placements, offerIds }), "Campaign is live.");
   };
+  if (reviewing) {
+    return (
+      <Dialog title={`Review: ${name.trim()}`} onClose={onClose}>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <Seen
+            audience={audience}
+            placements={choices.placements.filter((p) => placements.includes(p.key))}
+            offers={choices.offers.filter((o) => offerIds.includes(o.id)).map((o) => ({ id: o.id, name: o.name, code: o.code, audience }))}
+          />
+          <Note>Going live is final: the campaign shows at once, it cannot be switched on again once deactivated, and the messages go to the Mail Outbox now.</Note>
+          {problem ? <Alert>{problem}</Alert> : null}
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setReviewing(false)}>
+              Back to editing
+            </Button>
+            <Button type="submit" variant="accent" pending={pending} pendingLabel="Saving…">
+              Go live
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    );
+  }
   return (
     <Dialog title="New campaign" onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -123,14 +150,14 @@ function CampaignForm({ choices, onClose, onDone }: { choices: CampaignChoices; 
           ))}
           {choices.offers.length === 0 ? <p className="type-label text-muted">No independent published offer is available.</p> : null}
         </fieldset>
-        <Note>The campaign goes live immediately for the chosen audience. Its placements and offers are then shown only to that audience.</Note>
+        <Note>Nothing goes live yet. You will review what each audience sees first.</Note>
         {problem ? <Alert>{problem}</Alert> : null}
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="accent" disabled={!name.trim()} pending={pending} pendingLabel="Saving…">
-            Create & go live
+            Review
           </Button>
         </div>
       </form>
@@ -138,34 +165,44 @@ function CampaignForm({ choices, onClose, onDone }: { choices: CampaignChoices; 
   );
 }
 
-function Preview({ row, onClose }: { row: CampaignRow; onClose: () => void }) {
+type Shown = { audience: AudienceKey; off?: boolean; placements: { key: string; title: string; kindLabel: string }[]; offers: { id: string; name: string; code: string | null; audience: AudienceKey }[] };
+
+/** What a chosen shopper would see from a campaign: only what is inside each item's audience. */
+function Seen({ audience, off = false, placements, offers }: Shown) {
   const [who, setWho] = useState<string>("guest");
   const viewer = persona(who);
   const inside = (key: AudienceKey) => {
     const c = audienceColumns(key);
     return audienceReason(c.audience, c.minTier, viewer) === null;
   };
-  const visible = row.live && inside(row.audience);
-  const offers = row.offers.filter((o) => o.live && inside(o.audience));
+  const shownOffers = offers.filter((o) => inside(o.audience));
   return (
-    <Dialog title={row.name} onClose={onClose}>
+    <>
       <Select label="Preview as" options={PERSONAS} value={who} onChange={(e) => setWho(e.target.value)} />
-      {!visible || (row.placements.length === 0 && offers.length === 0) ? (
+      {off || !inside(audience) || (placements.length === 0 && shownOffers.length === 0) ? (
         <Note>No campaign content is visible to this shopper.</Note>
       ) : (
         <ul className="flex flex-col gap-2">
-          {row.placements.map((p) => (
+          {placements.map((p) => (
             <li key={p.key} className="type-label rounded-control border border-parchment p-3">
               {p.title} · {p.kindLabel}
             </li>
           ))}
-          {offers.map((o) => (
+          {shownOffers.map((o) => (
             <li key={o.id} className="type-label rounded-control border border-parchment p-3">
               Offer: {o.name} · {o.code ?? "Automatic"}
             </li>
           ))}
         </ul>
       )}
+    </>
+  );
+}
+
+function Preview({ row, onClose }: { row: CampaignRow; onClose: () => void }) {
+  return (
+    <Dialog title={row.name} onClose={onClose}>
+      <Seen audience={row.audience} off={!row.live} placements={row.placements} offers={row.offers.filter((o) => o.live)} />
     </Dialog>
   );
 }

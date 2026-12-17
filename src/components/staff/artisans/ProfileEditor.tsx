@@ -36,7 +36,8 @@ const draftOf = (p: Profile): ProfileDraft => ({
   removed: [],
 });
 
-export function ProfileEditor({ profile, title, back }: { profile: Profile; title: string; back?: string }) {
+/** `signedInAs` is set on a maker's own page, so a login linked to a differently named profile is plain to see. */
+export function ProfileEditor({ profile, title, back, signedInAs }: { profile: Profile; title: string; back?: string; signedInAs?: string }) {
   const [saved, setSaved] = useState(profile);
   const [draft, setDraft] = useState(() => draftOf(profile));
   const [latest, setLatest] = useState<Profile | null>(null);
@@ -116,6 +117,15 @@ export function ProfileEditor({ profile, title, back }: { profile: Profile; titl
       <p className="type-label mb-4 text-muted">
         {saved.name} · {saved.code}. Changes appear on the public page as soon as you save; there is no approval step.
       </p>
+      {signedInAs ? (
+        <div className="mb-4">
+          <Note>
+            {signedInAs.trim().toLowerCase() === saved.name.trim().toLowerCase()
+              ? `You are signed in as ${signedInAs}, linked to this profile.`
+              : `You are signed in as ${signedInAs}, and this login is linked to the public profile of ${saved.name} (${saved.code}). Saving changes ${saved.name}'s page in the store. If that is not the maker you expected, do not save: ask your Access Administrator to check the link.`}
+          </Note>
+        </div>
+      ) : null}
       <p role="status" className={notice ? "type-label mb-4 rounded-control border border-peacock bg-sage p-3 text-peacock" : "sr-only"}>
         {notice}
       </p>

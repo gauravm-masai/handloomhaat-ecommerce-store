@@ -87,7 +87,7 @@ Confirmed on 15 Dec 2026. `engineering/Architecture.md` explains how they fit to
 - Uncustomised orders are packed 10 minutes after confirmation (a setting) and can be cancelled until then. Customised items cannot be cancelled. Returns within 7 days; same-product exchange only.
 - Only a Human Finance Manager processes refunds. AI agents may cancel within the rules and raise refund requests.
 - Payment is prepaid by UPI, card or net banking, simulated as success or failure. No cash on delivery. Prices include 18% GST (a setting). Returns: pickup and receipt run automatically, one minute each.
-- Reports are totals only, for the Business Owner. Seed 60 days of sample orders. Production stages and delivery performance are "Coming soon" placeholders.
+- Reports are totals only, for the Business Owner. Seed 60 days of sample orders. Artisan production also shows production stages and delivery performance (built on 18 Dec 2026, replacing the earlier "Coming soon" placeholders).
 - The visitor funnel uses our own events table and an anonymous cookie ID; build it last. GA4 comes later.
 - All AI features use Google Gemini. AI chat, stylist, image search and try-on need sign-in; guests are redirected to log in. The AI weave story and review summary are visible to everyone. Chat, stylist and image search share 20 messages a day.
 - Loyalty: Silver on joining, Gold at ₹25,000, Platinum at ₹1,00,000, counted per calendar year and reset to Silver on 1 January. 1 point per ₹100, worth ₹1, lasting 12 months, credited on delivery. Discounted products neither earn nor use points. Delivery is free.

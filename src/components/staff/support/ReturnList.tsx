@@ -55,6 +55,11 @@ export function ReturnList({ filter, rows, total, pages, awaiting }: Props) {
                     </td>
                     <td className={td}>
                       <Pill tone={r.awaitingReview ? "off" : "plain"}>{r.awaitingReview ? "Waiting for review" : words(r.status)}</Pill>
+                      {r.waiting ? (
+                        <span className={`type-label mt-1 block ${r.waiting.overdue ? "font-semibold text-madder" : "text-muted"}`}>
+                          {r.waiting.overdue ? "Overdue · " : ""}waiting {r.waiting.label}
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 ))}

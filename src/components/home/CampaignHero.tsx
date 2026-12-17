@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { sendCampaignEvent } from "@/components/shop/CampaignTrack";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import type { HeroSlideView } from "@/modules/storefront/hero";
@@ -110,6 +111,12 @@ export function CampaignHero({
     }
   };
 
+  // A campaign slide counts as seen each time it comes up while the hero is on screen and the tab is open.
+  const shown = slides[index]?.campaignId ?? null;
+  useEffect(() => {
+    if (shown && visible && !tabHidden) sendCampaignEvent(shown, "VIEW");
+  }, [shown, index, visible, tabHidden]);
+
   if (slides.length === 0) return null;
   const fill = (i: number) => (i < index ? 100 : i === index ? Math.max(4, (elapsed / SLIDE_MS) * 100) : 0);
 
@@ -138,6 +145,7 @@ export function CampaignHero({
               aria-label={labels.slide.replace("{n}", String(i + 1)).replace("{total}", String(slides.length))}
               aria-hidden={!active}
               inert={!active}
+              onClickCapture={slide.campaignId ? (e) => (e.target as Element).closest("a[href]") && sendCampaignEvent(slide.campaignId!, "CLICK") : undefined}
               className={cn(
                 "col-start-1 row-start-1 grid transition-opacity duration-[800ms] lg:grid-cols-[40%_60%]",
                 active ? "opacity-100" : "pointer-events-none opacity-0",

@@ -12,6 +12,7 @@ import { advanceOrder } from "@/modules/fulfilment/service";
 import { lastEligibleDay, requestCode } from "@/modules/returns/rules";
 import { getReturnPhoto } from "@/modules/returns/evidence";
 import { paymentsFor } from "./finance";
+import { reviewAge } from "./review-age";
 import { grants } from "./staff";
 import { orderNumberFrom, ticketCode } from "./rules";
 
@@ -156,6 +157,7 @@ export async function getStaffOrder(actorId: string, orderId: string, now: Date 
           note: r.note,
           status: r.status,
           awaitingReview: r.status === "REQUESTED" && !r.nextDueAt,
+          waiting: r.status === "REQUESTED" && !r.nextDueAt ? reviewAge(r.createdAt) : null,
           askedLabel: when(r.createdAt),
           photos: r.evidence,
           replacement: r.exchangeLinks[0]?.replacementOrder ? { id: r.exchangeLinks[0].replacementOrder.id, number: orderLabel(r.exchangeLinks[0].replacementOrder.orderNumber) } : null,
@@ -207,6 +209,7 @@ export async function listStaffReturns(actorId: string, raw: unknown) {
       reason: r.reason,
       status: r.status,
       awaitingReview: r.status === "REQUESTED" && !r.nextDueAt,
+      waiting: r.status === "REQUESTED" && !r.nextDueAt ? reviewAge(r.createdAt) : null,
       askedLabel: when(r.createdAt),
     })),
   };

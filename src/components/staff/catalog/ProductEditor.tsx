@@ -12,6 +12,7 @@ import { NO_OPTIONS, type Personalisation } from "@/modules/catalog/staff/person
 import { STATUS_LABELS } from "@/modules/catalog/staff/query";
 import { rupeesToPaise } from "@/modules/catalog/staff/variant-rules";
 import { Dialog } from "../Dialog";
+import { ProductPreview } from "./ProductPreview";
 import { Alert, control, Note, Panel, Pill, textButton } from "../ui";
 import { ProductImages } from "./ProductImages";
 import { ProductPersonalisation } from "./ProductPersonalisation";
@@ -81,6 +82,7 @@ export function ProductEditor({ product, options, can, showPrices, backHref, tab
   const [status, setStatus] = useState(product?.status ?? "DRAFT");
   const [activeTab, setActiveTab] = useState(tab ?? "details");
   const [confirming, setConfirming] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const live = status === "PUBLISHED";
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
 
@@ -110,6 +112,24 @@ export function ProductEditor({ product, options, can, showPrices, backHref, tab
   };
   const byId = new Map(pictures.map((p) => [p.id, p]));
   const images = form.images.map((i) => ({ ...byId.get(i.id)!, altText: i.altText }));
+
+  // The product as the form has it now, saved or not, so a manager can check edits before they go live.
+  const draftProduct = (): EditorProduct | null => {
+    if (!product) return null;
+    const fields = Object.fromEntries([...TEXT_FIELDS, ...PASSPORT_FIELDS, "description"].map((k) => [k, form[k as keyof Form] as string]));
+    return {
+      ...product,
+      ...fields,
+      name: form.name,
+      images: images.map((i) => ({ ...i, isCover: i.id === form.coverId })),
+      variants: form.variants.map((v) => ({ ...v, id: v.id ?? v.key })) as EditorProduct["variants"],
+    };
+  };
+  const draftPrice = () => {
+    if (!showPrices) return undefined;
+    const prices = form.variants.filter((v) => v.active).map((v) => rupeesToPaise(v.price)).filter((p): p is bigint => p !== null && p > 0n);
+    return prices.length ? Number(prices.reduce((a, b) => (a < b ? a : b))) : null;
+  };
 
   const save = () =>
     startTransition(async () => {
@@ -353,9 +373,15 @@ export function ProductEditor({ product, options, can, showPrices, backHref, tab
         <div className="flex flex-wrap items-center gap-3">
           {dirty ? <span className="type-label text-muted">Unsaved changes</span> : null}
           {product ? (
-            <ButtonLink href={`/internal/catalog/products/${product.id}/preview`} variant="secondary">
-              Preview
-            </ButtonLink>
+            dirty ? (
+              <Button variant="secondary" onClick={() => setPreviewing(true)}>
+                Preview changes
+              </Button>
+            ) : (
+              <ButtonLink href={`/internal/catalog/products/${product.id}/preview`} variant="secondary">
+                Preview
+              </ButtonLink>
+            )
           ) : null}
           {product && can.publish ? (
             live ? (
@@ -411,13 +437,18 @@ export function ProductEditor({ product, options, can, showPrices, backHref, tab
             items={[
               { id: "details", label: "Details", panel: details },
               { id: "images", label: "Images", panel: photos },
-              { id: "variants", label: "Variants & prices", panel: variants },
+              { id: "variants", label: showPrices ? "Variants & prices" : "Variants", panel: variants },
               { id: "personalisation", label: "Personalisation", panel: personalisation },
               { id: "passport", label: "Craft passport", panel: passport },
             ]}
           />
         </div>
       </Panel>
+      {previewing && draftProduct() ? (
+        <Dialog title="Preview of your changes" onClose={() => setPreviewing(false)}>
+          <ProductPreview product={draftProduct()!} price={draftPrice()} canEdit={canEdit} draft />
+        </Dialog>
+      ) : null}
       {confirming ? (
         <Dialog title="Withdraw this product?" onClose={() => setConfirming(false)}>
           <p className="type-body">

@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
 import { productHref, resolveLink } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
-import { hiddenContent } from "@/modules/marketing/visibility";
+import { campaignOfContent, hiddenContent } from "@/modules/marketing/visibility";
 import { getStrings } from "@/modules/content/strings";
 import { pickLines, selectHero, type Story } from "./hero-select";
 
@@ -21,6 +21,8 @@ export type HeroSlideView = {
   secondary: HeroLink | null;
   /** "Shop this look": the slide's own product, when it has one. */
   look: HeroLink | null;
+  /** The running campaign this slide belongs to, so its views and clicks can be counted. */
+  campaignId: string | null;
 };
 
 /**
@@ -30,7 +32,7 @@ export type HeroSlideView = {
  * is left out, so the hero never points at something withdrawn.
  */
 export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<HeroSlideView[]> {
-  const [rows, strings, hidden, taglines] = await Promise.all([
+  const [rows, strings, hidden, campaigns, taglines] = await Promise.all([
     getDb().heroSlide.findMany({
       include: {
         media: true,
@@ -40,6 +42,7 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
     }),
     getStrings(),
     hiddenContent(),
+    campaignOfContent(),
     getDb().heroTagline.findMany({ where: { paused: false }, orderBy: { headline: "asc" }, select: { headline: true, body: true } }),
   ]);
 
@@ -60,6 +63,7 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
       : null;
     resolved.set(r.id, {
       id: r.id,
+      campaignId: campaigns.get(`banner:${r.id}`) ?? null,
       story: r.story,
       label: r.label ?? strings.text(`home.hero.label.${r.story.toLowerCase()}`),
       headline: r.headline,

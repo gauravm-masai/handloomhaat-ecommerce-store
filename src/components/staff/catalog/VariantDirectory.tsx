@@ -19,7 +19,7 @@ export function VariantDirectory({ data, canEdit }: { data: VariantDirectoryData
 
   return (
     <>
-      <PageHeading title="Variants & prices" action={showPrices ? <p className="type-label text-muted">Base prices include tax</p> : undefined} />
+      <PageHeading title={showPrices ? "Variants & prices" : "Variants"} action={showPrices ? <p className="type-label text-muted">Base prices include tax</p> : undefined} />
       <Panel>
         <FilterBar query={query} options={options} filters={filters} />
         <p role="status" className="sr-only">

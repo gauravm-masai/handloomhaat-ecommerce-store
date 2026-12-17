@@ -159,6 +159,8 @@ export async function getRefundCase(actorId: string, refundId: string) {
     ticket: r.supportReference ?? "",
     askedLabel: when(r.createdAt),
     preparedLabel: note?.action === "refund.prepare" ? when(note.createdAt) : null,
+    // Whole days between the request and its preparation; only worth explaining when it is more than a day.
+    preparedAfterDays: note?.action === "refund.prepare" ? Math.floor((note.createdAt.getTime() - r.createdAt.getTime()) / 86_400_000) : 0,
     exception: r.status === "REQUESTED" && note?.action === "refund.prepare.exception" && exception.success ? exception.data.after.reason : null,
     couponPaise: r.lines.reduce((sum, l) => sum + Number(l.couponPaise), 0),
     pointsPaise: r.lines.reduce((sum, l) => sum + Number(l.pointsPaise), 0),

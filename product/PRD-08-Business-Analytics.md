@@ -53,8 +53,8 @@ Reports use aggregate results. Exclude customer identities, measurements, photog
 ### J05 · Review artisan production and delivery
 
 - [ ] Show jobs assigned, ready and overdue for each weaver. Include work recorded by managers for weavers without logins. Credit the assigned maker, not the person entering the update.
-- [ ] Show a clearly marked "Coming soon" placeholder for production stages.
-- [ ] Show a clearly marked "Coming soon" placeholder for delivery performance.
+- [x] Show production stages: where each made-to-order job had got to at the close (being made, overdue, ready to pack, packed, shipped, delivered). Built 18 Dec 2026; this replaces the earlier "Coming soon" placeholder.
+- [x] Show delivery performance: delivered on time, delivered late with average days late, and late and still open, against the date promised to the customer, per assigned artisan. Built 18 Dec 2026; this replaces the earlier "Coming soon" placeholder.
 
 ### J06 · Evaluate campaigns and loyalty
 

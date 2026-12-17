@@ -13,8 +13,8 @@ function Photo({ image, className }: { image: EditorImage | undefined; className
   );
 }
 
-/** The saved product as a listing card and a detail page. Only details that exist are shown. */
-export function ProductPreview({ product, price, canEdit }: { product: EditorProduct; price: number | null | undefined; canEdit: boolean }) {
+/** The product as a listing card and a detail page. Only details that exist are shown. `draft` marks edits that are not saved yet. */
+export function ProductPreview({ product, price, canEdit, draft = false }: { product: EditorProduct; price: number | null | undefined; canEdit: boolean; draft?: boolean }) {
   const cover = product.images.find((i) => i.isCover) ?? product.images[0];
   const tags = [product.weave, product.state, product.fabric].filter(Boolean).join(" · ");
   const maker = product.weaver?.name;
@@ -26,11 +26,13 @@ export function ProductPreview({ product, price, canEdit }: { product: EditorPro
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/internal/catalog/products/${product.id}`} className={`${textButton} self-start`}>
-        ‹ Back to editing
-      </Link>
+      {draft ? null : (
+        <Link href={`/internal/catalog/products/${product.id}`} className={`${textButton} self-start`}>
+          ‹ Back to editing
+        </Link>
+      )}
       <h1 className="type-page-title text-peacock">Preview</h1>
-      <Note>Staff preview of the saved product. It is not a public page.</Note>
+      <Note>{draft ? "Staff preview of your changes, which are not saved yet. Nothing here is live." : "Staff preview of the saved product. It is not a public page."}</Note>
       {canEdit && (blockers.length || gaps.length) ? (
         <Note>
           {blockers.length ? `Needed before publishing: ${blockers.join(", ")}. ` : ""}
