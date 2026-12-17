@@ -55,11 +55,11 @@ test("newest first, once each, through refresh, remove, undo and clear", async (
   await expect(page.getByRole("link", { name: "Explore the collection" })).toBeFocused();
 });
 
-test("the header menu leads to the page", async ({ page }) => {
-  await page.goto("/");
-  const header = page.locator("header");
-  await header.getByRole("button", { name: "More" }).click();
-  await header.getByRole("link", { name: "Recently viewed" }).filter({ visible: true }).click();
+// The header's "More" menu no longer exists, so the strip's link is the way to the page.
+test("the listing strip's link leads to the page", async ({ page }) => {
+  await open(page, ARUNA);
+  await page.goto("/products");
+  await page.getByRole("region", { name: "Recently viewed" }).getByRole("link", { name: "See all viewed" }).click();
   await expect(page).toHaveURL(/\/recently-viewed$/);
 });
 

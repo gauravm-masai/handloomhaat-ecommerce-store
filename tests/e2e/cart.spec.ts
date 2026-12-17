@@ -33,7 +33,7 @@ test("an empty bag says so and leads back to the shop", async ({ page }) => {
 
 test("adding a saree from its page fills the bag, the header count and survives a reload", async ({ page }) => {
   await page.goto(ARUNA);
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "Added to your bag." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Bag, 1 items" })).toBeVisible();
 
@@ -52,10 +52,10 @@ test("adding a saree from its page fills the bag, the header count and survives 
 
 test("blouse stitching adds its fee and a separate line", async ({ page }) => {
   await page.goto(STITCHABLE);
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await page.getByLabel(/Add blouse stitching/).check();
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByRole("link", { name: "Bag, 2 items" })).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByText(/Blouse stitching:/)).toBeVisible();
@@ -70,12 +70,12 @@ test("the header bag link opens the bag", async ({ page }) => {
 
 test("Remove can be undone, and the wireframe's sections are on the page", async ({ page }) => {
   await page.goto(ARUNA);
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await page.goto("/cart");
 
   await expect(page.getByText("Products (1)")).toBeVisible();
-  await expect(page.getByText("Offers and loyalty points are applied at checkout.")).toBeVisible();
+  await expect(page.getByText("Offer codes and loyalty points can be added at checkout.")).toBeVisible();
   await expect(page.getByText("Need help with your bag?")).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Saved for later/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "You may also like" })).toBeVisible();
@@ -88,7 +88,7 @@ test("Remove can be undone, and the wireframe's sections are on the page", async
 
 test("Save for later moves a line under the bag, and Move to bag brings it back", async ({ page }) => {
   await page.goto(ARUNA);
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await page.goto("/cart");
 

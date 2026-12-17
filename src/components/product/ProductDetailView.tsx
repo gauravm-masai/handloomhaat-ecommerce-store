@@ -90,7 +90,10 @@ export function ProductDetailView({
   const [checkedPin, setCheckedPin] = useState("");
   const [pinError, setPinError] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [buyBarShown, setBuyBarShown] = useState(false);
+  const [rowHidden, setRowHidden] = useState(false);
+  const [footerSeen, setFooterSeen] = useState(false);
+  // The bar steps aside at the page's foot so it never covers the footer links.
+  const buyBarShown = rowHidden && !footerSeen;
   const buyRow = useRef<HTMLDivElement>(null);
   const [quote, setQuote] = useState<Ok>(initialQuote);
   const [busy, setBusy] = useState(false);
@@ -121,13 +124,19 @@ export function ProductDetailView({
   const shared = product.images.filter((i) => i.variantId === null);
   const gallery = [...mine, ...shared].map((image) => ({ ...image, label: t(`gallery.role.${image.role}`) }));
 
-  // The purchase bar appears only while the Add to bag row is out of sight.
+  // The purchase bar appears only while the Add to bag row is out of sight and the footer is not.
   useEffect(() => {
     const row = buyRow.current;
     if (!row) return;
-    const watcher = new IntersectionObserver(([entry]) => setBuyBarShown(!entry.isIntersecting));
+    const watcher = new IntersectionObserver(([entry]) => setRowHidden(!entry.isIntersecting));
     watcher.observe(row);
-    return () => watcher.disconnect();
+    const footer = document.querySelector("footer");
+    const footerWatcher = new IntersectionObserver(([entry]) => setFooterSeen(entry.isIntersecting));
+    if (footer) footerWatcher.observe(footer);
+    return () => {
+      watcher.disconnect();
+      footerWatcher.disconnect();
+    };
   }, []);
 
   /** Ask the server for the price of this exact configuration. Only the newest answer is kept. */

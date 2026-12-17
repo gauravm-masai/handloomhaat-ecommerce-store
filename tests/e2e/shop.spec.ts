@@ -172,8 +172,12 @@ test("quantity steps within limits and the sticky bar shows when the button scro
   await expect(page.getByRole("button", { name: "Fewer" }).first()).toBeEnabled();
   await page.getByRole("button", { name: "Fewer" }).first().click();
   await expect(page.getByRole("button", { name: "Fewer" }).first()).toBeDisabled();
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  // Just past the Add to bag row, the bar appears.
+  await page.getByRole("button", { name: /Add to bag/ }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 40));
   await expect(page.getByRole("region", { name: "Buy this piece" })).toBeVisible();
+  // At the foot of the page it steps aside, so the footer links stay clickable.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByRole("region", { name: "Buy this piece" })).toBeHidden();
 });
 
 test("the men's size guide says Chest, not Bust", async ({ page }) => {

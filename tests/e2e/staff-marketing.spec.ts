@@ -53,7 +53,7 @@ test("a Marketing Manager lands on campaigns, opens every screen and runs a camp
 
   await page.getByRole("button", { name: "＋ New campaign" }).click();
   await page.getByLabel("Campaign name").fill(campaign);
-  await page.getByRole("button", { name: "Review" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   await page.getByRole("button", { name: "Go live" }).click();
   await expect(page.getByRole("status")).toContainText("Campaign is live.");
   await page.getByRole("button", { name: `Deactivate ${campaign}` }).click();

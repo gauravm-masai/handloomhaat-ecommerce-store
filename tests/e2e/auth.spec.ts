@@ -69,7 +69,7 @@ test("a guest who adds to the bag signs in and returns to the same product", asy
   const email = await registerShopper(page, mint("pdp"));
   await signOut(page);
   await page.goto(ARUNA);
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);

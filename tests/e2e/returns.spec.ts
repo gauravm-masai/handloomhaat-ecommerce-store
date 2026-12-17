@@ -66,6 +66,8 @@ test("requests a return with a photo, keeps the form when a photo is refused, an
   await page.goto("/account/returns");
   await expect(page.getByRole("heading", { level: 2, name: "Returns & exchanges" })).toBeVisible();
   await expect(page.getByText(/Eligible through/)).toBeVisible();
+  // Items past the window sit under a closed "Not eligible" summary until it is opened.
+  await page.getByText(/^Not eligible \(1\)/).click();
   await expect(page.getByText(/The seven-day window has closed. Ask a support executive/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Start request" })).toHaveCount(1);
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
@@ -136,6 +138,7 @@ test("a late claim waits for a support executive, who sees the order and approve
   cleanup.push(() => purgeStaff(db, marker));
 
   await page.goto("/account/returns");
+  await page.getByText(/^Not eligible \(1\)/).click();
   await page.getByRole("button", { name: "Ask for a review" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("The seven-day window has closed");

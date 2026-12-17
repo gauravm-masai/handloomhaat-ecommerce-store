@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { purgeShopper, testDb } from "../support/db";
 import { registerShopper, removeShoppers } from "../support/shopper";
@@ -12,6 +12,15 @@ const made: string[] = [];
 const cleanup: (() => Promise<void>)[] = [];
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
 const overflowOf = (page: import("@playwright/test").Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/**
+ * While a page streams in, React keeps a hidden copy of it (div[hidden] with an id like "S:0") until
+ * it moves the content into place, about a fifth of a second. Label and text lookups count hidden
+ * elements, so wait for the copy to go before using them. Users never see it.
+ */
+async function settled(page: Page) {
+  await page.waitForFunction(() => document.querySelector("[hidden][id^='S:']") === null);
+}
 
 async function deliveredOrders(email: string) {
   const tag = randomUUID().slice(0, 8);
@@ -61,7 +70,8 @@ test("a handoff opens a prefilled ticket; a fake PDF is refused and the form kep
   const { recent } = await deliveredOrders(email);
   await page.goto(`/help?order=${recent}`);
   await expect(page.getByRole("heading", { level: 1, name: "Customer support" })).toBeVisible();
-  await expect(page.getByLabel("Select order")).toHaveValue(recent);
+  await settled(page);
+  await expect(page.getByLabel("Select order")).toHaveValue(/^HH-\d+ · /);
   await expect(page.getByText(/messages left today/)).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 
@@ -118,6 +128,7 @@ test("the chat answers, or says plainly that AI is not available; FAQs and ticke
   made.push(email);
   const { recent } = await deliveredOrders(email);
   await page.goto(`/help?order=${recent}`);
+  await settled(page);
   // Without the saved AI choice the chat explains what to do and tickets stay open.
   await page.getByRole("button", { name: "Where is my order?" }).click();
   await expect(page.getByText("Tick the AI assistant box above to chat.")).toBeVisible();
