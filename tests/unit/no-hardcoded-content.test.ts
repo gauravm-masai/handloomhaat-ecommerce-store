@@ -25,6 +25,8 @@ const roots = [
   "src/app/(store)/help",
   "src/app/(store)/returns",
   "src/components/support",
+  "src/components/help",
+  "src/app/(store)/terms",
   "src/app/(store)/membership",
   "src/app/(store)/offers",
   "src/app/(store)/reviews",

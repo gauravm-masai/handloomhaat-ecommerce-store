@@ -991,3 +991,21 @@ Claude's suggestions, not yet decided:
 - Cards behave as in the shop: the card opens the product page and "Quick view" opens the dialog.
 - One visit holds at most 100 products.
 - There is no "temporarily unavailable" label, because this release has no such state. Hidden or withdrawn products are left out.
+
+## 17 Dec 2026: FAQ and Terms and Conditions
+
+My decisions:
+
+- Build the FAQ and the Terms and Conditions as static pages from their wireframes and instructions.
+- Remove "Review draft" from the Terms and Conditions.
+- Business and grievance contacts are the Customer Support details.
+- The Terms take effect on 1 January 2026.
+
+Claude's suggestions, not yet decided:
+
+- The pages are at /help/faq and /terms. The server builds them on each request, because their words are in the database. Help and the FAQ share five answers.
+- Image search, AI colour previews and saved measurements are left out, because they are not built.
+- The Terms also state the stitching charge (₹799 or 10% of the saree price, whichever is higher).
+- No support phone number or email exists, so none is shown. A guest therefore cannot raise a grievance; a real store needs a public contact.
+- The woven pattern is left out, because there is no approved artwork.
+- Orders do not yet record which version of the Terms applied. This needs a database change.

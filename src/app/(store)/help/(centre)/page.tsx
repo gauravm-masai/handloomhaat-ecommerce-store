@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { remainingToday } from "@/modules/ai/quota";
+import { HELP_FAQ_IDS } from "@/modules/content/faq";
 import { getStrings } from "@/modules/content/strings";
 import { getSupportOrders } from "@/modules/support/options";
 import { listTickets } from "@/modules/support/tickets";
@@ -13,7 +14,6 @@ import { listTickets } from "@/modules/support/tickets";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Customer support" };
 
-const FAQ = ["ship", "cancel", "return", "refund", "human"] as const;
 const text = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 const STAGES = ["PLACED", "BEING_MADE", "READY", "PACKING", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 
@@ -61,13 +61,16 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
 
       <h2 className="type-section mt-10 border-t border-field-border pt-6 text-peacock">{s.text("after.help.faq.title")}</h2>
       <div className="mt-2">
-        {FAQ.map((k) => (
+        {HELP_FAQ_IDS.map((k) => (
           <details key={k} className="border-b border-sage py-3">
             <summary className="type-body min-h-11 cursor-pointer font-semibold text-peacock">{s.text(`after.faq.${k}.q`)}</summary>
             <p className="type-body measure mt-2">{s.text(`after.faq.${k}.a`)}</p>
           </details>
         ))}
       </div>
+      <ButtonLink href={s.link("after.help.faq.all").href} className="mt-4">
+        {s.text("after.help.faq.all")}
+      </ButtonLink>
     </Container>
   );
 }

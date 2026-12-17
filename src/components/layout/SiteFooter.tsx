@@ -9,7 +9,7 @@ import { NewsletterForm } from "./NewsletterForm";
 export async function SiteFooter() {
   const [groups, strings] = await Promise.all([getFooterNav(), getStrings()]);
   return (
-    <footer data-surface="peacock" className="mt-24 bg-peacock text-ivory">
+    <footer data-surface="peacock" className="mt-24 bg-peacock text-ivory print:hidden">
       <Container className="grid gap-12 py-12 lg:grid-cols-[auto_1fr_auto]">
         <div className="flex flex-col gap-4">
           <FooterLogo />
@@ -54,11 +54,15 @@ export async function SiteFooter() {
       </Container>
       <Container className="flex flex-wrap items-center justify-between gap-4 border-t border-gold py-4">
         <p className="type-label text-ivory">{strings.text("footer.legal", { year: new Date().getFullYear() })}</p>
-        {strings.text("footer.privacy") ? (
-          <Link href={strings.link("footer.privacy").href} className="type-label inline-flex min-h-11 items-center text-ivory underline">
-            {strings.text("footer.privacy")}
-          </Link>
-        ) : null}
+        <span className="flex flex-wrap gap-x-4">
+          {["footer.faq", "footer.terms", "footer.privacy"].map((key) =>
+            strings.text(key) ? (
+              <Link key={key} href={strings.link(key).href} className="type-label inline-flex min-h-11 items-center text-ivory underline">
+                {strings.text(key)}
+              </Link>
+            ) : null,
+          )}
+        </span>
         <a href="#main" className="type-label inline-flex min-h-11 items-center text-ivory underline">
           {strings.text("footer.top")}
         </a>

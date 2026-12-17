@@ -344,6 +344,9 @@ export function CheckoutForm({
           <Button type="submit" pending={working} pendingLabel={t("pay.working")} className="mt-6 w-full">
             {free ? t("pay.buttonFree") : t("pay.button", { total: formatInr(view.payablePaise) })}
           </Button>
+          <a href="/terms" target="_blank" rel="noopener" className="type-label mt-2 inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+            {t("terms.link")}
+          </a>
         </fieldset>
       </form>
 

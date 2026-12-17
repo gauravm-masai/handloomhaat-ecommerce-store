@@ -18,7 +18,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
   return (
     <header
       data-compact={compact}
-      className={cn("sticky top-0 z-40 border-b border-gold bg-ivory transition-[padding] duration-150", compact ? "py-0" : "py-1")}
+      className={cn("print:hidden sticky top-0 z-40 border-b border-gold bg-ivory transition-[padding] duration-150", compact ? "py-0" : "py-1")}
     >
       {children}
     </header>
