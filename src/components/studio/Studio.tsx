@@ -13,6 +13,7 @@ import { quoteProduct, type QuoteResult } from "@/modules/pricing/actions";
 import { quote as priceOf } from "@/modules/pricing/quote";
 import { sizesOf } from "@/modules/storefront/variants";
 import { AiColour, type AiPicture } from "./AiColour";
+import { ColourWords, type Allowance } from "./ColourWords";
 import { ColourStep } from "./ColourStep";
 import { Preview } from "./Preview";
 import { ReviewStep } from "./ReviewStep";
@@ -43,6 +44,9 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
   const [failed, setFailed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
+  /** The saved AI choice and the day's messages, shared by the colour words and the picture. */
+  const [aiAllowed, setAiAllowed] = useState(ai.consent);
+  const [allowance, setAllowance] = useState<Allowance>({ left: ai.left, limit: ai.limit });
   const [aiPicture, setAiPicture] = useState<AiPicture | null>(null);
   const [saving, setSaving] = useState(false);
   const latest = useRef(0);
@@ -54,6 +58,13 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
     ? product.variants.filter((v) => v.colour === variant.colour && v.size).map((v) => ({ sku: v.sku, size: v.size }))
     : [];
   const hasShade = draft.shade !== "";
+  // The try-on page starts from the same colour and size. It draws the saree and colour only.
+  const tryOnHref = `/try-on?${new URLSearchParams({
+    product: product.slug,
+    variant: draft.sku,
+    ...(hasShade ? { colour: draft.shade } : {}),
+    ...(draft.stitchOn ? { stitching: "1", ...draft.stitch } : {}),
+  })}`;
   // An AI picture belongs to one colour on one size; any other choice drops it.
   const aiImage = aiPicture && aiPicture.shade === draft.shade && aiPicture.sku === draft.sku ? aiPicture.image : null;
   const photo = product.photos.find((p) => p.variantId === variant.id) ?? product.photos.find((p) => p.variantId === null) ?? product.photos[0];
@@ -195,9 +206,10 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
             days={policy.customColourDays}
             t={t}
             onShade={(shade) => change({ shade })}
+            words={<ColourWords allowed={aiAllowed} onAllowed={setAiAllowed} allowance={allowance} onAllowance={setAllowance} available={ai.available} t={t} onShade={(shade) => change({ shade })} />}
           >
             {draft.shade ? (
-              <AiColour key={`${draft.sku}|${draft.shade}`} slug={product.slug} sku={draft.sku} shade={draft.shade} aiConsent={ai.consent} available={ai.available} limit={ai.limit} t={t} onPicture={setAiPicture} />
+              <AiColour key={`${draft.sku}|${draft.shade}`} slug={product.slug} sku={draft.sku} shade={draft.shade} allowed={aiAllowed} available={ai.available} allowance={allowance} onAllowance={setAllowance} t={t} onPicture={setAiPicture} />
             ) : null}
           </ColourStep>
         ) : null}
@@ -243,6 +255,14 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
           </dl>
           <p className="type-label mt-3 text-muted">{t("summary.delivery", { date: quote.delivery.label, days: q.days })}</p>
           <p className="type-label text-muted">{t("summary.tax")}</p>
+          {product.tryOn ? (
+            <div className="mt-3 flex flex-col gap-1">
+              <Link href={tryOnHref} className={linkButton}>
+                {t("tryon.link")}
+              </Link>
+              <p className="type-label text-muted">{t("tryon.note")}</p>
+            </div>
+          ) : null}
           {step === "review" ? (
             <Button onClick={() => void confirm()} pending={saving} disabled={busy || failed} className="mt-4 w-full">
               {lineId ? t("confirm.update") : t("confirm.add")} · {formatInr(q.totalPaise)}

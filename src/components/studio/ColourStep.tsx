@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Translate } from "@/lib/translate";
 import { dominantShade, isShade } from "@/modules/cart/shade";
 import { chip, linkButton } from "./styles";
@@ -19,6 +19,7 @@ export function ColourStep({
   days,
   t,
   onShade,
+  words,
   children,
 }: {
   /** The colour the piece comes in. */
@@ -30,6 +31,8 @@ export function ColourStep({
   days: number;
   t: Translate;
   onShade: (shade: string) => void;
+  /** The describe-a-colour box, Shown after the palette and picker. */
+  words?: ReactNode;
   /** Shown under the colour choices (the optional AI preview). */
   children?: ReactNode;
 }) {
@@ -37,6 +40,11 @@ export function ColourStep({
   const [found, setFound] = useState("");
   const [error, setError] = useState(false);
   const reading = useRef(0);
+
+  // A colour chosen elsewhere (such as from words) shows in the picker too.
+  useEffect(() => {
+    if (picker.current && isShade(shade)) picker.current.value = shade;
+  }, [shade]);
 
   function choose(next: string) {
     setError(false);
@@ -105,8 +113,13 @@ export function ColourStep({
         {t("colour.picker")}
       </label>
 
+      {words}
+
       <div className="flex flex-col gap-2 border-t border-sage pt-4">
-        <h3 className="type-body font-semibold">{t("colour.photo.heading")}</h3>
+        <h3 className="type-body flex flex-wrap items-center gap-2 font-semibold">
+          {t("colour.photo.heading")}
+          <span className="type-label rounded-control border border-peacock px-2 py-0.5 text-peacock">{t("colour.photo.badge")}</span>
+        </h3>
         <p className="type-label text-muted">{t("colour.photo.help")}</p>
         <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("colour.photo.label")} onChange={(e) => void readPhoto(e.target.files?.[0])} className="min-h-11" />
         <p role="alert" className="type-label font-medium text-error empty:hidden">

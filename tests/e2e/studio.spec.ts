@@ -119,13 +119,14 @@ test("an AI colour preview is asked for on purpose, labelled as AI, and dropped 
   const palette = page.getByRole("group", { name: "Shades from the maker" }).getByRole("button");
   await palette.first().click();
 
-  // Asking needs the saved AI choice first.
-  await page.getByRole("button", { name: "Show an AI preview" }).click();
-  await expect(page.getByText("Tick the box to allow AI features.")).toBeVisible();
+  // The day's allowance is shown before the first preview, and asking needs the saved AI choice first.
+  await expect(page.getByText("20 of 20 AI messages left today.").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show an AI preview" })).toBeDisabled();
+  await expect(page.getByText("Tick the AI box above to ask for a preview.")).toBeVisible();
   await page.getByLabel(/Allow AI features/).check();
   await page.getByRole("button", { name: "Show an AI preview" }).click();
   await expect(page.getByText("AI-generated preview in", { exact: false }).first()).toBeVisible();
-  await expect(page.getByText("19 of 20 AI messages left today.")).toBeVisible();
+  await expect(page.getByText("19 of 20 AI messages left today.").first()).toBeVisible();
   await expect(page.getByText("may not be accurate").first()).toBeVisible();
 
   // A different colour drops the picture.

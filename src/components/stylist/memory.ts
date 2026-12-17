@@ -4,7 +4,7 @@
 // to the database or to browser storage.
 
 import type { Prefs } from "@/modules/stylist/rules";
-import type { StylistCard } from "@/modules/stylist/service";
+import type { StylistAnchor, StylistCard } from "@/modules/stylist/service";
 
 export type Conversation = {
   viewer: string;
@@ -13,7 +13,7 @@ export type Conversation = {
   cards: StylistCard[];
   look: boolean;
   total: string | null;
-  anchor: { slug: string; name: string } | null;
+  anchor: StylistAnchor | null;
 };
 
 export const emptyConversation = (viewer: string): Conversation => ({ viewer, messages: [], prefs: {}, cards: [], look: false, total: null, anchor: null });

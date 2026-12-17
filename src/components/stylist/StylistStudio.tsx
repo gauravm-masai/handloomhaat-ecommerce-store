@@ -10,7 +10,7 @@ import { addToBag } from "@/modules/cart/actions";
 import { setAiConsent } from "@/modules/ai/actions";
 import { addLookToBag } from "@/modules/stylist/actions";
 import { PREF_KEYS, type Prefs } from "@/modules/stylist/rules";
-import type { StylistCard, StylistInput, StylistResult } from "@/modules/stylist/service";
+import type { StylistAnchor, StylistCard, StylistInput, StylistResult } from "@/modules/stylist/service";
 import { emptyConversation, recall, remember, type Conversation } from "./memory";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -40,7 +40,7 @@ export function StylistStudio({
 }: {
   copy: Record<string, string>;
   viewer: string;
-  anchor: { slug: string; name: string } | null;
+  anchor: StylistAnchor | null;
   allowance: { left: number; limit: number };
   aiConsent: boolean;
   available: boolean;
@@ -53,6 +53,7 @@ export function StylistStudio({
   });
   const [text, setText] = useState(() => (anchor ? t("style.prompt", { name: anchor.name }) : ""));
   const [left, setLeft] = useState(allowance.left);
+  const [limit, setLimit] = useState(allowance.limit);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -118,6 +119,7 @@ export function StylistStudio({
       }
       attempt.current = { text: "", key: "" };
       setLeft(result.left);
+      setLimit(result.limit);
       const said = mode === "ask" ? [{ from: "you" as const, text: message || t(`photo.${photo!.kind}`) }] : [];
       keep({
         ...talk,
@@ -219,7 +221,10 @@ export function StylistStudio({
           <h2 id="stylist-talk" className="type-section text-peacock">
             {t("talk")}
           </h2>
-          <p className="type-label text-muted">{t("left", { n: left })}</p>
+          <div className="flex flex-col items-end">
+            <p className="type-label text-muted">{t("allowance", { left, limit })}</p>
+            <p className="type-label text-muted">{t("reset")}</p>
+          </div>
         </div>
         <div ref={log} role="log" aria-live="polite" tabIndex={0} className="flex max-h-96 flex-col gap-3 overflow-y-auto">
           <p className="type-body rounded-panel bg-ivory p-3 text-ink">{t("greeting")}</p>
@@ -231,6 +236,23 @@ export function StylistStudio({
           ))}
           {busy ? <p className="type-label text-muted">{t("thinking")}</p> : null}
         </div>
+        {talk.anchor ? (
+          <div className="flex items-center gap-3 rounded-panel bg-ivory p-3">
+            <Link href={talk.anchor.href} aria-label={talk.anchor.name} className="relative block aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-control bg-sage">
+              {talk.anchor.image ? <Image src={talk.anchor.image.url} srcSet={talk.anchor.image.srcSet} alt={talk.anchor.image.alt} fill sizes="64px" className="object-cover" /> : null}
+            </Link>
+            <div className="flex flex-col gap-1">
+              <p className="type-label text-muted">{t("anchor")}</p>
+              <p className="type-body font-semibold">
+                <Link href={talk.anchor.href} className="text-ink no-underline hover:underline">
+                  {talk.anchor.name}
+                </Link>
+              </p>
+              <p className="type-label text-muted">{talk.anchor.meta}</p>
+              {talk.anchor.price ? <p className="type-label font-semibold text-ink">{talk.anchor.priceFrom ? t("from", { price: talk.anchor.price }) : talk.anchor.price}</p> : null}
+            </div>
+          </div>
+        ) : null}
         <ul className="flex flex-wrap gap-2">
           {prompts.map((p) => (
             <li key={p}>
@@ -245,6 +267,7 @@ export function StylistStudio({
             <input type="checkbox" checked={aiAllowed} onChange={(e) => void allowAi(e.target.checked)} className="mt-1 size-5 shrink-0 accent-peacock" />
             <span>{t("aiConsent")}</span>
           </label>
+          <p className="type-label mt-2 text-muted">{t("aiConsent.scope")}</p>
         </div>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <label htmlFor="stylist-message" className="type-label font-medium text-ink">
@@ -270,6 +293,7 @@ export function StylistStudio({
               </label>
             ))}
           </div>
+          <p className="type-label text-muted">{t("photo.formats")}</p>
           {photo ? (
             <div className="flex flex-col gap-2 rounded-panel bg-ivory p-3">
               <div className="flex items-start gap-3">

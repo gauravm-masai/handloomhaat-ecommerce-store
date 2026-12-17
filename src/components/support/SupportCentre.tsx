@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { setAiConsent } from "@/modules/ai/actions";
+import { OrderPicker } from "./OrderPicker";
 import { TicketDetail } from "./TicketDetail";
 import { TicketForm, type FormContext } from "./TicketForm";
 import type { SupportOrder } from "@/modules/support/options";
@@ -131,12 +132,7 @@ export function SupportCentre({
         </div>
         {notice ? <p role="status" className="type-body mt-3 rounded-control border border-peacock bg-sage p-3 text-peacock">{notice}</p> : null}
         <div className="mt-3 flex flex-wrap gap-3">
-          <select aria-label={copy["chat.order"]} value={orderId} onChange={(e) => reset(e.target.value, "")} className={select}>
-            <option value="">{copy["chat.noOrder"]}</option>
-            {orders.map((o) => (
-              <option key={o.id} value={o.id}>{o.number} · {stageLabels[o.stage]}</option>
-            ))}
-          </select>
+          <OrderPicker orders={orders} value={orderId} stageLabels={stageLabels} copy={copy} onChange={(id) => reset(id, "")} />
           {order ? (
             <select aria-label={copy["chat.item"]} value={lineId} onChange={(e) => reset(orderId, e.target.value)} className={select}>
               <option value="">{copy["chat.allItems"]}</option>
@@ -185,9 +181,16 @@ export function SupportCentre({
         <section aria-labelledby="side-title" className="rounded-panel border-t-2 border-gold bg-parchment p-6">
           <h2 id="side-title" className="type-section text-peacock">{copy["side.title"]}</h2>
           <p className="type-body mt-2">{copy["side.body"]}</p>
-          <div className="mt-4 flex flex-col gap-3">
-            <Button onClick={() => setForm({ human: false, text: "", open: ++opens.current })}>{copy["side.create"]}</Button>
-            <Button variant="secondary" onClick={() => setForm({ human: true, text: "", open: ++opens.current })}>{copy["side.human"]}</Button>
+          <div className="mt-4 flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Button onClick={() => setForm({ human: false, text: "", open: ++opens.current })}>{copy["side.create"]}</Button>
+              <p className="type-label text-muted">{copy["side.create.help"]}</p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Button variant="secondary" onClick={() => setForm({ human: true, text: "", open: ++opens.current })}>{copy["side.human"]}</Button>
+              <p className="type-label text-muted">{copy["side.human.help"]}</p>
+            </div>
+            <p className="type-label text-muted">{copy["side.both"]}</p>
           </div>
         </section>
         <section aria-labelledby="tickets-title">

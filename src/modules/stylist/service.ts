@@ -88,9 +88,28 @@ async function loadRows(member: boolean): Promise<Row[]> {
   });
 }
 
-/** The piece a "Style this" link names, or null when this shopper may not see it. */
-export async function getAnchor(customerId: string, slug: string): Promise<{ slug: string; name: string } | null> {
-  return getDb().product.findFirst({ where: { ...productsFor(await isMember(customerId)), slug }, select: { slug: true, name: true } });
+export type StylistAnchor = { slug: string; name: string; href: string; meta: string; price: string; priceFrom: boolean; image: Picture | null };
+
+/** The piece a "Style this" link names, with what the shopper needs to recognise it, or null when this shopper may not see it. */
+export async function getAnchor(customerId: string, slug: string): Promise<StylistAnchor | null> {
+  const p = await getDb().product.findFirst({
+    where: { ...productsFor(await isMember(customerId)), slug },
+    select: {
+      slug: true, name: true, weave: true, state: true, fabric: true,
+      variants: { where: { active: true }, select: { pricePaise: true } },
+      images: { orderBy: coverFirst, select: { baseKey: true, kinds: true, altText: true, variantId: true } },
+    },
+  });
+  if (!p) return null;
+  const prices = p.variants.map((v) => Number(v.pricePaise));
+  const lowest = Math.min(...prices);
+  return {
+    slug: p.slug, name: p.name, href: productHref(p.slug),
+    meta: [p.weave, p.state, p.fabric].filter(Boolean).join(" · "),
+    price: prices.length ? formatInr(lowest) : "",
+    priceFrom: prices.some((x) => x !== lowest),
+    image: toPicture(p.images.find((i) => i.variantId === null) ?? p.images[0], "homeCard"),
+  };
 }
 
 const distinct = (values: (string | null)[]) => [...new Set(values.filter(Boolean))].sort().join(", ");

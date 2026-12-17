@@ -1147,3 +1147,52 @@ When a product listing (PLP) shows more than one category, the default "Featured
 - The story is written ahead of time by `npm run weave-stories`, not when a shopper opens a page, so visitors cannot cause AI calls or cost. It adds only missing stories and never changes a saved one. The same weave in another state has its own story (`weave_story.source_key`, no migration needed).
 - The AI sees only the weave, the state and the catalogue's own technique, materials and process notes for that weave (`store: false`). The server accepts a story only if it is 35 to 70 words, plain text, with no numbers, links or markup, and no words like certified, GI tag, award, guarantee or authentic. It asks twice, then gives up and the page stays as it was.
 - Development has 31 stories (30 on the first run, 1 on the second). Production needs `npm run seed:content` (two new strings, `pdp.story.*`) and then `npm run weave-stories` with `GEMINI_API_KEY` set. A product given a new weave or state shows no story until the script is run again.
+
+
+## 17 Dec 2026: "Use my location" built (B03)
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| "Use my location" | Built as approved (option A), using the free OpenStreetMap lookup (D038). |
+
+### Claude's note
+
+- A "Use my location" button sits at the top of the delivery address form, both at checkout and in My Account, Addresses (not the billing address). The browser asks permission; our server sends the place once to OpenStreetMap and returns the city, state and PIN code, which fill the form for the shopper to check and edit. Anything the lookup could not find is left as typed.
+- If permission is refused, the browser cannot share a location, the place is outside India, or the lookup fails, the shopper sees a short message and types the address as before.
+- Server side (`src/modules/location/`, route `/api/location`): signed-in shoppers only. Coordinates are rounded to about 10 metres, checked to be inside India, and sent with a generic client name. Nothing is saved or logged, the reply is not cached, and a shopper must wait 3 seconds between tries (OpenStreetMap's free service asks for light use). There is no database change and no new dependency.
+- Production needs `npm run seed:content` for the new `checkout.locate.*` strings. The free OpenStreetMap service has no guarantee of uptime or volume, which is acceptable for a demo; a paid geocoder would be the change for real traffic.
+
+
+## 18 Dec 2026: README review, stale tests, weaver login and what is left
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| README | I wrote an updated README and asked Claude to review and update it as required. |
+| Stale account tests | Fix the three stale account browser tests. |
+| Weaver login (D101) | No weaver login has been created yet. |
+| B12 submission pack | The last item of the day, with a reminder. Still open. |
+
+### Claude's note
+
+- **README:** Reviewed and updated in place. Fixed the closing line that said AI weave stories were not built and the allowance sentence (stylist, support chat, image search and AI colour previews share the 20 a day; try-on has its own 5). Added the colour preview, weave story and "Use my location", `npm run weave-stories`, the production seeding steps, a walkthrough that follows the brief's "done when" checks, and the list of places where decisions override the brief.
+- **Stale tests:** Three tests in `tests/e2e/account.spec.ts` were out of date with reworded labels ("Returns & exchanges", "Allow AI features", address cards now show their label). Fixed in the tests only; the app was not wrong. All 7 tests in that file pass.
+- **D101 is out of date:** The line "Assigning the Artisan / Weaver role does not yet link the login to a weaver profile" (earlier note) no longer applies. The Access Administrator links a staff login to one weaver profile in the staff directory (`setStaffWeaverAction`, audited), and the role then shows only that maker's own profile, jobs and earnings. An unlinked weaver login sees a message, not other makers' work. The e2e test `staff-artisan-jobs.spec.ts` covers it.
+- **Still to do for the weaver demo (data, not code):** create a fictional weaver login, give it the Artisan / Weaver role and link it to a weaver profile; place a customised order from that weaver; sign in as the weaver and mark the job ready. A customised order packs 10 minutes after its last custom item is ready, so mark one ready before the demo so it is already moving.
+- **Session log:** Written to `logs/2026-12-17-wireframe-gaps-decisions-and-ai-extras.md`, with a redacted transcript kept locally in `logs/raw/` (not committed). This is a written summary, not an official `/export`.
+- **Secrets check:** Tracked and unignored files were scanned for keys, database passwords and email addresses. None found; `.env` is git-ignored.
+
+### Still open
+
+| Item | State |
+|---|---|
+| B08 typeface (weight 400 or 500 for large headings) | Approved, not yet applied, and the brand guide needs a one-line note. |
+| B10 production database and the one-minute Supabase Cron timer | Later: done with the production deployment. The demo depends on the timer. |
+| B11 Vercel deploy and desktop Lighthouse | Later: done with the production deployment. |
+| B12 demo script, image-credits section, `/export` and commits | Open. Image sources are needed from the owner. The timer SQL could be added back to the README with placeholders only. |
+| B04 to B07 | Later. If time allows, do the "someone else's order returns 404" test first, as it is a CLAUDE.md security rule. |
+| Demo data | The 60 days of sample orders and the pre-seeded demo orders at different stages must be on the production database. Not yet confirmed. |
+| AI colour preview in the cart's Edit dialog | Not built. The studio has it. |

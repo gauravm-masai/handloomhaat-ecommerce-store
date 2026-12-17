@@ -53,6 +53,11 @@
     "href": "/stylist"
   },
   {
+    "key": "header.tryon",
+    "text": "Try on",
+    "href": "/try-on"
+  },
+  {
     "key": "header.search",
     "text": "Search",
     "href": "/search"
@@ -1299,6 +1304,50 @@
   {
     "key": "checkout.f.state.choose",
     "text": "Choose a state"
+  },
+  {
+    "key": "checkout.locate.button",
+    "text": "Use my location"
+  },
+  {
+    "key": "checkout.locate.pending",
+    "text": "Finding your location"
+  },
+  {
+    "key": "checkout.locate.note",
+    "text": "Your browser will ask permission. Your location is sent once to OpenStreetMap to find your city and PIN code. It is not saved. You can change what it fills in."
+  },
+  {
+    "key": "checkout.locate.done",
+    "text": "Filled in your city, state and PIN code. Please check them."
+  },
+  {
+    "key": "checkout.locate.error.denied",
+    "text": "Location permission was refused. Please type your address instead."
+  },
+  {
+    "key": "checkout.locate.error.unsupported",
+    "text": "This browser cannot share a location. Please type your address instead."
+  },
+  {
+    "key": "checkout.locate.error.unavailable",
+    "text": "Your location could not be found right now. Please type your address instead."
+  },
+  {
+    "key": "checkout.locate.error.outside",
+    "text": "We could not find an address in India for this place. Please type your address instead."
+  },
+  {
+    "key": "checkout.locate.error.invalid",
+    "text": "We could not find an address in India for this place. Please type your address instead."
+  },
+  {
+    "key": "checkout.locate.error.busy",
+    "text": "Please wait a few seconds and try again."
+  },
+  {
+    "key": "checkout.locate.error.signin",
+    "text": "Please sign in again to continue."
   },
   {
     "key": "checkout.f.pincode",
@@ -3293,6 +3342,18 @@
     "text": "No order selected"
   },
   {
+    "key": "support.chat.picker.placeholder",
+    "text": "Search by order number, product or date"
+  },
+  {
+    "key": "support.chat.picker.more",
+    "text": "+{n} more"
+  },
+  {
+    "key": "support.chat.picker.none",
+    "text": "No order matches “{query}”."
+  },
+  {
     "key": "support.chat.allItems",
     "text": "Whole order"
   },
@@ -3375,6 +3436,18 @@
   {
     "key": "support.side.human",
     "text": "Request human assistance"
+  },
+  {
+    "key": "support.side.create.help",
+    "text": "Write down a question or problem, on any topic, and attach a photo or PDF if it helps. You get a ticket number and our reply appears under My tickets."
+  },
+  {
+    "key": "support.side.human.help",
+    "text": "The same ticket, marked to say you want a person and not the AI assistant. Use it when the chat cannot help or you would rather speak to someone."
+  },
+  {
+    "key": "support.side.both",
+    "text": "Both go to Human Support and keep your chat so far. Neither needs the AI assistant."
   },
   {
     "key": "support.tickets.title",
@@ -5166,6 +5239,50 @@
     "text": "I agree to use my photo for this try-on session."
   },
   {
+    "key": "tryon.consent.saved",
+    "text": "Ticking this box also saves your try-on consent to your account, so it stays on for future visits. Unticking it withdraws that consent and clears your photo. You can change it any time in My Account, Preferences."
+  },
+  {
+    "key": "tryon.stitching.fee",
+    "text": "Adds {fee} and {days} days to delivery."
+  },
+  {
+    "key": "tryon.custom.fee",
+    "text": "Adds {fee} and {days} days to delivery."
+  },
+  {
+    "key": "tryon.custom.made",
+    "text": "Made to order, so it cannot be cancelled."
+  },
+  {
+    "key": "tryon.delivery",
+    "text": "Expected delivery: {date}."
+  },
+  {
+    "key": "tryon.delivery.extra",
+    "text": "Includes {days} extra days for your customisation."
+  },
+  {
+    "key": "tryon.all.intro",
+    "text": "Choose a saree to see how it might look on you. Previews are AI illustrations, made from your photo, which is never saved."
+  },
+  {
+    "key": "tryon.all.guest",
+    "text": "You can look at the pieces now. You will be asked to sign in before you try one on."
+  },
+  {
+    "key": "tryon.all.count",
+    "text": "{n} sarees you can try on"
+  },
+  {
+    "key": "tryon.all.empty",
+    "text": "No sarees are open for try-on right now. Please look again soon."
+  },
+  {
+    "key": "tryon.all.open",
+    "text": "Try on {name}"
+  },
+  {
     "key": "tryon.photo.choose",
     "text": "Choose your photo"
   },
@@ -5602,8 +5719,24 @@
     "text": "Your stylist"
   },
   {
-    "key": "stylist.left",
-    "text": "{n} messages left today"
+    "key": "stylist.allowance",
+    "text": "{left} of {limit} messages left today"
+  },
+  {
+    "key": "stylist.reset",
+    "text": "The allowance resets at midnight India time."
+  },
+  {
+    "key": "stylist.anchor",
+    "text": "Styling around this piece"
+  },
+  {
+    "key": "stylist.photo.formats",
+    "text": "Photos: JPG, PNG or WebP, up to 10 MB each, at least 320 by 480 pixels."
+  },
+  {
+    "key": "stylist.aiConsent.scope",
+    "text": "This is one setting for all shared AI features: support chat, the stylist, image search and colour previews. Changing it here changes it everywhere, including My Account, Preferences. Virtual try-on asks for its own consent."
   },
   {
     "key": "stylist.greeting",
@@ -6894,6 +7027,18 @@
     "text": "JPG, PNG or WebP, up to 10 MB"
   },
   {
+    "key": "search.image.drop",
+    "text": "Drag a picture here, or choose a file"
+  },
+  {
+    "key": "search.image.file.locked",
+    "text": "Tick both boxes above (AI image search and sharing this picture) to choose a picture."
+  },
+  {
+    "key": "search.image.reset",
+    "text": "The allowance resets at midnight India time."
+  },
+  {
     "key": "search.image.preview",
     "text": "The picture you chose"
   },
@@ -7092,6 +7237,70 @@
   {
     "key": "studio.ai.left",
     "text": "{left} of {limit} AI messages left today."
+  },
+  {
+    "key": "studio.ai.reset",
+    "text": "The allowance resets at midnight India time."
+  },
+  {
+    "key": "studio.ai.badge",
+    "text": "AI"
+  },
+  {
+    "key": "studio.ai.heading",
+    "text": "AI preview of the saree"
+  },
+  {
+    "key": "studio.ai.help",
+    "text": "An AI draws the saree in your chosen colour. This is different from matching a colour in a photo, which happens on your device. A preview uses one AI message."
+  },
+  {
+    "key": "studio.ai.needsConsent",
+    "text": "Tick the AI box above to ask for a preview."
+  },
+  {
+    "key": "studio.words.heading",
+    "text": "Describe a colour in words"
+  },
+  {
+    "key": "studio.words.help",
+    "text": "For example “deep emerald green” or “soft peach”. An AI turns your words into one colour, which you can then change. Your words are not saved. It uses one AI message."
+  },
+  {
+    "key": "studio.words.label",
+    "text": "Describe the colour"
+  },
+  {
+    "key": "studio.words.placeholder",
+    "text": "deep emerald green"
+  },
+  {
+    "key": "studio.words.button",
+    "text": "Find this colour"
+  },
+  {
+    "key": "studio.words.pending",
+    "text": "Finding…"
+  },
+  {
+    "key": "studio.words.found",
+    "text": "“{words}” is now {shade}. Check the colour above, then ask for a preview if you like."
+  },
+  {
+    "key": "studio.words.none",
+    "text": "That does not describe a colour. Try words like “dusty rose” or “midnight blue”. No message was used."
+  },
+  {
+    "key": "studio.colour.photo.badge",
+    "text": "On your device, no AI"
+  },
+  {
+    "key": "studio.tryon.link",
+    "text": "Try this on me"
+  },
+  {
+    "key": "studio.tryon.note",
+    "text": "Opens virtual try-on with this colour. It shows the saree and colour only, not your blouse design."
   },
   {
     "key": "studio.ai.caption",

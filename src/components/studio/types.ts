@@ -29,6 +29,8 @@ export type StudioProduct = {
   photos: { variantId: string | null; url: string; alt: string }[];
   stitching: StitchingOptions | null;
   customColours: string[] | null;
+  /** Virtual try-on is switched on for this piece and this shopper may use it. */
+  tryOn: boolean;
 };
 
 export type StudioProps = {
@@ -41,5 +43,5 @@ export type StudioProps = {
   copy: Record<string, string>;
   measureCopy: Record<string, string>;
   /** The shopper's saved AI choice, whether the AI is set up, and the day's shared allowance. */
-  ai: { consent: boolean; available: boolean; limit: number };
+  ai: { consent: boolean; available: boolean; limit: number; left: number };
 };

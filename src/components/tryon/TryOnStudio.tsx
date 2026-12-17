@@ -64,6 +64,7 @@ export function TryOnStudio({
   initial,
   viewer,
   allowance,
+  days,
   available,
 }: {
   copy: Record<string, string>;
@@ -72,6 +73,8 @@ export function TryOnStudio({
   initial: TryOnOptions;
   viewer: string;
   allowance: { left: number; limit: number };
+  /** Days each kind of customisation adds to delivery, from the settings. */
+  days: { stitching: number; customColour: number };
   available: boolean;
 }) {
   const t = useMemo(() => makeTranslate(copy), [copy]);
@@ -85,7 +88,9 @@ export function TryOnStudio({
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   /** The last price the server gave, and the choices it was for. */
-  const [quoted, setQuoted] = useState({ key: "", total: 0 });
+  const [quoted, setQuoted] = useState({ key: "", total: 0, date: "" });
+  /** What each customisation costs on the chosen piece, whether or not it is selected. */
+  const [fees, setFees] = useState({ key: "", stitching: 0, colour: 0 });
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   /** Moves on whenever the inputs change, so a late answer is thrown away. */
@@ -146,12 +151,29 @@ export function TryOnStudio({
   useEffect(() => {
     let current = true;
     quoteProduct({ slug: item.slug, sku, stitching, customColour: Boolean(custom) })
-      .then((q) => current && q.ok && setQuoted({ key: [item.slug, sku, stitching, Boolean(custom)].join("|"), total: q.quote.totalPaise }))
+      .then((q) => current && q.ok && setQuoted({ key: [item.slug, sku, stitching, Boolean(custom)].join("|"), total: q.quote.totalPaise, date: q.delivery.label }))
       .catch(() => {});
     return () => {
       current = false;
     };
   }, [item.slug, sku, stitching, custom]);
+
+  // Each charge is shown before it is chosen, so the shopper sees what ticking or picking adds.
+  const offersStitching = Boolean(item.stitching);
+  const offersColour = Boolean(item.customColours);
+  useEffect(() => {
+    if (!offersStitching && !offersColour) return;
+    let current = true;
+    quoteProduct({ slug: item.slug, sku, stitching: offersStitching, customColour: offersColour })
+      .then((q) => current && q.ok && setFees({ key: `${item.slug}|${sku}`, stitching: q.quote.stitchingPaise, colour: q.quote.customColourPaise }))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [item.slug, sku, offersStitching, offersColour]);
+  const feesReady = fees.key === `${item.slug}|${sku}`;
+  const stitchingNote = feesReady ? t("stitching.fee", { fee: formatInr(fees.stitching), days: days.stitching }) : "";
+  const colourNote = feesReady ? t("custom.fee", { fee: formatInr(fees.colour), days: days.customColour }) : "";
 
   function change(next: Partial<typeof options>) {
     // Only the saree and its colour are drawn; stitching choices leave the preview alone.
@@ -326,21 +348,44 @@ export function TryOnStudio({
               </select>
             </label>
           ) : null}
-          {item.customColours ? (
-            <label className="type-label flex flex-col gap-1 font-medium">
-              {t("custom")}
-              <select value={custom} onChange={(e) => change({ custom: e.target.value })} className={selectClass}>
-                <option value="">{t("custom.none")}</option>
-                {isShade(custom) ? <option value={custom}>{custom}</option> : null}
-                {item.customColours.filter((c) => c !== variant.colour).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
         </div>
+
+        {item.customColours ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="type-label font-medium">{t("custom")}</legend>
+            <p className="type-label text-muted">{colourNote ? `${colourNote} ${t("custom.made")}` : t("custom.made")}</p>
+            <div role="radiogroup" aria-label={t("custom")} className="flex flex-wrap gap-3">
+              {[
+                { value: "", label: t("custom.none"), swatch: item.picture?.url },
+                ...(isShade(custom) ? [{ value: custom, label: custom, swatch: undefined }] : []),
+                ...item.customColours.filter((c) => c !== variant.colour).map((c) => ({ value: c, label: c, swatch: item.swatches[c] })),
+              ].map((o) => (
+                <button
+                  key={o.value || "none"}
+                  type="button"
+                  role="radio"
+                  aria-checked={custom === o.value}
+                  onClick={() => change({ custom: o.value })}
+                  className="flex w-20 flex-col items-center gap-1 rounded-control p-1 text-center focus-visible:outline-2 focus-visible:outline-peacock"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={isShade(o.value) ? { backgroundColor: o.value } : undefined}
+                    className={cn("relative grid size-12 place-items-center overflow-hidden rounded-full border-2 bg-sage", custom === o.value ? "border-peacock ring-2 ring-peacock ring-offset-2" : "border-taupe")}
+                  >
+                    {o.swatch ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a small catalogue picture
+                      <img src={o.swatch} alt="" className="size-full object-cover" />
+                    ) : !isShade(o.value) ? (
+                      <span className="type-label font-semibold text-ink">{o.label.slice(0, 1)}</span>
+                    ) : null}
+                  </span>
+                  <span className="type-label text-ink">{o.label}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
 
         {item.stitching ? (
           <fieldset className="flex flex-col gap-3 rounded-panel border border-sage p-4">
@@ -348,6 +393,7 @@ export function TryOnStudio({
               <input type="checkbox" checked={stitching} onChange={(e) => change({ stitching: e.target.checked })} className="size-5 accent-peacock" />
               {t("stitching.label")}
             </label>
+            {stitchingNote ? <p className="type-label font-medium text-ink">{stitchingNote}</p> : null}
             <p className="type-label text-muted">{t("stitching.note")}</p>
             {stitching ? (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -379,6 +425,7 @@ export function TryOnStudio({
               <input type="checkbox" checked={agreed} onChange={(e) => void consent(e.target.checked)} className="mt-1 size-5 shrink-0 accent-peacock" />
               {t("consent")}
             </label>
+            <p className="type-label text-muted">{t("consent.saved")}</p>
             <label className={cn("type-label flex flex-col gap-2 rounded-panel border border-dashed border-field-border p-4 font-medium", !agreed && "opacity-60")}>
               {photo ? t("photo.replace") : t("photo.choose")}
               <input type="file" accept={TYPES.join(",")} disabled={!agreed} onChange={(e) => void pick(e)} className="min-h-11" />
@@ -421,6 +468,12 @@ export function TryOnStudio({
           </div>
         ) : null}
 
+        {quoted.key === priceKey && quoted.date ? (
+          <p className="type-label text-ink">
+            {t("delivery", { date: quoted.date })}
+            {stitching || custom ? ` ${t("delivery.extra", { days: (stitching ? days.stitching : 0) + (custom ? days.customColour : 0) })}` : ""}
+          </p>
+        ) : null}
         <Button variant={result ? "primary" : "secondary"} onClick={add} pending={adding} disabled={total === null} className="w-full">
           {total === null ? t("add") : `${t("add")} · ${formatInr(total)}`}
         </Button>

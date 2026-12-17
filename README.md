@@ -14,7 +14,7 @@ Built with Claude Code for Evaluation 1 of the LEAP AI Residency.
 | --- | --- |
 | Discovery | Search and filter by weave, region, fabric and price. Browse collections, weaver profiles, stories and lookbooks. |
 | Product details | Inspect images, read reviews and select available options such as blouse stitching or custom colour. |
-| Shopping | Save favourites, manage a bag, apply offers and complete simulated checkout. |
+| Shopping | Save favourites, manage a bag, add blouse stitching with measurements or a custom colour in the customisation studio, apply offers and complete simulated checkout. At checkout, "Use my location" fills the delivery city, state and PIN code for you to edit. |
 | Account | Manage addresses, measurements, preferences, security, membership and loyalty points. |
 | After purchase | View invoices, track orders, request cancellations, returns or exchanges, write reviews and raise support tickets. |
 
@@ -22,9 +22,13 @@ Built with Claude Code for Evaluation 1 of the LEAP AI Residency.
 
 - **Personal stylist** — Signed-in shoppers can describe an occasion or supply an inspiration or wardrobe photo. The server applies the budget and uses catalogue prices.
 - **Virtual try-on** — Signed-in adults can consent to preview eligible products on their own photo. The daily limit is five previews.
-- **Customer support and reviews** — AI chat helps shoppers with questions. Product pages can summarise customer reviews. Stylist and support chat share a daily allowance of 20 messages per shopper.
+- **AI colour preview** — In the customisation studio, a signed-in shopper who has chosen a custom colour can ask for an AI picture of the piece in that colour. It is labelled as AI-generated and may not be accurate. It uses the product's own catalogue photo and is never saved.
+- **Image search, customer support and reviews** — Shoppers can search by picture and ask the AI chat for help. Product pages can summarise customer reviews, labelled as AI-generated.
+- **AI weave story** — Each product page shows a short story of about 50 words about its weave and state, labelled as AI-generated. Everyone can read it, guests included. Stories are written ahead of time and saved (see [Populate a new development database](#3-populate-a-new-development-database)), so visiting a page never calls the AI.
 
-The application does not persist stylist conversations, stylist photos, try-on photos or generated previews. See the [AI governance and privacy requirements](product/PRD-09-AI-Governance-Guardrails-Data-Privacy.md) for scope and safeguards.
+Stylist, support chat, image search and AI colour previews share a daily allowance of 20 per shopper. Try-on has its own allowance of five. All AI features need sign-in and the shopper's saved AI choice in My Account, Preferences, except the weave story and review summary, which are public.
+
+The application does not persist stylist conversations, stylist photos, try-on photos or generated previews. The only saved AI text is the public weave stories and review summaries. See the [AI governance and privacy requirements](product/PRD-09-AI-Governance-Guardrails-Data-Privacy.md) for scope and safeguards.
 
 ### Staff and artisan workspaces
 
@@ -59,7 +63,7 @@ Copy [.env.example](.env.example) to `.env` if it does not already exist. Keep c
 | `AUTH_SECRET`, `TIMER_SECRET` | Separate random secrets for login sessions and scheduled requests |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` | First administrator. Leave the password blank for local setup to generate one in `.env`. |
 | `SEED_SHOPPER_*`, `SEED_OUTBOX_*` | Demo shopper and simulated mail outbox credentials where needed |
-| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Server-side key for AI features. Try-on requires billing. The image model override is optional. |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Server-side key for AI features. Try-on and colour previews generate pictures and require billing. The image model override is optional. |
 
 ### 2. Install and initialise
 
@@ -95,7 +99,10 @@ npm run import:heroes
 npm run seed:content
 npm run seed:editorial
 npm run seed:offers
+npm run weave-stories
 ```
+
+`npm run weave-stories` needs `GEMINI_API_KEY`. It writes an AI weave story for every weave and state that has none, never changes a saved story, and can be run again after adding products with a new weave or state. Without it, product pages simply show no story. `npm run seed:content` adds only strings and settings that are missing, so run it again after an update to pick up new ones.
 
 ### 4. Run the application
 
@@ -105,11 +112,14 @@ Open the [storefront](http://localhost:3000) or [staff workspace](http://localho
 
 ## Demo walkthrough
 
-1. Sign in as a shopper and open the [stylist](http://localhost:3000/stylist). Try “Suggest a handloom saree under ₹8,000 for a daytime wedding.”
-2. Open a recommendation and inspect its weave, maker and price. Without Gemini, start from the [catalogue](http://localhost:3000/products).
-3. Choose available options, add the item to the bag and complete simulated checkout.
-4. Open [My orders](http://localhost:3000/account/orders) to check the invoice and tracking history.
-5. In a separate browser profile, sign in with the appropriate staff role and locate the same order in Support or its invoice in Finance.
+1. Open the [catalogue](http://localhost:3000/products) and filter to the Kanjeevaram weave. Open a saree and read its weave story, craft passport and maker.
+2. Choose **Customise in studio**. Pick a custom colour and ask for an AI preview. Then add blouse stitching: it asks for measurements and adds the charge (₹799 for sarees up to ₹7,990, otherwise 10% of the price).
+3. Add the piece to the bag, check out, and use "Use my location" on the delivery address. Complete the simulated payment.
+4. Open [My orders](http://localhost:3000/account/orders) to see the invoice, the tracking history and the measurements saved on the order.
+5. Sign in to the [staff workspace](http://localhost:3000/internal) with the Catalogue role, add a product, and find it in the store. Then locate the order in Support or its invoice in Finance.
+6. Optional, with Gemini: open the [stylist](http://localhost:3000/stylist) and try “Suggest a handloom saree under ₹8,000 for a daytime wedding.”
+
+Orders without customisation are packed 10 minutes after confirmation and then move on automatically, one step a minute, while `npm run timer` runs. For a short demo, show orders already placed earlier at different stages and place one live order to show the wait begin.
 
 ## Testing
 
@@ -131,6 +141,8 @@ If port 3100 is occupied, set `E2E_PORT`. For timeouts against a remote developm
 
 Configure separate hosting secrets and the deployed `APP_URL`. Keep `APP_ENV=development` local. Apply migrations to the target database, initialise roles, provision media and content, then run `npm run build` and `npm start` on the Node.js host.
 
+After the first deploy, run `npm run seed:content` and `npm run weave-stories` against the production database. The weave stories need `GEMINI_API_KEY` in that shell. A menu row for the dropped "Our story" page (`/our-story`) from an earlier seed, if present, should be deleted from `nav_item`.
+
 Configure Supabase Cron or another scheduler to send an authenticated `POST` to `/api/timer` every minute with `Authorization: Bearer <TIMER_SECRET>`. Store the secret in the scheduler's secret store. Verify that due orders advance. For planned downtime, `MAINTENANCE_MODE=on` returns HTTP 503.
 
 ## Project documentation
@@ -150,7 +162,13 @@ The application uses Next.js 16 App Router, React 19, TypeScript and Tailwind CS
 
 ### Scope and decisions
 
-Use the [decision log](decisions.md) and product requirements when they differ from the original brief or plan. Blouse stitching costs the higher of ₹799 and 10% of the saree price. Cancellations and returns apply to a whole order line. Categories and collections go live on creation.
+The [decision log](decisions.md) and the product requirements override the original brief and plan where they differ:
 
-This evaluation targets desktop browsers. Weavers and Stories cover the brand narrative. AI-generated weave stories are outside the current implementation.
+- **Blouse stitching** costs the higher of ₹799 and 10% of the saree price, not a flat ₹799. Custom colour adds 25% and 15 days. Both fees are worked out on the price before discounts.
+- **One "admin" is replaced by staff roles.** Every staff page and action needs the matching role, checked on the server, and there is one Access Administrator.
+- **Delivery is automatic.** Staff do not update delivery by hand. Orders pack, ship and deliver on a timer; customised orders start once the weaver or manager marks the work ready.
+- **Ready pieces never sell out.** There are no stock counts or sold-out states, and weavers have unlimited capacity.
+- **Cancellations and returns** apply to a whole order line. Categories and collections go live on creation.
+- **"Our story" is not built.** The weaver and story pages cover the brand narrative.
+- **Later, not in this release:** the Business Owner's production-stage and delivery-performance reports are "Coming soon" placeholders, and mobile and tablet layouts are out of scope. This evaluation targets desktop browsers.
 

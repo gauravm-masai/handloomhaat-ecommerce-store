@@ -44,6 +44,8 @@ export type TryOnItem = {
   variants: DetailVariant[];
   stitching: StitchingOptions | null;
   customColours: string[] | null;
+  /** A picture of each custom colour, by name, where staff have added one. */
+  swatches: Record<string, string>;
 };
 
 type Eligible = { item: TryOnItem; productType: string | null; garmentKeys: Map<string, string> };
@@ -74,6 +76,10 @@ async function findEligible(customerId: string, slug: string): Promise<Eligible 
       return [v.sku, picture?.url ?? mediaUrl(designatedKey)] as const;
     }),
   );
+  const terms = product.customColours?.length
+    ? await getDb().taxonomyTerm.findMany({ where: { kind: "COLOUR", name: { in: product.customColours } }, select: { name: true, media: { select: { objectKey: true } } } })
+    : [];
+  const swatches = Object.fromEntries(terms.flatMap((t) => (t.media ? [[t.name, mediaUrl(t.media.objectKey)] as const] : [])));
   return {
     productType: row.productType,
     garmentKeys,
@@ -86,6 +92,7 @@ async function findEligible(customerId: string, slug: string): Promise<Eligible 
       variants: product.variants,
       stitching: product.stitching,
       customColours: product.customColours,
+      swatches,
     },
   };
 }
@@ -95,6 +102,18 @@ export async function getTryOnItem(customerId: string, slug: string): Promise<Tr
 }
 
 export type TryOnChoice = { slug: string; name: string; picture: Picture | null };
+
+export type TryOnPiece = { slug: string; name: string; meta: string; picture: Picture | null };
+
+/** Every piece switched on for try-on that this visitor may see, for the page that lists them. */
+export async function listAllTryOn(customerId: string | null): Promise<TryOnPiece[]> {
+  const rows = await getDb().product.findMany({
+    where: { ...productsFor(customerId ? await isMember(customerId) : false), tryOnAllowed: true, images: { some: { isTryOn: true } }, variants: { some: { active: true } } },
+    orderBy: { code: "asc" },
+    select: { slug: true, name: true, weave: true, state: true, images: { where: { isTryOn: true }, take: 1, select: { baseKey: true, kinds: true, altText: true } } },
+  });
+  return rows.map((r) => ({ slug: r.slug, name: r.name, meta: [r.weave, r.state].filter(Boolean).join(" · "), picture: toPicture(r.images[0], "gallery") }));
+}
 
 /** A few other pieces the same photo can be used with, same weave first. */
 export async function listChoices(customerId: string, current: TryOnItem, count = 5): Promise<TryOnChoice[]> {

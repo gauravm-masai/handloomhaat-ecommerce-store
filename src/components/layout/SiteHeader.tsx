@@ -25,6 +25,7 @@ export async function SiteHeader() {
   // A guest has no bag, so the count is zero and no badge shows.
   const bagCount = customerId ? await getBagCount(customerId) : 0;
   const stylist = strings.link("header.stylist");
+  const tryOn = strings.link("header.tryon");
   const savedCount = customerId ? (await getSaved(customerId)).count : 0;
   const utilities = UTILITIES.filter((u) => isBuilt(strings.link(u.key).href));
   return (
@@ -39,6 +40,11 @@ export async function SiteHeader() {
           phoneLinks={utilities.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
         />
         <div className="flex items-center gap-[1vw]">
+          {tryOn.href !== "#" ? (
+            <Link href={tryOn.href} className="whitespace-nowrap text-[clamp(0.75rem,1vw,1rem)] font-semibold text-peacock no-underline transition-colors hover:text-madder max-xl:hidden">
+              {tryOn.label}
+            </Link>
+          ) : null}
           {isBuilt(stylist.href) ? (
             <Link href={stylist.href} className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-[3px] bg-peacock px-[13px] py-2.5 text-[clamp(0.75rem,1vw,1rem)] font-semibold text-ivory no-underline transition-colors hover:bg-madder max-xl:hidden">
               <Icon name="sparkle" width={20} height={20} />

@@ -39,7 +39,7 @@ test("asks, keeps the conversation across pages, and adds a pick to the bag", as
   await page.getByLabel("Message the stylist").fill("Something festive under 5000");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("log").getByText("Here is one to start with.")).toBeVisible();
-  await expect(page.getByText("19 messages left today")).toBeVisible();
+  await expect(page.getByText("19 of 20 messages left today")).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove Under ₹5,000" })).toBeVisible();
 
   // To the product and back: the conversation is still in the tab.

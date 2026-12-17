@@ -9,7 +9,7 @@ test.afterAll(async () => {
 test("the account shell shows every section and marks the current one", async ({ page }) => {
   made.push(await registerShopper(page));
   const nav = page.getByRole("navigation", { name: "Account sections" });
-  for (const name of ["Overview", "My orders", "Returns & refunds", "Wishlist", "Membership", "Profile", "Addresses", "Measurements", "Preferences", "Password & security", "Help & tickets"]) {
+  for (const name of ["Overview", "My orders", "Returns & exchanges", "Wishlist", "Membership", "Profile", "Addresses", "Measurements", "Preferences", "Password & security", "Help & tickets"]) {
     await expect(nav.getByRole("link", { name })).toBeVisible();
   }
   await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
@@ -53,7 +53,7 @@ test("addresses: add, a second one, change the default, remove", async ({ page }
   await page.getByRole("link", { name: "+ Add address" }).click();
   await fill("Meera Rao", "5 Hill View", "Mumbai");
   await page.getByRole("button", { name: "Save address" }).click();
-  await expect(page.getByText("Address 2")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meera Rao" })).toBeVisible();
 
   await page.getByRole("button", { name: "Make default" }).click();
   await expect(page.getByText("Default address updated.")).toBeVisible();
@@ -102,7 +102,7 @@ test("preferences: each choice saves on its own and can be withdrawn", async ({ 
   made.push(await registerShopper(page));
   await page.goto("/account/preferences");
   const marketing = page.getByLabel("Email me optional offers");
-  const ai = page.getByLabel("Allow personalised AI styling");
+  const ai = page.getByLabel("Allow AI features");
   const tryOn = page.getByLabel("Allow photo processing for virtual try-on");
   await expect(marketing).not.toBeChecked();
   await expect(ai).not.toBeChecked();
@@ -124,4 +124,46 @@ test("preferences: each choice saves on its own and can be withdrawn", async ({ 
   await page.reload();
   await expect(ai).not.toBeChecked();
   await expect(marketing).toBeChecked();
+});
+
+test("Use my location fills city, state and PIN code for the shopper to edit, and a failure leaves the form alone", async ({ page, context }) => {
+  made.push(await registerShopper(page));
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 18.5204, longitude: 73.8567 });
+  // A fake answer: the real lookup is tested elsewhere and sends a location to an outside service.
+  let calls = 0;
+  await page.route("**/api/location", (route) => {
+    calls += 1;
+    return calls === 1
+      ? route.fulfill({ json: { kind: "found", place: { city: "Pune", state: "Maharashtra", pincode: "411001" } } })
+      : route.fulfill({ status: 503, json: { kind: "unavailable" } });
+  });
+  await page.goto("/account/addresses");
+  await page.getByRole("link", { name: "+ Add address" }).click();
+  await page.getByLabel("Full name").fill("Asha Rao");
+  await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(page.getByText("Filled in your city, state and PIN code.")).toBeVisible();
+  await expect(page.getByLabel("City")).toHaveValue("Pune");
+  await expect(page.getByLabel("State")).toHaveValue("Maharashtra");
+  await expect(page.getByLabel("PIN code")).toHaveValue("411001");
+  // Editable, and what was typed elsewhere stays.
+  await page.getByLabel("City").fill("Pimpri");
+  await expect(page.getByLabel("Full name")).toHaveValue("Asha Rao");
+
+  // A failed lookup says so and changes nothing.
+  await page.getByLabel("PIN code").fill("411002");
+  await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "could not be found" })).toBeVisible();
+  await expect(page.getByLabel("PIN code")).toHaveValue("411002");
+});
+
+test("a refused location permission leaves manual entry working", async ({ page, context }) => {
+  made.push(await registerShopper(page));
+  await context.clearPermissions();
+  await page.goto("/account/addresses");
+  await page.getByRole("link", { name: "+ Add address" }).click();
+  await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /permission was refused|could not be found/ })).toBeVisible();
+  await page.getByLabel("City").fill("Pune");
+  await expect(page.getByLabel("City")).toHaveValue("Pune");
 });

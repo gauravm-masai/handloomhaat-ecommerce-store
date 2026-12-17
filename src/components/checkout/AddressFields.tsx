@@ -4,6 +4,7 @@ import { Field } from "@/components/ui/Field";
 import { STATES, type AddressData } from "@/modules/checkout/contracts";
 import { cn } from "@/lib/cn";
 import type { Translate } from "@/lib/translate";
+import { LocateButton } from "./LocateButton";
 
 export type AddressDraft = Record<keyof AddressData, string>;
 export const EMPTY_ADDRESS: AddressDraft = { recipientName: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "" };
@@ -27,6 +28,7 @@ export function AddressFields({
   const stateError = err("state");
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {prefix === "address" ? <LocateButton value={value} onChange={onChange} t={t} /> : null}
       <Field id={`${prefix}-name`} label={t("f.name")} autoComplete="name" value={value.recipientName} onChange={set("recipientName")} error={err("recipientName")} className="sm:col-span-2" />
       <Field id={`${prefix}-phone`} label={t("f.phone")} help={t("f.phone.help")} type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" value={value.phone} onChange={(e) => onChange({ ...value, phone: e.target.value.replace(/\D/g, "") })} error={err("phone")} className="sm:col-span-2" />
       <Field id={`${prefix}-line1`} label={t("f.line1")} autoComplete="address-line1" value={value.line1} onChange={set("line1")} error={err("line1")} className="sm:col-span-2" />

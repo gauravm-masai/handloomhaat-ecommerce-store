@@ -77,6 +77,7 @@ export function ImageSearchProvider({
   const [aiAllowed, setAiAllowed] = useState(aiConsent);
   const [photo, setPhoto] = useState<{ blob: Blob; key: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [left, setLeft] = useState(allowance?.left ?? 0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -174,6 +175,8 @@ export function ImageSearchProvider({
     }
   }
 
+  /** Both choices are needed before a picture can be chosen or sent. */
+  const ready = agreed && aiAllowed;
   const here = params.toString();
   const login = `/login?${new URLSearchParams({ next: here ? `/products?${here}` : "/products" })}`;
 
@@ -205,6 +208,7 @@ export function ImageSearchProvider({
           ) : (
             <div className="mt-3 flex flex-col gap-4">
               <p className="type-label text-muted">{t("image.left", { left, limit: allowance?.limit ?? 0 })}</p>
+              <p className="type-label text-muted">{t("image.reset")}</p>
               <p className="type-body">{t("image.body")}</p>
               <p className="type-label text-muted">{t("image.privacy")}</p>
               <label className="type-body flex items-start gap-2">
@@ -227,10 +231,26 @@ export function ImageSearchProvider({
                 />
                 <span>{t("image.consent")}</span>
               </label>
-              <label className="type-label flex flex-col gap-2 rounded-panel bg-sage p-4 font-medium">
-                {t("image.file")}
-                <input type="file" accept={TYPES.join(",")} disabled={!agreed || !aiAllowed} onChange={(e) => void choose(e.target.files?.[0])} className="type-label" />
-              </label>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (ready) setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  if (ready) void choose(e.dataTransfer.files?.[0]);
+                }}
+                className={`type-label flex flex-col gap-2 rounded-panel border-2 border-dashed p-4 font-medium ${dragging ? "border-peacock bg-parchment" : "border-field-border bg-sage"} ${ready ? "" : "opacity-70"}`}
+              >
+                <label htmlFor="image-search-file">{t("image.drop")}</label>
+                <input id="image-search-file" type="file" accept={TYPES.join(",")} disabled={!ready} aria-describedby="image-search-file-help" onChange={(e) => void choose(e.target.files?.[0])} className="type-label" />
+                <p className="font-normal text-muted">{t("image.file")}</p>
+                <p id="image-search-file-help" className="font-normal text-muted">
+                  {ready ? "" : t("image.file.locked")}
+                </p>
+              </div>
               {photo ? (
                 // A picture held only in this tab, so there is nothing for an image service to fetch.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -241,7 +261,7 @@ export function ImageSearchProvider({
                   {error}
                 </p>
               ) : null}
-              <Button onClick={find} disabled={!photo || !agreed || !aiAllowed} pending={busy} pendingLabel={t("image.finding")}>
+              <Button onClick={find} disabled={!photo || !ready} pending={busy} pendingLabel={t("image.finding")}>
                 {t("image.find")}
               </Button>
             </div>
