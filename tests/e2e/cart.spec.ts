@@ -67,3 +67,36 @@ test("the header bag link opens the bag", async ({ page }) => {
   await page.getByRole("link", { name: /^Bag/ }).click();
   await expect(page).toHaveURL(/\/cart$/);
 });
+
+test("Remove can be undone, and the wireframe's sections are on the page", async ({ page }) => {
+  await page.goto(ARUNA);
+  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await expect(page.getByText("Added to your bag.")).toBeVisible();
+  await page.goto("/cart");
+
+  await expect(page.getByText("Products (1)")).toBeVisible();
+  await expect(page.getByText("Offers and loyalty points are applied at checkout.")).toBeVisible();
+  await expect(page.getByText("Need help with your bag?")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Saved for later/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You may also like" })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Remove Aruna/ }).click();
+  await expect(page.getByRole("heading", { name: "Your bag is empty" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("link", { name: "Aruna Kanjeevaram Saree" }).first()).toBeVisible();
+});
+
+test("Save for later moves a line under the bag, and Move to bag brings it back", async ({ page }) => {
+  await page.goto(ARUNA);
+  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await expect(page.getByText("Added to your bag.")).toBeVisible();
+  await page.goto("/cart");
+
+  await page.getByRole("button", { name: /^Save Aruna.* for later/ }).click();
+  await expect(page.getByRole("heading", { name: "Your bag is empty" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Saved for later (1)" })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Move Aruna.* to your bag/ }).click();
+  await expect(page.getByRole("heading", { name: "Saved for later (0)" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Quantity" })).toBeVisible();
+});

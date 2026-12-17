@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { coverFirst } from "@/modules/catalog/cover";
 import { productsFor } from "@/modules/catalog/visibility";
 import { MAX_QUANTITY, configKey, lineConfigSchema, priceLine, stitchingStillOffered, stitchingSummary, type LineConfig } from "@/modules/cart/config";
-import { inBagTransaction, validate } from "@/modules/cart/service";
+import { bagIsCurrent, inBagTransaction, validate } from "@/modules/cart/service";
 import { weaverHref } from "@/modules/content/links";
 import { isMember } from "@/modules/loyalty/membership";
 import { getPolicy } from "@/modules/pricing/policy";
@@ -264,9 +264,10 @@ export async function moveToBag(customerId: string, input: { id: string; sku: st
 }
 
 /** Bag to wishlist in one transaction, keeping the size, choices and quantity. */
-export async function moveToWishlist(customerId: string, lineId: string): Promise<{ ok: true } | { ok: false; reason: "limit" | "not_found" }> {
+export async function moveToWishlist(customerId: string, lineId: string, expected?: number): Promise<{ ok: true } | { ok: false; reason: "limit" | "not_found" | "stale" }> {
   const policy = await getPolicy();
   return inBagTransaction(customerId, async (tx) => {
+    if (!(await bagIsCurrent(tx, customerId, expected))) return { ok: false, reason: "stale" } as const;
     const line = await tx.cartLine.findFirst({ where: { id: lineId, customerId }, include: { variant: true } });
     if (!line) return { ok: false, reason: "not_found" } as const;
     const parsed = lineConfigSchema.safeParse(line.configSnapshot);

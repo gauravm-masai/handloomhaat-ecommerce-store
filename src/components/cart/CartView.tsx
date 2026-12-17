@@ -2,14 +2,17 @@
 
 import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
-import { changeQuantity, removeFromBag, type CartActionResult } from "@/modules/cart/actions";
+import { acceptNewPrices, changeQuantity, removeFromBag, undoBagChange, type CartActionResult } from "@/modules/cart/actions";
 import type { CartView as Cart, CartLineView } from "@/modules/cart/service";
+import type { PricingPolicy } from "@/modules/pricing/quote";
 import { moveBagLineToWishlist } from "@/modules/wishlist/actions";
+import { EditDialog } from "./EditDialog";
 
 /**
  * The bag. Every price and date here arrived from the server; this component only
@@ -20,55 +23,144 @@ export function CartView({
   copy,
   max,
   shopHref,
+  policy,
 }: {
   cart: Cart;
+  policy: PricingPolicy;
   /** The page's strings, as one flat object. */
   copy: Record<string, string>;
   max: number;
   shopHref: string;
 }) {
   const t = useMemo(() => makeTranslate(copy), [copy]);
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [movedToWishlist, setMovedToWishlist] = useState(false);
+  /** The last removal or save-for-later, kept until the next change so Undo can put it back. */
+  const [undo, setUndo] = useState<{ line: CartLineView; fromSaved: boolean } | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  function run(lineId: string, action: () => Promise<CartActionResult | Awaited<ReturnType<typeof moveBagLineToWishlist>>>, done: string, removed = false) {
+  /** Re-read the bag from the server: another tab or the catalogue may have changed it. */
+  const reconcile = useCallback(() => router.refresh(), [router]);
+
+  // Come back to this tab, or the connection returns: fetch the real bag again, at most every few seconds.
+  // An open Edit dialog keeps what was typed; only the bag behind it is refreshed.
+  const last = useRef(0);
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "hidden" || Date.now() - last.current < 5000) return;
+      last.current = Date.now();
+      reconcile();
+    };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [reconcile]);
+
+  /** The bag moved on since this screen was drawn: say so, show the real bag, change nothing. */
+  function stale() {
+    setUndo(null);
+    setMessage("");
+    setError(t("stale"));
+    reconcile();
+  }
+
+  function run(
+    lineId: string,
+    action: () => Promise<CartActionResult | Awaited<ReturnType<typeof moveBagLineToWishlist>>>,
+    done: string,
+    removed?: { line: CartLineView; fromSaved: boolean },
+  ) {
     setBusyId(lineId);
     setError("");
     setMessage("");
     setMovedToWishlist(false);
+    setUndo(null);
     start(async () => {
-      const result = await action();
+      let result: Awaited<ReturnType<typeof action>>;
+      try {
+        result = await action();
+      } catch {
+        // Offline or the server did not answer: the bag on screen is unchanged, so say so and let them retry.
+        setBusyId(null);
+        setError(t("error.update"));
+        return;
+      }
       setBusyId(null);
       if (result.ok) {
         setMessage(done);
+        if (removed) setUndo(removed);
         // The removed line's button is gone, so focus would be lost; the title is the next stop.
         if (removed) heading.current?.focus();
-      } else if (result.reason === "limit") setError(t("qty.max", { max }));
+      } else if (result.reason === "stale") stale();
+      else if (result.reason === "signin") router.push("/login?next=/cart");
+      else if (result.reason === "limit") setError(t("qty.max", { max }));
       else if (result.reason === "not_found") setError(t("error.gone"));
       else setError(t("error.update"));
     });
   }
 
   const setQty = (line: CartLineView, quantity: number) =>
-    run(line.id, () => changeQuantity({ lineId: line.id, quantity }), t("updated"));
+    run(line.id, () => changeQuantity({ lineId: line.id, quantity, expectedVersion: cart.version }), t("updated"));
   const remove = (line: CartLineView) =>
-    run(line.id, () => removeFromBag({ lineId: line.id }), t("removed", { name: line.name }), true);
+    run(line.id, () => removeFromBag({ lineId: line.id, expectedVersion: cart.version }), t("removed", { name: line.name }), { line, fromSaved: false });
 
   const save = (line: CartLineView) =>
     run(
       line.id,
       async () => {
-        const result = await moveBagLineToWishlist({ lineId: line.id });
+        const result = await moveBagLineToWishlist({ lineId: line.id, expectedVersion: cart.version });
         if (result.ok) setMovedToWishlist(true);
         return result;
       },
-      t("moved", { name: line.name }),
-      true,
+      t("saved.status", { name: line.name }),
+      { line, fromSaved: true },
     );
+
+  function undoLast() {
+    if (!undo) return;
+    const { line, fromSaved } = undo;
+    setError("");
+    setMessage("");
+    setUndo(null);
+    setMovedToWishlist(false);
+    start(async () => {
+      try {
+        const result = await undoBagChange({ ...line.snapshot, fromSaved, expectedVersion: cart.version });
+        if (result.ok) setMessage(t("undo.done", { name: line.name }));
+        else if (result.reason === "stale") stale();
+        else setError(result.reason === "limit" ? t("qty.max", { max }) : result.reason === "unavailable" ? t("error.gone") : t("error.update"));
+      } catch {
+        setError(t("error.update"));
+      }
+    });
+  }
+
+  function acceptPrices() {
+    setError("");
+    setMessage("");
+    start(async () => {
+      try {
+        const result = await acceptNewPrices({ expectedVersion: cart.version });
+        if (result.ok) setMessage(t("review.done"));
+        else if (result.reason === "stale") stale();
+        else setError(t("error.update"));
+      } catch {
+        setError(t("error.update"));
+      }
+    });
+  }
+
+  const editLine = cart.lines.find((l) => l.id === editing) ?? null;
 
   return (
     <>
@@ -84,10 +176,27 @@ export function CartView({
             {t("moved.view")}
           </Link>
         ) : null}
+        {undo ? (
+          <button type="button" onClick={undoLast} className="ml-3 min-h-11 font-semibold text-peacock underline underline-offset-4">
+            {t("undo")}
+          </button>
+        ) : null}
       </div>
       <div role="alert" className="type-body mt-2 font-medium text-error empty:hidden">
         {error}
       </div>
+
+      {cart.needsReview ? (
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-madder bg-parchment p-4">
+          <div>
+            <p className="type-body font-semibold text-madder">{t("review.heading")}</p>
+            <p className="type-label mt-1">{t("review.body")}</p>
+          </div>
+          <Button variant="secondary" onClick={acceptPrices} pending={pending && busyId === null}>
+            {t("review.accept")}
+          </Button>
+        </div>
+      ) : null}
 
       {cart.lines.length === 0 ? (
         <div className="mt-8 rounded-panel bg-parchment p-8 text-center">
@@ -99,30 +208,42 @@ export function CartView({
         </div>
       ) : (
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
+          <div>
           <ul className="flex flex-col divide-y divide-sage border-y border-sage">
             {cart.lines.map((line) => (
-              <Line key={line.id} line={line} t={t} max={max} working={pending && busyId === line.id} onQuantity={setQty} onRemove={remove} onSave={save} />
+              <Line key={line.id} line={line} t={t} max={max} working={pending && busyId === line.id} onQuantity={setQty} onRemove={remove} onSave={save} onEdit={(l) => setEditing(l.id)} />
             ))}
           </ul>
+          <details className="type-body mt-4">
+            <summary className="min-h-11 cursor-pointer content-center font-medium text-peacock">{t("help.summary")}</summary>
+            <p className="measure pb-2 pt-1">{t("help.body")}</p>
+            <Link href="/help" className="inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+              {t("help.cta")}
+            </Link>
+          </details>
+          </div>
 
           <aside aria-labelledby="bag-summary" className="rounded-panel bg-parchment p-5 lg:sticky lg:top-24">
             <h2 id="bag-summary" className="type-section text-peacock">
               {t("summary.heading")}
             </h2>
             <dl className="type-body mt-4 flex flex-col gap-2">
-              <Row label={t("summary.items", { n: cart.units })} value={formatInr(cart.subtotalPaise)} />
+              <Row label={t("summary.products", { n: cart.units })} value={formatInr(cart.productsPaise)} />
+              {cart.stitchingPaise > 0 ? <Row label={t("summary.stitching")} value={formatInr(cart.stitchingPaise)} /> : null}
+              {cart.customColourPaise > 0 ? <Row label={t("summary.colour")} value={formatInr(cart.customColourPaise)} /> : null}
               <Row label={t("summary.delivery")} value={t("summary.free")} />
               <Row label={t("summary.total")} value={formatInr(cart.subtotalPaise)} strong />
             </dl>
             <p className="type-label mt-3 text-muted">{t("summary.tax")}</p>
+            <p className="type-label mt-1 text-muted">{t("summary.offers")}</p>
             {cart.deliveryLabel ? <p className="type-label mt-1 text-muted">{t("summary.date", { date: cart.deliveryLabel })}</p> : null}
-            {cart.blocked ? (
+            {cart.blocked || cart.needsReview ? (
               <>
                 <Button disabled aria-describedby="bag-checkout-note" className="mt-5 w-full">
                   {t("checkout")}
                 </Button>
                 <p id="bag-checkout-note" className="type-label mt-2 font-medium text-error">
-                  {t("checkout.blocked")}
+                  {t(cart.blocked ? "checkout.blocked" : "review.note")}
                 </p>
               </>
             ) : (
@@ -139,6 +260,23 @@ export function CartView({
           </aside>
         </div>
       )}
+
+      {editLine ? (
+        <EditDialog
+          key={editLine.id}
+          line={editLine}
+          policy={policy}
+          version={cart.version}
+          t={t}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            setError("");
+            setMessage(t("updated"));
+          }}
+          onStale={reconcile}
+        />
+      ) : null}
     </>
   );
 }
@@ -160,6 +298,7 @@ function Line({
   onQuantity,
   onRemove,
   onSave,
+  onEdit,
 }: {
   line: CartLineView;
   t: ReturnType<typeof makeTranslate>;
@@ -168,6 +307,7 @@ function Line({
   onQuantity: (line: CartLineView, quantity: number) => void;
   onRemove: (line: CartLineView) => void;
   onSave: (line: CartLineView) => void;
+  onEdit: (line: CartLineView) => void;
 }) {
   const step = "grid size-11 place-items-center rounded-control border border-field-border text-ink hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60";
   return (
@@ -179,6 +319,7 @@ function Line({
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
+            {line.origin ? <p className="type-label font-semibold uppercase tracking-wider text-madder">{line.origin}</p> : null}
             <h2 className="type-body font-semibold">
               <Link href={line.href} className="text-ink no-underline hover:underline">
                 {line.name}
@@ -196,12 +337,14 @@ function Line({
         </div>
 
         <ul className="type-label flex flex-col gap-0.5 text-muted">
-          {line.colour ? <li>{t("line.colour", { value: line.colour })}</li> : null}
+          {line.colour || line.fabric ? <li>{[line.fabric, line.colour].filter(Boolean).join(" · ")}</li> : null}
           {line.size ? <li>{t("line.size", { value: line.size })}</li> : null}
           {line.stitching ? <li>{t("line.stitching", { details: line.stitching })}</li> : null}
+          {line.stitchingPaise > 0 ? <li>{t("line.stitchFee", { price: formatInr(line.stitchingPaise) })}</li> : null}
+          {line.customColourPaise > 0 ? <li>{t("line.colourFee", { price: formatInr(line.customColourPaise) })}</li> : null}
+          {line.quantity > 1 || line.stitchingPaise > 0 || line.customColourPaise > 0 ? <li>{t("line.base", { n: line.quantity, price: formatInr(line.basePaise) })}</li> : null}
           {line.customColour ? <li>{t("line.custom", { colour: line.customColour })}</li> : null}
           {line.measured ? <li>{t("line.measured")}</li> : null}
-          <li>{t("line.unit", { price: formatInr(line.unitPaise) })}</li>
           {!line.unavailable ? (
             <li>
               {t("line.delivery", { date: line.deliveryLabel })}
@@ -230,19 +373,25 @@ function Line({
               <span aria-hidden="true">+</span>
             </button>
           </div>
-          {line.editHref && line.madeToOrder ? (
-            <Link href={line.editHref} aria-label={t("line.edit.aria", { name: line.name })} className="type-body inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+          {line.edit ? (
+            <button
+              type="button"
+              disabled={working}
+              aria-label={t("line.edit.aria", { name: line.name })}
+              onClick={() => onEdit(line)}
+              className="type-body min-h-11 font-medium text-peacock underline underline-offset-4 disabled:opacity-60"
+            >
               {t("line.edit")}
-            </Link>
+            </button>
           ) : null}
           <button
             type="button"
             disabled={working}
-            aria-label={t("move.aria", { name: line.name })}
+            aria-label={t("save.aria", { name: line.name })}
             onClick={() => onSave(line)}
             className="type-body min-h-11 font-medium text-peacock underline underline-offset-4 disabled:opacity-60"
           >
-            {t("move")}
+            {t("save")}
           </button>
           <button
             type="button"

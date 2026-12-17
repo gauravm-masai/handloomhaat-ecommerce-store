@@ -27,5 +27,7 @@ export async function addLookToBag(raw: unknown): Promise<{ ok: true } | { ok: f
   if (products.length !== slugs.length || products.some((p) => p.variants.length !== 1)) return { ok: false, reason: "unavailable" };
   const outcome = await addPlainLines(customerId, products.map((p) => ({ variantId: p.variants[0].id, pricePaise: Number(p.variants[0].pricePaise) })));
   if (outcome.ok) revalidatePath("/", "layout");
-  return outcome;
+  // Adding never names a bag version, so it cannot be "stale"; the type just has to say so.
+  if (outcome.ok) return { ok: true };
+  return { ok: false, reason: outcome.reason === "stale" ? "unavailable" : outcome.reason };
 }

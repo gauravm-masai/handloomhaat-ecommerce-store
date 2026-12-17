@@ -6399,5 +6399,221 @@
   {
     "key": "cart.line.measured",
     "text": "Measurements saved"
+  },
+  {
+    "key": "cart.undo",
+    "text": "Undo"
+  },
+  {
+    "key": "cart.undo.done",
+    "text": "{name} is back in your bag."
+  },
+  {
+    "key": "cart.save",
+    "text": "Save for later"
+  },
+  {
+    "key": "cart.save.aria",
+    "text": "Save {name} for later"
+  },
+  {
+    "key": "cart.saved.status",
+    "text": "{name} saved for later."
+  },
+  {
+    "key": "cart.line.base",
+    "text": "{n} × {price} base price"
+  },
+  {
+    "key": "cart.line.stitchFee",
+    "text": "Blouse stitching +{price} per piece"
+  },
+  {
+    "key": "cart.line.colourFee",
+    "text": "Custom colour +{price} per piece"
+  },
+  {
+    "key": "cart.summary.products",
+    "text": "Products ({n})"
+  },
+  {
+    "key": "cart.summary.stitching",
+    "text": "Blouse stitching"
+  },
+  {
+    "key": "cart.summary.colour",
+    "text": "Custom colour"
+  },
+  {
+    "key": "cart.summary.offers",
+    "text": "Offers and loyalty points are applied at checkout."
+  },
+  {
+    "key": "cart.review.heading",
+    "text": "Some prices have changed"
+  },
+  {
+    "key": "cart.review.body",
+    "text": "Check the lines marked below. Checkout opens once you accept the new prices."
+  },
+  {
+    "key": "cart.review.accept",
+    "text": "Accept new prices"
+  },
+  {
+    "key": "cart.review.done",
+    "text": "New prices accepted."
+  },
+  {
+    "key": "cart.review.note",
+    "text": "Accept the new prices to continue."
+  },
+  {
+    "key": "cart.help.summary",
+    "text": "Need help with your bag?"
+  },
+  {
+    "key": "cart.help.body",
+    "text": "Use Edit to change blouse stitching or a custom colour, and the plus and minus buttons to change the quantity. Save for later keeps your choices and takes the piece out of your total. Delivery is free."
+  },
+  {
+    "key": "cart.saved.heading",
+    "text": "Saved for later ({n})"
+  },
+  {
+    "key": "cart.saved.empty",
+    "text": "Pieces you save will appear here."
+  },
+  {
+    "key": "cart.saved.move",
+    "text": "Move to bag"
+  },
+  {
+    "key": "cart.saved.move.aria",
+    "text": "Move {name} to your bag"
+  },
+  {
+    "key": "cart.saved.choose",
+    "text": "Choose options"
+  },
+  {
+    "key": "cart.saved.remove",
+    "text": "Remove"
+  },
+  {
+    "key": "cart.saved.remove.aria",
+    "text": "Remove {name} from saved items"
+  },
+  {
+    "key": "cart.saved.moved",
+    "text": "{name} moved to your bag."
+  },
+  {
+    "key": "cart.saved.removed",
+    "text": "{name} removed from saved items."
+  },
+  {
+    "key": "cart.saved.price",
+    "text": "The price is now {price}. Press Move to bag again to confirm."
+  },
+  {
+    "key": "cart.saved.unavailable",
+    "text": "No longer available as saved."
+  },
+  {
+    "key": "cart.saved.hidden",
+    "text": "This piece is no longer available."
+  },
+  {
+    "key": "cart.saved.all",
+    "text": "View all saved pieces"
+  },
+  {
+    "key": "cart.suggest.heading",
+    "text": "You may also like"
+  },
+  {
+    "key": "cart.suggest.label",
+    "text": "Suggested pieces"
+  },
+  {
+    "key": "cart.line.from",
+    "text": "From"
+  },
+  {
+    "key": "cart.help.cta",
+    "text": "Contact Customer Support"
+  },
+  {
+    "key": "cart.edit.title",
+    "text": "Edit {name}"
+  },
+  {
+    "key": "cart.edit.stitch",
+    "text": "Add blouse stitching"
+  },
+  {
+    "key": "cart.edit.design",
+    "text": "Blouse design"
+  },
+  {
+    "key": "cart.edit.neckline",
+    "text": "Neckline"
+  },
+  {
+    "key": "cart.edit.sleeves",
+    "text": "Sleeves"
+  },
+  {
+    "key": "cart.edit.lining",
+    "text": "Lining"
+  },
+  {
+    "key": "cart.edit.colour",
+    "text": "Custom colour"
+  },
+  {
+    "key": "cart.edit.colour.pick",
+    "text": "Colour"
+  },
+  {
+    "key": "cart.edit.preview",
+    "text": "Line total {total} · Delivery by {date}"
+  },
+  {
+    "key": "cart.edit.save",
+    "text": "Save changes"
+  },
+  {
+    "key": "cart.edit.cancel",
+    "text": "Cancel"
+  },
+  {
+    "key": "cart.edit.close",
+    "text": "Close"
+  },
+  {
+    "key": "cart.edit.needMeasure",
+    "text": "Blouse stitching needs your measurements. Add them in the studio."
+  },
+  {
+    "key": "cart.edit.studio",
+    "text": "Change measurements or use a photo in the studio"
+  },
+  {
+    "key": "cart.edit.stale",
+    "text": "Your bag changed while this was open, so it has been refreshed. Check your choices and save again."
+  },
+  {
+    "key": "cart.edit.error.measure",
+    "text": "These choices need different measurements (for example, sleeves). Open the studio to update them."
+  },
+  {
+    "key": "cart.edit.error",
+    "text": "We could not save your changes. Try again."
+  },
+  {
+    "key": "cart.stale",
+    "text": "Your bag changed in another tab or window, so it has been refreshed. Nothing was changed by your last press."
   }
 ]

@@ -11,7 +11,7 @@ import { moveToBag, moveToWishlist, removeEntry, removeProduct, restoreEntries, 
 const productInput = z.object({ productId: z.uuid() });
 const entryInput = z.object({ id: z.uuid() });
 const moveInput = entryInput.extend({ sku: z.string().max(200).nullable(), expectedPaise: z.number().int().min(0) });
-const lineInput = z.object({ lineId: z.uuid() });
+const lineInput = z.object({ lineId: z.uuid(), expectedVersion: z.number().int().min(0).optional() });
 const restoreInput = z
   .array(
     z.object({
@@ -27,7 +27,7 @@ const restoreInput = z
   .min(1)
   .max(50);
 
-type Refusal = { ok: false; reason: "signin" | "invalid" | "unavailable" | "not_found" | "limit" };
+type Refusal = { ok: false; reason: "signin" | "invalid" | "unavailable" | "not_found" | "limit" | "stale" };
 
 /** The hearts, the counts, the list and the bag all change together. */
 const refresh = () => revalidatePath("/", "layout");
@@ -83,7 +83,7 @@ export async function moveSavedToBag(raw: unknown): Promise<MoveOutcome | Refusa
 export async function moveBagLineToWishlist(raw: unknown): Promise<{ ok: true } | Refusal> {
   const input = await read(lineInput, raw);
   if ("ok" in input) return input;
-  const outcome = await moveToWishlist(input.customerId, input.data.lineId);
+  const outcome = await moveToWishlist(input.customerId, input.data.lineId, input.data.expectedVersion);
   refresh();
   return outcome;
 }

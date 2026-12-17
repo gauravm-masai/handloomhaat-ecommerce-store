@@ -54,7 +54,8 @@ test("stitching asks for measurements, adds the fee, saves them to the bag and c
 
   // Edit reopens the studio with the saved choices; closing leaves the line as it was.
   await page.goto("/cart");
-  await page.getByRole("link", { name: /^Edit choices for/ }).click();
+  await page.getByRole("button", { name: /^Edit choices for/ }).click();
+  await page.getByRole("link", { name: /Change measurements or use a photo in the studio/ }).first().click();
   await expect(page).toHaveURL(/line=/);
   await expect(page.getByLabel(/Add blouse stitching/)).toBeChecked();
   await page.getByRole("link", { name: /Close without saving/ }).click();
@@ -81,3 +82,23 @@ for (const width of [1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("the bag's Edit dialog previews the price, blocks stitching without measurements and Cancel changes nothing", async ({ page }) => {
+  made.push(await registerShopper(page, undefined, STUDIO));
+  await page.goto("/products/nimbu-kota-doria-saree");
+  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await expect(page.getByText("Added to your bag.")).toBeVisible();
+  await page.goto("/cart");
+  await page.getByRole("button", { name: /^Edit choices for/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: /^Edit / })).toBeVisible();
+
+  // Stitching needs measurements, which this plain line does not have: the dialog says so and cannot save.
+  await dialog.getByLabel("Add blouse stitching").check();
+  await expect(dialog.getByText(/needs your measurements/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  await expect(dialog.getByText(/Line total/)).toContainText("Delivery by");
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText(/Blouse stitching:/)).toHaveCount(0);
+});

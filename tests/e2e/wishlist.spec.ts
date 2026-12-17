@@ -51,7 +51,7 @@ test("save, remove with undo, move to the bag and back", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Nothing saved yet" })).toBeVisible();
 
   await page.getByRole("link", { name: "View bag" }).click();
-  await page.getByRole("button", { name: `Move ${NAME} to your wishlist` }).click();
+  await page.getByRole("button", { name: `Save ${NAME} for later` }).click();
   await expect(page.getByRole("heading", { name: "Your bag is empty" })).toBeVisible();
   // On a phone the header heart sits inside the menu, so it is looked for whether or not it shows.
   await expect(page.locator('header a[aria-label="Wishlist, 1 saved"]')).toHaveCount(1);

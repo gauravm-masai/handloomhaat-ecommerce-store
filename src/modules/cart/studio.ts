@@ -5,8 +5,8 @@ import { getDb } from "@/lib/db";
 import { checkMeasurements } from "@/modules/checkout/contracts";
 import { isMember } from "@/modules/loyalty/membership";
 import { getProduct } from "@/modules/storefront/product";
-import { MAX_QUANTITY, NOTE_MAX, configKey, lineConfigSchema, stitchChoiceSchema, type LineConfig } from "./config";
-import { inBagTransaction, validate } from "./service";
+import { MAX_QUANTITY, NOTE_MAX, configKey, lineConfigSchema, stitchChoiceSchema, type LineConfig, type StitchChoice } from "./config";
+import { bagIsCurrent, inBagTransaction, validate } from "./service";
 
 // The customisation studio's save (PRD-01 J08-J09). The browser sends only the
 // shopper's choices; the server re-checks every one against the product, works
@@ -26,10 +26,12 @@ export const studioInput = z.object({
   /** Keep the typed measurements for next time under this name. */
   saveAs: z.string().trim().max(PROFILE_LABEL_MAX).nullable().default(null),
   note: z.string().max(NOTE_MAX).nullable().default(null),
+  /** The bag version the shopper's screen showed. If the bag has moved on, nothing is saved. */
+  expectedVersion: z.number().int().min(0).optional(),
 });
 export type StudioInput = z.infer<typeof studioInput>;
 
-export type StudioFailure = "unavailable" | "invalid" | "limit" | "not_found" | "measurements" | "profile";
+export type StudioFailure = "unavailable" | "invalid" | "limit" | "not_found" | "measurements" | "profile" | "stale";
 export type StudioOutcome = { ok: true; lineId: string } | { ok: false; reason: StudioFailure; errors?: Record<string, string> };
 
 /** A saved profile's values as the text the checker reads: whole quarter-inches back to inches. */
@@ -89,6 +91,7 @@ export async function saveStudioLine(customerId: string, input: StudioInput): Pr
   }
 
   const outcome = await inBagTransaction(customerId, async (tx) => {
+    if (!(await bagIsCurrent(tx, customerId, input.expectedVersion))) return { ok: false, reason: "stale" } as const;
     if (newProfile) {
       const created = await tx.measurementProfile.create({ data: { customerId, label: newProfile.label, measurements: newProfile.quarters } });
       config = { ...config, profile: { id: created.id, version: created.version } };
@@ -136,4 +139,46 @@ export async function saveStudioLine(customerId: string, input: StudioInput): Pr
     return { ok: true, lineId: own.id } as const;
   });
   return outcome;
+}
+
+/**
+ * The Edit dialog on the bag: change blouse choices or the custom colour of one line.
+ * The browser sends only the new choices. Measurements, the note and the saved profile
+ * are read from the line itself, so nothing about them is taken from the browser.
+ * Turning stitching on for a line that has no measurements is refused ("measurements"):
+ * the studio asks for those.
+ */
+export async function editBagLine(
+  customerId: string,
+  input: { lineId: string; stitching: StitchChoice | null; customColour: string | null; expectedVersion: number },
+): Promise<StudioOutcome> {
+  const line = await getStudioLine(customerId, input.lineId);
+  if (!line) return { ok: false, reason: "not_found" };
+  const { config } = line;
+
+  let measurements: Record<string, string> | null = null;
+  let profileId: string | null = null;
+  if (input.stitching) {
+    if (!config.measurements) return { ok: false, reason: "measurements", errors: {} };
+    // Keep the link to the saved profile only while it still holds exactly these measurements.
+    if (config.profile) {
+      const saved = await getDb().measurementProfile.findFirst({ where: { id: config.profile.id, customerId } });
+      const values = z.record(z.string(), z.number().int()).safeParse(saved?.measurements);
+      if (saved && values.success && saved.version === config.profile.version) profileId = saved.id;
+    }
+    if (!profileId) measurements = quartersToText(config.measurements);
+  }
+
+  return saveStudioLine(customerId, {
+    lineId: line.id,
+    slug: line.slug,
+    sku: line.sku,
+    stitching: input.stitching,
+    customColour: input.customColour,
+    measurements,
+    profileId,
+    saveAs: null,
+    note: input.stitching ? (config.note ?? null) : null,
+    expectedVersion: input.expectedVersion,
+  });
 }

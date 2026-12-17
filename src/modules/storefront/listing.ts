@@ -255,6 +255,23 @@ export async function getCardsByIds(ids: string[]): Promise<RecentCard[]> {
   });
 }
 
+/**
+ * "You may also like" under the bag: pieces not already in it, those in a weave the shopper
+ * is buying first, then the newest. Only what this visitor may see; nothing here changes the bag.
+ */
+export async function getBagSuggestions(inBag: { productIds: string[]; weaves: string[] }, count = 4): Promise<ListingCard[]> {
+  const { products, images } = await load();
+  const skip = new Set(inBag.productIds);
+  const liked = new Set(inBag.weaves);
+  const picked = products
+    .filter((p) => !skip.has(p.id) && p.variants.length > 0)
+    .map((p) => ({ p, same: p.weave !== null && liked.has(p.weave) ? 1 : 0 }))
+    .sort((a, b) => b.same - a.same || b.p.publishedAt - a.p.publishedAt)
+    .slice(0, count)
+    .map(({ p }) => p);
+  return toCards(picked, images, parseListingQuery({}));
+}
+
 export type Suggestion = { id: string; name: string; price: string; image: Picture | null };
 
 /** Names for the search box, from the same products and rules as the results. */

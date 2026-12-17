@@ -6,6 +6,7 @@ import { FunnelStep } from "@/components/shop/FunnelStep";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { stitchingSummary } from "@/modules/cart/config";
+import { getCart } from "@/modules/cart/service";
 import { getCheckoutPage } from "@/modules/checkout/service";
 import { mediaUrl } from "@/modules/content/media";
 import { thumbnailSrcSet } from "@/modules/storefront/picture";
@@ -22,6 +23,8 @@ export default async function CheckoutPage() {
   const [s, page] = await Promise.all([getStrings(), getCheckoutPage(customerId)]);
   // Nothing to buy, or something that can no longer be bought: back to the bag, which explains both.
   if (!page.ok) redirect("/cart");
+  // A price moved since the shopper added a piece: the bag asks them to accept it first.
+  if ((await getCart(customerId)).needsReview) redirect("/cart");
 
   const lines: SummaryLine[] = page.pricing.lines.map((l) => ({
     id: l.cartLineId,
