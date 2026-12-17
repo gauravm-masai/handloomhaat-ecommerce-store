@@ -7,6 +7,7 @@ import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import { HeartButton } from "@/components/wishlist/HeartButton";
 import { makeTranslate } from "@/lib/translate";
 import { addToBag } from "@/modules/cart/actions";
+import { setAiConsent } from "@/modules/ai/actions";
 import { addLookToBag } from "@/modules/stylist/actions";
 import { PREF_KEYS, type Prefs } from "@/modules/stylist/rules";
 import type { StylistCard, StylistInput, StylistResult } from "@/modules/stylist/service";
@@ -34,12 +35,14 @@ export function StylistStudio({
   viewer,
   anchor,
   allowance,
+  aiConsent,
   available,
 }: {
   copy: Record<string, string>;
   viewer: string;
   anchor: { slug: string; name: string } | null;
   allowance: { left: number; limit: number };
+  aiConsent: boolean;
   available: boolean;
 }) {
   const t = useMemo(() => makeTranslate(copy), [copy]);
@@ -55,6 +58,7 @@ export function StylistStudio({
   const [notice, setNotice] = useState("");
   const [photo, setPhoto] = useState<{ kind: PhotoKind; blob: Blob; url: string } | null>(null);
   const [agreed, setAgreed] = useState(false);
+  const [aiAllowed, setAiAllowed] = useState(aiConsent);
   const request = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   /** The message and its key, so pressing Send again after a failure is not counted twice. */
@@ -82,6 +86,7 @@ export function StylistStudio({
     setError("");
     setNotice("");
     if (mode === "ask" && !message && !photo) return;
+    if (mode === "ask" && !aiAllowed) return setError(t("error.aiConsent"));
     if (mode === "ask" && photo && !agreed) return setError(t("error.consent"));
     if (attempt.current.text !== message || !attempt.current.key) attempt.current = { text: message, key: crypto.randomUUID() };
 
@@ -107,6 +112,7 @@ export function StylistStudio({
       const response = await fetch("/api/stylist", { method: "POST", body: form, signal: controller.signal });
       const result = (await response.json()) as StylistResult;
       if (result.kind !== "answer") {
+        if (result.kind === "aiConsent") setAiAllowed(false);
         setError(result.kind === "limit" ? t("error.limit", { limit: result.limit }) : t(`error.${result.kind}`));
         return;
       }
@@ -168,6 +174,16 @@ export function StylistStudio({
     }
   }
 
+  async function allowAi(on: boolean) {
+    setError("");
+    setAiAllowed(on);
+    const saved = await setAiConsent(on).catch(() => false);
+    if (!saved) {
+      setAiAllowed(!on);
+      setError(t("error.aiConsentSave"));
+    }
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     void send(text.trim());
@@ -224,6 +240,12 @@ export function StylistStudio({
             </li>
           ))}
         </ul>
+        <div className="rounded-panel bg-ivory p-3">
+          <label className="type-label flex items-start gap-2 text-ink">
+            <input type="checkbox" checked={aiAllowed} onChange={(e) => void allowAi(e.target.checked)} className="mt-1 size-5 shrink-0 accent-peacock" />
+            <span>{t("aiConsent")}</span>
+          </label>
+        </div>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <label htmlFor="stylist-message" className="type-label font-medium text-ink">
             {t("message")}
@@ -267,7 +289,7 @@ export function StylistStudio({
             </div>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={!available || busy || (!text.trim() && !photo)} pending={busy} pendingLabel={t("sending")}>
+            <Button type="submit" disabled={!available || busy || !aiAllowed || (!text.trim() && !photo)} pending={busy} pendingLabel={t("sending")}>
               {t("send")}
             </Button>
             {busy ? (

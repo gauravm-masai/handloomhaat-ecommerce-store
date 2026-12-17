@@ -5,7 +5,7 @@ import { MAX_UPLOAD_BYTES } from "@/modules/tryon/rules";
 
 export const maxDuration = 60;
 
-const STATUS: Record<ImageSearchResult["kind"], number> = { matches: 200, signin: 401, consent: 403, expired: 409, invalid: 400, photo: 400, limit: 429, unavailable: 503 };
+const STATUS: Record<ImageSearchResult["kind"], number> = { matches: 200, signin: 401, consent: 403, aiConsent: 403, expired: 409, invalid: 400, photo: 400, limit: 429, unavailable: 503 };
 // Private to one shopper: nothing on the way may keep a copy.
 const reply = (result: ImageSearchResult) => NextResponse.json(result, { status: STATUS[result.kind], headers: { "Cache-Control": "private, no-store" } });
 

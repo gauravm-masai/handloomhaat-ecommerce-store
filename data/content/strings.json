@@ -6615,5 +6615,509 @@
   {
     "key": "cart.stale",
     "text": "Your bag changed in another tab or window, so it has been refreshed. Nothing was changed by your last press."
+  },
+  {
+    "key": "acct.nav.label",
+    "text": "Account sections"
+  },
+  {
+    "key": "acct.nav.overview",
+    "text": "Overview"
+  },
+  {
+    "key": "acct.nav.orders",
+    "text": "My orders"
+  },
+  {
+    "key": "acct.nav.returns",
+    "text": "Returns & refunds"
+  },
+  {
+    "key": "acct.nav.wishlist",
+    "text": "Wishlist"
+  },
+  {
+    "key": "acct.nav.membership",
+    "text": "Membership"
+  },
+  {
+    "key": "acct.nav.profile",
+    "text": "Profile"
+  },
+  {
+    "key": "acct.nav.addresses",
+    "text": "Addresses"
+  },
+  {
+    "key": "acct.nav.measurements",
+    "text": "Measurements"
+  },
+  {
+    "key": "acct.nav.preferences",
+    "text": "Preferences"
+  },
+  {
+    "key": "acct.nav.security",
+    "text": "Password & security"
+  },
+  {
+    "key": "acct.nav.help",
+    "text": "Help & tickets"
+  },
+  {
+    "key": "acct.overview.welcome",
+    "text": "Welcome, {name}"
+  },
+  {
+    "key": "acct.overview.sub",
+    "text": "Manage your purchases, measurements and account details."
+  },
+  {
+    "key": "acct.overview.cta",
+    "text": "View my orders"
+  },
+  {
+    "key": "acct.overview.tier",
+    "text": "{tier} member"
+  },
+  {
+    "key": "acct.overview.nomember",
+    "text": "HandloomHaat shopper"
+  },
+  {
+    "key": "acct.overview.metric.orders",
+    "text": "Orders"
+  },
+  {
+    "key": "acct.overview.metric.saved",
+    "text": "Saved items"
+  },
+  {
+    "key": "acct.overview.metric.points",
+    "text": "Loyalty points"
+  },
+  {
+    "key": "acct.overview.latest",
+    "text": "Latest order"
+  },
+  {
+    "key": "acct.overview.all",
+    "text": "All orders →"
+  },
+  {
+    "key": "acct.overview.noorders",
+    "text": "No orders yet. Your first order will appear here."
+  },
+  {
+    "key": "acct.overview.browse",
+    "text": "Browse handlooms"
+  },
+  {
+    "key": "acct.overview.order.open",
+    "text": "Order details"
+  },
+  {
+    "key": "acct.overview.settings",
+    "text": "Account settings"
+  },
+  {
+    "key": "acct.overview.edit",
+    "text": "Edit profile"
+  },
+  {
+    "key": "acct.overview.password",
+    "text": "Change password"
+  },
+  {
+    "key": "acct.overview.consent",
+    "text": "Manage consent"
+  },
+  {
+    "key": "acct.notice.address-saved",
+    "text": "Address saved. It is ready to use at checkout."
+  },
+  {
+    "key": "acct.notice.address-default",
+    "text": "Default address updated."
+  },
+  {
+    "key": "acct.notice.address-removed",
+    "text": "Address removed."
+  },
+  {
+    "key": "acct.notice.address-missing",
+    "text": "That address could not be found."
+  },
+  {
+    "key": "acct.notice.profile-saved",
+    "text": "Measurements saved."
+  },
+  {
+    "key": "acct.notice.profile-removed",
+    "text": "Profile removed."
+  },
+  {
+    "key": "acct.notice.profile-in-bag",
+    "text": "This profile is used by a saree in your bag. Change or remove that item first."
+  },
+  {
+    "key": "acct.notice.profile-missing",
+    "text": "That profile could not be found."
+  },
+  {
+    "key": "acct.addresses.title",
+    "text": "Delivery addresses"
+  },
+  {
+    "key": "acct.addresses.intro",
+    "text": "Saved addresses appear at checkout. The default one is offered first."
+  },
+  {
+    "key": "acct.addresses.empty",
+    "text": "You have no saved addresses yet."
+  },
+  {
+    "key": "acct.addresses.default",
+    "text": "Default address"
+  },
+  {
+    "key": "acct.addresses.other",
+    "text": "Address {n}"
+  },
+  {
+    "key": "acct.addresses.edit",
+    "text": "Edit"
+  },
+  {
+    "key": "acct.addresses.makeDefault",
+    "text": "Make default"
+  },
+  {
+    "key": "acct.addresses.remove",
+    "text": "Remove"
+  },
+  {
+    "key": "acct.addresses.remove.confirm",
+    "text": "Remove this delivery address? Orders you have already placed are not changed."
+  },
+  {
+    "key": "acct.addresses.add",
+    "text": "+ Add address"
+  },
+  {
+    "key": "acct.addresses.form.add",
+    "text": "Add address"
+  },
+  {
+    "key": "acct.addresses.form.edit",
+    "text": "Edit address"
+  },
+  {
+    "key": "acct.addresses.save",
+    "text": "Save address"
+  },
+  {
+    "key": "acct.addresses.saving",
+    "text": "Saving…"
+  },
+  {
+    "key": "acct.addresses.cancel",
+    "text": "Cancel"
+  },
+  {
+    "key": "acct.address.limit",
+    "text": "You can save up to 10 addresses. Remove one first."
+  },
+  {
+    "key": "acct.address.stale",
+    "text": "This address was changed somewhere else. Go back to the list and open it again."
+  },
+  {
+    "key": "acct.address.not_found",
+    "text": "That address could not be found."
+  },
+  {
+    "key": "acct.measurements.title",
+    "text": "Measurements"
+  },
+  {
+    "key": "acct.measurements.intro",
+    "text": "Saved in inches, in quarter-inch steps. Choose a profile when you add blouse stitching, so you type them once."
+  },
+  {
+    "key": "acct.measurements.empty",
+    "text": "You have no saved profiles yet. Add one for yourself or someone you shop for."
+  },
+  {
+    "key": "acct.measurements.view",
+    "text": "View & edit"
+  },
+  {
+    "key": "acct.measurements.delete",
+    "text": "Delete"
+  },
+  {
+    "key": "acct.measurements.delete.confirm",
+    "text": "Delete this measurement profile? Orders you have already placed keep their own measurements."
+  },
+  {
+    "key": "acct.measurements.add",
+    "text": "+ New profile"
+  },
+  {
+    "key": "acct.measurements.form.add",
+    "text": "New measurement profile"
+  },
+  {
+    "key": "acct.measurements.form.edit",
+    "text": "Blouse measurements"
+  },
+  {
+    "key": "acct.measurements.name",
+    "text": "Profile name"
+  },
+  {
+    "key": "acct.measurements.name.help",
+    "text": "For example, your name or the person you are stitching for."
+  },
+  {
+    "key": "acct.measurements.summary",
+    "text": "Bust {bust}″ · Waist {waist}″ · Shoulder {shoulder}″"
+  },
+  {
+    "key": "acct.measurements.range",
+    "text": "{min}–{max} in"
+  },
+  {
+    "key": "acct.measurements.unit",
+    "text": "(in)"
+  },
+  {
+    "key": "acct.measurements.save",
+    "text": "Save measurements"
+  },
+  {
+    "key": "acct.measurements.saving",
+    "text": "Saving…"
+  },
+  {
+    "key": "acct.measurements.cancel",
+    "text": "Cancel"
+  },
+  {
+    "key": "acct.measurements.version",
+    "text": "Version {n}"
+  },
+  {
+    "key": "acct.m.bust.label",
+    "text": "Bust"
+  },
+  {
+    "key": "acct.m.bust.hint",
+    "text": "Around the fullest part"
+  },
+  {
+    "key": "acct.m.underbust.label",
+    "text": "Underbust"
+  },
+  {
+    "key": "acct.m.underbust.hint",
+    "text": "Just below the bust"
+  },
+  {
+    "key": "acct.m.waist.label",
+    "text": "Waist"
+  },
+  {
+    "key": "acct.m.waist.hint",
+    "text": "Where the blouse ends"
+  },
+  {
+    "key": "acct.m.shoulder.label",
+    "text": "Shoulder"
+  },
+  {
+    "key": "acct.m.shoulder.hint",
+    "text": "Tip to tip across the back"
+  },
+  {
+    "key": "acct.m.armhole.label",
+    "text": "Armhole"
+  },
+  {
+    "key": "acct.m.armhole.hint",
+    "text": "Around the arm opening"
+  },
+  {
+    "key": "acct.m.sleeveLength.label",
+    "text": "Sleeve length"
+  },
+  {
+    "key": "acct.m.sleeveLength.hint",
+    "text": "Shoulder to sleeve edge (not needed for a sleeveless blouse)"
+  },
+  {
+    "key": "acct.m.upperArm.label",
+    "text": "Upper arm"
+  },
+  {
+    "key": "acct.m.upperArm.hint",
+    "text": "Around the fullest part (not needed for a sleeveless blouse)"
+  },
+  {
+    "key": "acct.m.frontNeckDepth.label",
+    "text": "Front neck depth"
+  },
+  {
+    "key": "acct.m.frontNeckDepth.hint",
+    "text": "Shoulder to front neckline"
+  },
+  {
+    "key": "acct.m.backNeckDepth.label",
+    "text": "Back neck depth"
+  },
+  {
+    "key": "acct.m.backNeckDepth.hint",
+    "text": "Shoulder to back neckline"
+  },
+  {
+    "key": "acct.m.blouseLength.label",
+    "text": "Blouse length"
+  },
+  {
+    "key": "acct.m.blouseLength.hint",
+    "text": "Shoulder to hem"
+  },
+  {
+    "key": "acct.error.name",
+    "text": "Enter a profile name of 1 to 60 characters."
+  },
+  {
+    "key": "acct.error.duplicate",
+    "text": "You already have a profile with this name. Use a different name."
+  },
+  {
+    "key": "acct.error.m.required",
+    "text": "Enter this measurement."
+  },
+  {
+    "key": "acct.error.m.format",
+    "text": "Use inches in quarter steps, such as 36 or 36.25."
+  },
+  {
+    "key": "acct.error.m.range",
+    "text": "This is outside the usual range shown below the box."
+  },
+  {
+    "key": "acct.error.m.underbust",
+    "text": "Underbust cannot be larger than bust."
+  },
+  {
+    "key": "acct.profile.limit",
+    "text": "You can save up to 10 profiles. Delete one first."
+  },
+  {
+    "key": "acct.profile.stale",
+    "text": "This profile was changed somewhere else. Go back to the list and open it again."
+  },
+  {
+    "key": "acct.profile.not_found",
+    "text": "That profile could not be found."
+  },
+  {
+    "key": "acct.prefs.title",
+    "text": "Communication & consent"
+  },
+  {
+    "key": "acct.prefs.intro",
+    "text": "Each choice is separate. Turning one on or off never changes the others."
+  },
+  {
+    "key": "acct.prefs.marketing",
+    "text": "Email me optional offers and collection updates"
+  },
+  {
+    "key": "acct.prefs.ai",
+    "text": "Allow personalised AI styling"
+  },
+  {
+    "key": "acct.prefs.tryOn",
+    "text": "Allow photo processing for virtual try-on"
+  },
+  {
+    "key": "acct.prefs.marketing.help",
+    "text": "Order and service messages are always sent, whatever you choose here."
+  },
+  {
+    "key": "acct.prefs.ai.help",
+    "text": "Lets the stylist use your saved choices. Photos are still asked for each time."
+  },
+  {
+    "key": "acct.prefs.tryOn.help",
+    "text": "Try-on needs age 18+ and your consent. HandloomHaat does not save try-on photos. Google may keep temporary abuse-monitoring logs."
+  },
+  {
+    "key": "acct.prefs.since",
+    "text": "Agreed on {date}"
+  },
+  {
+    "key": "acct.prefs.save",
+    "text": "Save choices"
+  },
+  {
+    "key": "acct.prefs.saving",
+    "text": "Saving…"
+  },
+  {
+    "key": "acct.prefs.saved",
+    "text": "Your choices have been saved independently."
+  },
+  {
+    "key": "acct.security.title",
+    "text": "Password & security"
+  },
+  {
+    "key": "acct.security.intro",
+    "text": "Changing your password signs you out of every other device."
+  },
+  {
+    "key": "acct.profile.title",
+    "text": "My profile"
+  },
+  {
+    "key": "stylist.aiConsent",
+    "text": "I agree to use AI styling suggestions. Your messages are sent to Google to get replies and HandloomHaat does not save them. Photos are still asked for each time. You can change this any time in My Account, Preferences."
+  },
+  {
+    "key": "stylist.error.aiConsent",
+    "text": "Tick the AI styling box above to ask the stylist. You can still use the filters."
+  },
+  {
+    "key": "stylist.error.aiConsentSave",
+    "text": "That choice could not be saved. Please try again."
+  },
+  {
+    "key": "search.image.aiConsent",
+    "text": "I agree to use AI for image search. Pictures are sent to Google to find similar products and HandloomHaat does not save them. You can change this any time in My Account, Preferences."
+  },
+  {
+    "key": "search.error.aiConsent",
+    "text": "Tick the AI box above to search by image."
+  },
+  {
+    "key": "search.error.aiConsentSave",
+    "text": "That choice could not be saved. Please try again."
+  },
+  {
+    "key": "support.chat.aiConsent",
+    "text": "I agree to use the AI assistant. Your messages are sent to Google to get replies and HandloomHaat does not save them unless you create a ticket. You can change this any time in My Account, Preferences. Tickets and FAQs never need it."
+  },
+  {
+    "key": "support.chat.aiConsentNeeded",
+    "text": "Tick the AI assistant box above to chat. You can still create a ticket or ask for a person."
+  },
+  {
+    "key": "support.chat.aiConsentSave",
+    "text": "That choice could not be saved. Please try again."
   }
 ]

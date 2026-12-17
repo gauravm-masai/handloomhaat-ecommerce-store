@@ -33,7 +33,7 @@ const ask = (over: Record<string, unknown> = {}, generate: Generate = answers(),
 const left = async () => (await remainingToday(asha)).left;
 
 beforeAll(async () => {
-  asha = (await db.customer.create({ data: { email: `asha.${stamp}@stylist-test.invalid`, name: "Asha Stylist", birthDate: new Date("1990-01-01") }, select: { id: true } })).id;
+  asha = (await db.customer.create({ data: { email: `asha.${stamp}@stylist-test.invalid`, name: "Asha Stylist", birthDate: new Date("1990-01-01"), aiConsentAt: new Date() }, select: { id: true } })).id;
   photo = await sharp({ create: { width: 600, height: 900, channels: 3, background: "#882222" } }).jpeg().toBuffer();
 });
 
@@ -49,6 +49,28 @@ describe("the stylist", () => {
     const stale = await askStylist(asha, { mode: "ask", text: "hi", prefs: {}, history: [], anchor: null, shown: [], requestKey: randomUUID(), viewer: "v".repeat(64) }, null, { generate: answers(), viewer: () => "w".repeat(64) });
     expect(stale.kind).toBe("expired");
     expect(sent).toHaveLength(0);
+  });
+
+  it("needs the saved AI choice, and drops an answer if it is withdrawn meanwhile", async () => {
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+    const called = sent.length;
+    expect((await ask()).kind).toBe("aiConsent");
+    expect(sent).toHaveLength(called);
+    expect(await left()).toBe(20 - (await db.aiUsage.count({ where: { customerId: asha, status: { in: ["RESERVED", "SETTLED"] } } })));
+
+    // Consent given, then withdrawn while the AI is still answering.
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
+    const before = await left();
+    const withdrawing: Generate = async (input) => {
+      await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+      return answers()(input);
+    };
+    expect((await ask({}, withdrawing)).kind).toBe("aiConsent");
+    expect(await left()).toBe(before);
+
+    // The chip filters never call the AI, so they need no consent.
+    expect((await ask({ mode: "filter", text: "" })).kind).toBe("answer");
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
   });
 
   it("shows only real products within the budget, takes one message and stores no words", async () => {

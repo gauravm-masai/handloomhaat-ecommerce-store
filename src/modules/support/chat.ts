@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { generate as realGenerate, AiUnavailable, type Generate } from "@/modules/ai/gemini";
+import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { getStrings } from "@/modules/content/strings";
 import { getTracking, type TrackedLine, type TrackedOrder } from "@/modules/orders/service";
@@ -24,6 +25,7 @@ export type ChatResult =
   | { kind: "answer"; chat: ChatProof; text: string; handoff: boolean; left: number; limit: number }
   | { kind: "expired" }
   | { kind: "limit"; limit: number }
+  | { kind: "aiConsent" }
   | { kind: "unavailable" }
   | { kind: "not_found" }
   | { kind: "invalid" };
@@ -118,12 +120,20 @@ export async function sendSupportMessage(customerId: string, raw: unknown, gener
   if (others.length > 0) return reply(strings.text("support.chat.otherOrder"), false);
   if (wantsHuman(text)) return reply(strings.text("support.chat.handoff"), true);
 
+  // Below this point the AI is used, so the saved AI choice is needed. The fixed replies above are not AI.
+  if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
+
   const slot = await reserve(customerId, requestKey, now);
   if (!slot.ok) return { kind: "limit", limit: slot.limit };
   try {
     const facts = await buildFacts(customerId, order, line);
     const turns = [...history.map((m) => ({ role: m.role === "CUSTOMER" ? ("user" as const) : ("model" as const), text: m.content })), { role: "user" as const, text }];
     const answer = (await generate({ system: SYSTEM(facts), turns })).trim();
+    // Withdrawn while the AI was answering: the answer is thrown away and the message given back.
+    if (!(await hasAiConsent(customerId))) {
+      await release(customerId, requestKey);
+      return { kind: "aiConsent" };
+    }
     if (answer.startsWith(OFF_TOPIC_TOKEN)) {
       await release(customerId, requestKey);
       return reply(strings.text("support.chat.offTopic"), false);

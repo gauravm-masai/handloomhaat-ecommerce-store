@@ -33,6 +33,9 @@ test("asks, keeps the conversation across pages, and adds a pick to the bag", as
   );
 
   await page.goto("/stylist");
+  // Asking the AI needs the saved AI choice; Send stays off until it is given.
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await page.getByLabel(/use AI styling suggestions/).check();
   await page.getByLabel("Message the stylist").fill("Something festive under 5000");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("log").getByText("Here is one to start with.")).toBeVisible();

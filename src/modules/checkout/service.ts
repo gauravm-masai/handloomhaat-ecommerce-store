@@ -389,7 +389,9 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
       },
     });
     if (input.saveAddress) {
-      await tx.address.create({ data: { customerId, label: input.delivery.city, ...input.delivery, line2: input.delivery.line2 || null } });
+      // The first address a shopper saves becomes their default.
+      const first = (await tx.address.count({ where: { customerId } })) === 0;
+      await tx.address.create({ data: { customerId, label: input.delivery.city, ...input.delivery, line2: input.delivery.line2 || null, isDefault: first } });
     }
 
     await tx.cartLine.deleteMany({ where: { customerId } });
@@ -408,7 +410,7 @@ export async function getCheckoutPage(customerId: string): Promise<
 > {
   const db = getDb();
   const [policy, gstBps] = await Promise.all([getPolicy(), getGstBps()]);
-  const [priced, rows] = await Promise.all([priceBag(db, customerId, policy, gstBps), db.address.findMany({ where: { customerId }, orderBy: { createdAt: "desc" } })]);
+  const [priced, rows] = await Promise.all([priceBag(db, customerId, policy, gstBps), db.address.findMany({ where: { customerId }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] })]);
   if (!priced.ok) return priced;
   const addresses = rows.flatMap((r) => {
     const parsed = addressSchema.safeParse({ ...r, line2: r.line2 ?? "" });

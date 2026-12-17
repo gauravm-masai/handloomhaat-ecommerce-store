@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { AiUnavailable, generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { coverFirst } from "@/modules/catalog/cover";
 import { productsFor } from "@/modules/catalog/visibility";
@@ -53,7 +54,7 @@ export type StylistInput = z.infer<typeof stylistInput>;
 export type StylistResult =
   | { kind: "answer"; reply: string; prefs: Prefs; cards: StylistCard[]; look: boolean; total: string | null; left: number; limit: number }
   | { kind: "limit"; limit: number }
-  | { kind: "signin" | "expired" | "unavailable" | "invalid" | "photo" | "consent" };
+  | { kind: "signin" | "expired" | "unavailable" | "invalid" | "photo" | "consent" | "aiConsent" };
 
 type Row = Candidate & { card: Omit<StylistCard, "mismatches"> };
 
@@ -163,6 +164,8 @@ export async function askStylist(customerId: string | null, raw: unknown, photo:
   }
 
   if (!input.text && !photo) return { kind: "invalid" };
+  // Asking the AI needs the shopper's saved AI choice (My Account, Preferences), as try-on needs its own.
+  if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
   let image = null;
   if (photo) {
     if (input.consent !== "yes" || !input.photoKind) return { kind: "consent" };
@@ -190,6 +193,11 @@ export async function askStylist(customerId: string | null, raw: unknown, photo:
     if (still?.status !== "ACTIVE") {
       await release(customerId, input.requestKey);
       return { kind: "signin" };
+    }
+    // Consent withdrawn while the AI was answering: the answer is thrown away.
+    if (!(await hasAiConsent(customerId))) {
+      await release(customerId, input.requestKey);
+      return { kind: "aiConsent" };
     }
     if (!answer.onTopic) {
       await release(customerId, input.requestKey);

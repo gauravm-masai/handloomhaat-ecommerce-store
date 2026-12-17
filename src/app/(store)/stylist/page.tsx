@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { remainingToday } from "@/modules/ai/quota";
 import { getStrings } from "@/modules/content/strings";
+import { getDb } from "@/lib/db";
 import { getAnchor } from "@/modules/stylist/service";
 import { viewerKey } from "@/modules/tryon/service";
 
@@ -38,14 +39,18 @@ export default async function StylistPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const [anchor, allowance] = await Promise.all([slug ? getAnchor(customerId, slug) : null, remainingToday(customerId)]);
+  const [anchor, allowance, consent] = await Promise.all([
+    slug ? getAnchor(customerId, slug) : null,
+    remainingToday(customerId),
+    getDb().customer.findUnique({ where: { id: customerId }, select: { aiConsentAt: true } }),
+  ]);
   return (
     <Container className="flex flex-col gap-6 py-8">
       <div>
         <h1 className="type-page-title text-peacock">{s.text("stylist.title")}</h1>
         <p className="type-body measure text-ink">{s.text("stylist.intro")}</p>
       </div>
-      <StylistStudio key={anchor?.slug ?? ""} copy={s.group("stylist")} viewer={viewerKey(customerId)} anchor={anchor} allowance={allowance} available={Boolean(process.env.GEMINI_API_KEY)} />
+      <StylistStudio key={anchor?.slug ?? ""} copy={s.group("stylist")} viewer={viewerKey(customerId)} anchor={anchor} allowance={allowance} aiConsent={Boolean(consent?.aiConsentAt)} available={Boolean(process.env.GEMINI_API_KEY)} />
     </Container>
   );
 }

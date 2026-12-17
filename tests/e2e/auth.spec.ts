@@ -218,6 +218,7 @@ test("reset: the link reaches only the Mail Outbox, works once, and the old pass
 
 test("change password asks for the current one and signs out other devices", async ({ browser, page }) => {
   const email = await registerShopper(page, mint("change"));
+  await page.goto("/account/security");
   const other = await browser.newContext();
   const phone = await other.newPage();
   await signIn(phone, email);
@@ -245,6 +246,7 @@ test("change password asks for the current one and signs out other devices", asy
 
 test("saving the profile changes the name", async ({ page }) => {
   await registerShopper(page, mint("profile"));
+  await page.goto("/account/profile");
   await page.getByLabel("Full name").fill("Asha R. Rao");
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByText("Your details are saved.")).toBeVisible();
@@ -257,6 +259,7 @@ test("saving the profile changes the name", async ({ page }) => {
 
 test("closing the account tells the shopper what happens, then ends access and keeps the email taken", async ({ page }) => {
   const email = await registerShopper(page, mint("close"));
+  await page.goto("/account/security");
   await expect(page.getByText(/cannot register again with the same email/)).toBeVisible();
   await expect(page.getByText(/deleted after 8 years/)).toBeVisible();
 

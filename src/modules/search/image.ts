@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { AiUnavailable, generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { getSearchCatalogue } from "@/modules/storefront/listing";
 import { preparePhoto, viewerKey } from "@/modules/tryon/service";
@@ -17,7 +18,7 @@ export const imageSearchInput = z.object({
 export type ImageSearchResult =
   | { kind: "matches"; matches: Match[]; left: number; limit: number }
   | { kind: "limit"; limit: number }
-  | { kind: "signin" | "expired" | "consent" | "photo" | "invalid" | "unavailable" };
+  | { kind: "signin" | "expired" | "consent" | "aiConsent" | "photo" | "invalid" | "unavailable" };
 
 const active = async (customerId: string) =>
   (await getDb().customer.findUnique({ where: { id: customerId }, select: { status: true } }))?.status === "ACTIVE";
@@ -36,6 +37,9 @@ export async function searchByImage(customerId: string | null, raw: unknown, pho
   if (!parsed.success) return { kind: "invalid" };
   const { requestKey, viewer } = parsed.data;
   if (viewer !== viewerKey(customerId)) return { kind: "expired" };
+
+  // The saved AI choice (My Account, Preferences), on top of agreeing to use this picture.
+  if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
 
   const image = await preparePhoto(photo);
   if (!image) return { kind: "photo" };
@@ -63,6 +67,11 @@ export async function searchByImage(customerId: string | null, raw: unknown, pho
     if (!(await active(customerId))) {
       await release(customerId, requestKey);
       return { kind: "signin" };
+    }
+    // Withdrawn while the AI was answering: the answer is thrown away and the message given back.
+    if (!(await hasAiConsent(customerId))) {
+      await release(customerId, requestKey);
+      return { kind: "aiConsent" };
     }
     await settle(customerId, requestKey);
     return { kind: "matches", matches, ...(await remainingToday(customerId, now)) };

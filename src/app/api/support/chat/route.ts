@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   }
   try {
     const result = await sendSupportMessage(customerId, body);
-    const status = result.kind === "answer" ? 200 : result.kind === "limit" ? 429 : result.kind === "unavailable" ? 503 : result.kind === "not_found" ? 404 : 400;
+    const status = result.kind === "answer" ? 200 : result.kind === "limit" ? 429 : result.kind === "aiConsent" ? 403 : result.kind === "unavailable" ? 503 : result.kind === "not_found" ? 404 : 400;
     return NextResponse.json(result, { status });
   } catch {
     return NextResponse.json({ kind: "unavailable" }, { status: 503 });

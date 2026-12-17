@@ -82,6 +82,7 @@ test("a signed-in shopper searches by picture, narrows the result and removes it
   await page.getByRole("button", { name: "Search by image" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Find similar pieces" })).toBeDisabled();
+  await dialog.getByLabel(/use AI for image search/).check();
   await dialog.getByLabel("I agree to use this picture for product search.").check();
   const picture = await sharp({ create: { width: 600, height: 900, channels: 3, background: "#882222" } }).jpeg().toBuffer();
   await dialog.locator('input[type="file"]').setInputFiles({ name: "cloth.jpg", mimeType: "image/jpeg", buffer: picture });

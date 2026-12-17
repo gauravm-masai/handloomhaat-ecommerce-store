@@ -78,7 +78,7 @@ export async function changePasswordAction(_: FormState, data: FormData): Promis
   }
   // The session cookie was just renewed, which remounts the form and would lose a message held in it.
   // So the confirmation travels with the redirect and the page shows it.
-  redirect("/account?notice=password");
+  redirect("/account/security?notice=password");
 }
 
 export async function closeAccountAction(_: FormState, data: FormData): Promise<FormState> {

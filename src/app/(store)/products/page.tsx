@@ -18,6 +18,7 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { formatInr } from "@/lib/money";
 import { pluralise } from "@/lib/plural";
 import { getShopperId } from "@/lib/session";
+import { hasAiConsent } from "@/modules/ai/consent";
 import { remainingToday } from "@/modules/ai/quota";
 import { getStrings, type Strings } from "@/modules/content/strings";
 import { getListing } from "@/modules/storefront/listing";
@@ -56,14 +57,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const raw = await searchParams;
   const query = parseListingQuery(raw);
   const [s, customerId] = await Promise.all([getStrings(), getShopperId()]);
-  const allowance = customerId ? await remainingToday(customerId) : null;
+  const [allowance, aiConsent] = customerId ? await Promise.all([remainingToday(customerId), hasAiConsent(customerId)]) : [null, false];
   const searchCopy = s.group("search");
   // A new address is a new boundary, so the placeholders show while the next results load.
   return (
     // The shell stays mounted across changes, so an open filter panel on a phone stays open.
     <ListingShell>
       {/* Above the results' boundary, so what is typed and the reference picture survive a change of filters. */}
-      <ImageSearchProvider copy={searchCopy} viewer={customerId ? viewerKey(customerId) : null} allowance={allowance}>
+      <ImageSearchProvider copy={searchCopy} viewer={customerId ? viewerKey(customerId) : null} allowance={allowance} aiConsent={aiConsent}>
         <Container className="py-6">
           <SearchBox copy={searchCopy} />
         </Container>

@@ -38,7 +38,7 @@ const search = (over: Record<string, unknown> = {}, generate: Generate = picks((
 const left = async () => (await remainingToday(asha)).left;
 
 beforeAll(async () => {
-  asha = (await db.customer.create({ data: { email: `asha.${Date.now()}@image-search-test.invalid`, name: "Asha Search", birthDate: new Date("1990-01-01") }, select: { id: true } })).id;
+  asha = (await db.customer.create({ data: { email: `asha.${Date.now()}@image-search-test.invalid`, name: "Asha Search", birthDate: new Date("1990-01-01"), aiConsentAt: new Date() }, select: { id: true } })).id;
   photo = await sharp({ create: { width: 600, height: 900, channels: 3, background: "#882222" } }).jpeg().toBuffer();
   known = (await db.product.findFirstOrThrow({ where: { status: "PUBLISHED", memberOnly: false, variants: { some: { active: true } } }, orderBy: { code: "asc" }, select: { code: true } })).code;
 });
@@ -58,6 +58,24 @@ describe("search by picture", () => {
     expect((await search({}, undefined, Buffer.from("not a picture"))).kind).toBe("photo");
     expect(sent).toHaveLength(0);
     expect(await left()).toBe(before);
+  });
+
+  it("needs the saved AI choice, and drops the answer if it is withdrawn meanwhile", async () => {
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+    const before = await left();
+    const called = sent.length;
+    expect((await search()).kind).toBe("aiConsent");
+    expect(sent).toHaveLength(called);
+    expect(await left()).toBe(before);
+
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
+    const withdrawing: Generate = async (input) => {
+      await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+      return picks(() => [known])(input);
+    };
+    expect((await search({}, withdrawing)).kind).toBe("aiConsent");
+    expect(await left()).toBe(before);
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
   });
 
   it("returns only real visible products and takes one message", async () => {

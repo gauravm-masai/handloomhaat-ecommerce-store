@@ -4,6 +4,7 @@ import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
+import { hasAiConsent } from "@/modules/ai/consent";
 import { remainingToday } from "@/modules/ai/quota";
 import { HELP_FAQ_IDS } from "@/modules/content/faq";
 import { getStrings } from "@/modules/content/strings";
@@ -22,9 +23,9 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
   const [s, customerId] = await Promise.all([getStrings(), getShopperId()]);
   const here = text(query.order) ? `/help?order=${text(query.order)}${text(query.line) ? `&line=${text(query.line)}` : ""}` : "/help";
 
-  const [orders, tickets, quota] = customerId
-    ? await Promise.all([getSupportOrders(customerId), listTickets(customerId), remainingToday(customerId)])
-    : [[], [], { left: 0, limit: 0 }];
+  const [orders, tickets, quota, aiConsent] = customerId
+    ? await Promise.all([getSupportOrders(customerId), listTickets(customerId), remainingToday(customerId), hasAiConsent(customerId)])
+    : [[], [], { left: 0, limit: 0 }, false];
   // The order and line in the address only preselect; they count only if they are the signed-in shopper's own.
   const chosen = orders.find((o) => o.id === text(query.order));
   const line = chosen?.lines.find((l) => l.id === text(query.line));
@@ -45,6 +46,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
           initialLine={line?.id ?? ""}
           left={quota.left}
           limit={quota.limit}
+          aiConsent={aiConsent}
           tickets={tickets}
           stageLabels={Object.fromEntries(STAGES.map((k) => [k, s.text(`after.stage.${k}`)]))}
           copy={s.group("support")}

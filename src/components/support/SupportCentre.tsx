@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { setAiConsent } from "@/modules/ai/actions";
 import { TicketDetail } from "./TicketDetail";
 import { TicketForm, type FormContext } from "./TicketForm";
 import type { SupportOrder } from "@/modules/support/options";
@@ -25,9 +26,9 @@ const select = "type-body min-h-11 max-w-full rounded-control border border-fiel
  * takes two messages from the daily allowance.
  */
 export function SupportCentre({
-  orders, initialOrder, initialLine, left: leftStart, limit, tickets, stageLabels, copy,
+  orders, initialOrder, initialLine, left: leftStart, limit, aiConsent, tickets, stageLabels, copy,
 }: {
-  orders: SupportOrder[]; initialOrder: string; initialLine: string; left: number; limit: number;
+  orders: SupportOrder[]; initialOrder: string; initialLine: string; left: number; limit: number; aiConsent: boolean;
   tickets: TicketView[]; stageLabels: Record<string, string>; copy: Copy;
 }) {
   const router = useRouter();
@@ -37,6 +38,7 @@ export function SupportCentre({
   // The temporary chat as the server signed it. It lives only on this page.
   const [chat, setChat] = useState<ChatProof | undefined>();
   const [left, setLeft] = useState(leftStart);
+  const [aiAllowed, setAiAllowed] = useState(aiConsent);
   const [text, setText] = useState("");
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [pending, setPending] = useState(false);
@@ -89,6 +91,9 @@ export function SupportCentre({
       } else if (result.kind === "limit") {
         setLeft(0);
         setError(copy["chat.limit"]);
+      } else if (result.kind === "aiConsent") {
+        setAiAllowed(false);
+        setError(copy["chat.aiConsentNeeded"]);
       } else if (result.kind === "unavailable") {
         setError(copy["chat.unavailable"]);
       } else if (result.kind === "signin") {
@@ -100,6 +105,16 @@ export function SupportCentre({
       setError(copy["chat.error"]);
     } finally {
       setPending(false);
+    }
+  }
+
+  async function allowAi(on: boolean) {
+    setError("");
+    setAiAllowed(on);
+    const saved = await setAiConsent(on).catch(() => false);
+    if (!saved) {
+      setAiAllowed(!on);
+      setError(copy["chat.aiConsentSave"]);
     }
   }
 
@@ -136,6 +151,10 @@ export function SupportCentre({
             </Link>
           ) : null}
         </div>
+        <label className="type-label mt-3 flex items-start gap-2 text-ink">
+          <input type="checkbox" checked={aiAllowed} onChange={(e) => void allowAi(e.target.checked)} className="mt-1 size-5 shrink-0 accent-peacock" />
+          <span>{copy["chat.aiConsent"]}</span>
+        </label>
         <div ref={log} role="log" aria-label={copy["chat.log"]} aria-live="polite" tabIndex={0} className="mt-3 h-80 overflow-auto rounded-panel border border-field-border p-3">
           <p className="type-body mb-2 max-w-[87%] whitespace-pre-wrap break-words rounded-control bg-sage p-3">{greeting}</p>
           {messages.map((m, i) => (

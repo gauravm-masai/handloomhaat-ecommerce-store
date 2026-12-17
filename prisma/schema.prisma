@@ -356,6 +356,7 @@ model Address {
   state         String
   pincode       String
   country       String   @default("IN")
+  isDefault     Boolean  @default(false) @map("is_default") // one per shopper: a partial unique index in the migration
   version       Int      @default(1)
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -593,7 +594,8 @@ model Collection {
   slug        String  @unique
   name        String
   description String?
-  position    Int     @default(0)
+  position    Int     @default(0)
+
   memberOnly  Boolean @default(false) @map("member_only")
 
   products CollectionProduct[]
@@ -1373,7 +1375,8 @@ model Campaign {
   startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
   paused    Boolean  @default(false)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   placements   Placement[]

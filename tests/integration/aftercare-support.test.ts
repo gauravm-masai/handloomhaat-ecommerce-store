@@ -47,7 +47,7 @@ async function buy(customerId: string, withStitched: boolean) {
 }
 
 const make = async (name: string) =>
-  (await db.customer.create({ data: { email: `${name}.${stamp}@aftercare-test.invalid`, name, birthDate: new Date("1990-01-01") }, select: { id: true } })).id;
+  (await db.customer.create({ data: { email: `${name}.${stamp}@aftercare-test.invalid`, name, birthDate: new Date("1990-01-01"), aiConsentAt: new Date() }, select: { id: true } })).id;
 
 // Its own small catalogue, so the test needs neither the imported catalogue nor leaves anything in it.
 let weaverId = "";
@@ -116,6 +116,28 @@ describe("support chat", () => {
     expect(r.chat.history.map((m) => m.role)).toEqual(["CUSTOMER", "ASSISTANT"]);
     expect(await db.chatConversation.count({ where: { customerId: asha } })).toBe(0);
     expect(await db.aiUsage.count({ where: { customerId: asha, status: "SETTLED" } })).toBe(1);
+  });
+
+  it("needs the saved AI choice for the AI, but fixed replies stay open", async () => {
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+    const generate = ok("x");
+    const used = await db.aiUsage.count({ where: { customerId: asha } });
+    expect(await send(asha, { orderId, lineId }, generate)).toEqual({ kind: "aiConsent" });
+    expect(generate).not.toHaveBeenCalled();
+    expect(await db.aiUsage.count({ where: { customerId: asha } })).toBe(used);
+    // Asking for a person is answered by a fixed rule, with no AI.
+    expect(await send(asha, { text: "I want to speak to a human" }, generate)).toMatchObject({ kind: "answer", handoff: true });
+
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
+    const withdrawing = vi.fn<(input: { system: string; turns: { role: string; text: string }[] }) => Promise<string>>(async () => {
+      await db.customer.update({ where: { id: asha }, data: { aiConsentAt: null } });
+      return "Yes.";
+    });
+    expect(await send(asha, { orderId, lineId }, withdrawing)).toEqual({ kind: "aiConsent" });
+    expect(await db.aiUsage.count({ where: { customerId: asha, status: "RESERVED" } })).toBe(0);
+    // Given-back rows are cleared so later tests count only their own.
+    await db.aiUsage.deleteMany({ where: { customerId: asha, status: "RELEASED" } });
+    await db.customer.update({ where: { id: asha }, data: { aiConsentAt: new Date() } });
   });
 
   it("follows on with the history it was given back", async () => {

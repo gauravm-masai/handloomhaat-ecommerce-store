@@ -6,6 +6,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { makeTranslate } from "@/lib/translate";
+import { setAiConsent } from "@/modules/ai/actions";
 import { visualCards } from "@/modules/search/actions";
 import type { ImageSearchResult } from "@/modules/search/image";
 import type { Match } from "@/modules/search/rules";
@@ -57,12 +58,15 @@ export function ImageSearchProvider({
   copy,
   viewer,
   allowance,
+  aiConsent,
   children,
 }: {
   copy: Record<string, string>;
   /** Null for a guest. */
   viewer: string | null;
   allowance: { left: number; limit: number } | null;
+  /** The saved AI choice. Without it the AI is not called. */
+  aiConsent: boolean;
   children: ReactNode;
 }) {
   const t = makeTranslate(copy);
@@ -70,6 +74,7 @@ export function ImageSearchProvider({
   const [reference, setReference] = useState<Reference | null>(null);
   const [showing, setShowing] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [aiAllowed, setAiAllowed] = useState(aiConsent);
   const [photo, setPhoto] = useState<{ blob: Blob; key: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -121,7 +126,7 @@ export function ImageSearchProvider({
   }
 
   async function find() {
-    if (!photo || !agreed || !viewer || busy) return;
+    if (!photo || !agreed || !aiAllowed || !viewer || busy) return;
     const form = new FormData();
     form.set("requestKey", photo.key);
     form.set("viewer", viewer);
@@ -145,12 +150,27 @@ export function ImageSearchProvider({
         setLeft(0);
       } else {
         if (result.kind === "expired" || result.kind === "signin") setReference(null);
+        if (result.kind === "aiConsent") setAiAllowed(false);
         setError(t(`error.${result.kind}`));
       }
     } catch {
       if (controller.signal.aborted) return;
       setBusy(false);
       setError(t("error.unavailable"));
+    }
+  }
+
+  async function allowAi(on: boolean) {
+    setError("");
+    setAiAllowed(on);
+    if (!on) {
+      discard();
+      setReference(null);
+    }
+    const saved = await setAiConsent(on).catch(() => false);
+    if (!saved) {
+      setAiAllowed(!on);
+      setError(t("error.aiConsentSave"));
     }
   }
 
@@ -188,6 +208,10 @@ export function ImageSearchProvider({
               <p className="type-body">{t("image.body")}</p>
               <p className="type-label text-muted">{t("image.privacy")}</p>
               <label className="type-body flex items-start gap-2">
+                <input type="checkbox" checked={aiAllowed} onChange={(e) => void allowAi(e.target.checked)} className="mt-1 size-4 accent-peacock" />
+                <span>{t("image.aiConsent")}</span>
+              </label>
+              <label className="type-body flex items-start gap-2">
                 <input
                   type="checkbox"
                   checked={agreed}
@@ -205,7 +229,7 @@ export function ImageSearchProvider({
               </label>
               <label className="type-label flex flex-col gap-2 rounded-panel bg-sage p-4 font-medium">
                 {t("image.file")}
-                <input type="file" accept={TYPES.join(",")} disabled={!agreed} onChange={(e) => void choose(e.target.files?.[0])} className="type-label" />
+                <input type="file" accept={TYPES.join(",")} disabled={!agreed || !aiAllowed} onChange={(e) => void choose(e.target.files?.[0])} className="type-label" />
               </label>
               {photo ? (
                 // A picture held only in this tab, so there is nothing for an image service to fetch.
@@ -217,7 +241,7 @@ export function ImageSearchProvider({
                   {error}
                 </p>
               ) : null}
-              <Button onClick={find} disabled={!photo || !agreed} pending={busy} pendingLabel={t("image.finding")}>
+              <Button onClick={find} disabled={!photo || !agreed || !aiAllowed} pending={busy} pendingLabel={t("image.finding")}>
                 {t("image.find")}
               </Button>
             </div>

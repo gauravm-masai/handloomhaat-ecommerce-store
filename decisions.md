@@ -1027,3 +1027,26 @@ Claude's suggestions, not yet decided:
 - The reference picture is dropped when the shopper leaves the shop page, so opening a product and going back starts from the word search.
 - Popularity is units sold less cancellations, including the sample orders.
 - Every listing card now shows fabric and, where there are reviews, the rating.
+
+## 17 Dec 2026: My Account, the rest of the wireframe
+
+### Claude's choices filling gaps, for my review
+
+- My Account is now a shell (`/account` layout) with the wireframe's 11-item side menu: Overview, My orders, Returns & refunds, Wishlist, Membership, Profile, Addresses, Measurements, Preferences, Password & security, Help & tickets. New pages: `/account` (overview), `/account/profile`, `/account/addresses`, `/account/measurements`, `/account/preferences`, `/account/security`. Orders, returns, wishlist, membership and help stay on their existing pages; the menu links to them, so the menu is not shown on those pages.
+- Password change and account closing moved from `/account` to `/account/security`; the confirmation redirect is `/account/security?notice=password`.
+- Addresses: new column `address.is_default` (migration `20261226000000_address_default`, applied to the development database). One default per shopper, enforced by a partial unique index. The first saved address is the default; removing the default promotes the newest. Checkout lists the default first and the first address saved at checkout becomes the default. Editing checks the version shown on the form, so an edit made in another tab is not overwritten. Limit 10.
+- Measurements: a profile is complete (all ten fields, quarter-inches, ranges and "underbust not above bust" from the checkout rules; the wireframe preview also required complete profiles). Unique name per shopper ignoring case. Editing raises the version; bag lines keep their own copy of the numbers. A profile used by a line in the bag cannot be deleted (as in the wireframe). Limit 10.
+- Preferences: marketing, AI and try-on are three separate choices. A timestamp changes only for the choice that flipped; withdrawing clears it. Marketing and try-on were already enforced downstream (campaign audience, try-on consent). The AI choice is stored but does not yet block the stylist, because my earlier decision is that photos need consent each time and the stylist has no age limit. Tell me if you want the stylist to require this switch.
+- Not built here (exist elsewhere or out of this slice): inline order tracking and cancel/return forms inside the account shell, in-account points history (it is on `/membership`), ticket list inside the account (help page).
+- Strings are `acct.*` rows in `data/content/strings.json` (117 added, seeded with `npm run seed:content`).
+
+### 17 Dec 2026: stylist follows the AI preference (my decision)
+
+- The stylist now needs the saved AI choice (`customer.ai_consent_at`), the same way try-on needs its own. Asking the AI is refused with a clear message without it; the server checks before calling Gemini and again after, so an answer is dropped (and the message given back) if consent is withdrawn meanwhile. The chip filters never call the AI and stay open. A photo still needs its own tick each time.
+- The stylist page has a checkbox that saves immediately and is the same switch as My Account, Preferences. Image search and support chat are not changed.
+
+### 17 Dec 2026: image search and support chat follow the AI preference (my decision)
+
+- All three AI features now need the saved AI choice (`customer.ai_consent_at`, set in My Account, Preferences or on the feature's own box): stylist, image search and support chat. This replaces the earlier note that image search consent "is not saved to the account"; the per-picture tick on image search and per-photo tick on the stylist stay as well. The check is one shared function (`src/modules/ai/consent.ts`) and one shared save action (`src/modules/ai/actions.ts`).
+- Server order: signed in, then consent, then the allowance is reserved, then Gemini is called, then consent is checked again. Withdrawing while the AI answers throws the answer away and gives the message back.
+- Support chat: only the AI answers need it. The fixed replies (another order's number, "I want a person") and the ticket buttons, FAQs and tickets work without it, so a shopper can always reach a human.

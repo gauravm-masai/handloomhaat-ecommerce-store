@@ -118,6 +118,10 @@ test("the chat answers, or says plainly that AI is not available; FAQs and ticke
   made.push(email);
   const { recent } = await deliveredOrders(email);
   await page.goto(`/help?order=${recent}`);
+  // Without the saved AI choice the chat explains what to do and tickets stay open.
+  await page.getByRole("button", { name: "Where is my order?" }).click();
+  await expect(page.getByText("Tick the AI assistant box above to chat.")).toBeVisible();
+  await page.getByLabel(/use the AI assistant/).check();
   await page.getByRole("button", { name: "Where is my order?" }).click();
   const log = page.getByRole("log");
   // Either the model answered (greeting plus two messages) or the page says AI is not available.
