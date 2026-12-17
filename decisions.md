@@ -1009,3 +1009,21 @@ Claude's suggestions, not yet decided:
 - No support phone number or email exists, so none is shown. A guest therefore cannot raise a grievance; a real store needs a public contact.
 - The woven pattern is left out, because there is no approved artwork.
 - Orders do not yet record which version of the Terms applied. This needs a database change.
+
+## 17 Dec 2026: advanced search and search by image (PRD-01 J04 and J05)
+
+My decisions:
+
+- Build advanced search from the wireframe and its build guide.
+
+Claude's suggestions, not yet decided:
+
+- Search stays on the shop page (`/products`). The header's search icon opens it with the search box focused.
+- Typed words match the start of a word, so "red" no longer finds "embroidered". "Under" excludes the amount; "up to" includes it.
+- The catalogue records no weight or season, so "lightweight", "summer" and "monsoon" narrow nothing and the shopper is told. The wireframe's "summer means cotton" rule was not copied.
+- Image search compares the picture with each product's catalogue details (name, weave, fabric, colours, description), not with its photographs. Sending every photograph on each search would be slow and costly. No model wording is shown, only "Similar: colour, motif, texture, shape".
+- A search that finds no confident match still takes one message, because the AI did the work. A failed one is given back.
+- Consent is asked on the search itself and is not saved to the account.
+- The reference picture is dropped when the shopper leaves the shop page, so opening a product and going back starts from the word search.
+- Popularity is units sold less cancellations, including the sample orders.
+- Every listing card now shows fabric and, where there are reviews, the rating.

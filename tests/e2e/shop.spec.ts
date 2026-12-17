@@ -46,9 +46,11 @@ test("a malformed address is handled, not an error", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("search narrows the list after typing", async ({ page }) => {
+test("search narrows the list once submitted", async ({ page }) => {
   await page.goto("/products");
-  await page.getByRole("searchbox", { name: "Search the collection" }).fill("jamdani");
+  const box = page.getByRole("combobox", { name: "Search the collection" });
+  await box.fill("jamdani");
+  await box.press("Enter");
   await expect(page).toHaveURL(/q=jamdani/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("jamdani");
 });

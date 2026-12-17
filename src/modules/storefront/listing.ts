@@ -6,18 +6,22 @@ import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
 import { productsFor } from "@/modules/catalog/visibility";
 import { getViewer } from "@/modules/marketing/visibility";
+import { getAggregates } from "@/modules/reviews/service";
 import { productHref, weaverHref } from "@/modules/content/links";
 import { toPicture } from "./picture";
 import type { Picture, ProductCard } from "./catalogue";
 import {
+  alternatives,
   buildFacets,
   compareSizes,
   filterProducts,
   matchingVariants,
+  passes,
   pageOf,
   parseListingQuery,
   priceBands,
   sortProducts,
+  type Constraint,
   type FacetGroup,
   type ListingProduct,
   type ListingQuery,
@@ -31,6 +35,8 @@ export type ListingCard = ProductCard & {
   colours: string[];
   sizes: string[];
   pictures: Picture[];
+  /** From the visible reviews, as on the product page. Null when there are none. */
+  rating: { average: number; count: number } | null;
 };
 
 type ImageRow = Picture & { variantId: string | null };
@@ -112,7 +118,7 @@ const picture = (i: ImageRow | undefined): Picture | null => {
 };
 
 function toCard(product: ListingProduct, images: ImageRow[], query: ListingQuery): ListingCard {
-  const matched = matchingVariants(product, query.facets);
+  const matched = matchingVariants(product, query);
   const pool = (matched.length > 0 ? matched : product.variants).slice().sort((a, b) => a.pricePaise - b.pricePaise);
   const lead = pool[0];
   const own = images.filter((i) => i.variantId === lead.id);
@@ -121,7 +127,7 @@ function toCard(product: ListingProduct, images: ImageRow[], query: ListingQuery
   const gallery = [...own, ...shared, ...images.filter((i) => i.variantId !== null && i.variantId !== lead.id)];
   const cover = gallery[0];
   const hover = gallery[1];
-  const chosen = (["colour", "size", "price"] as const).some((k) => query.facets[k].length > 0);
+  const chosen = (["colour", "size", "price"] as const).some((k) => query.facets[k].length > 0) || (matched.length > 0 && matched.length < product.variants.length);
   return {
     id: product.id,
     code: product.code,
@@ -140,7 +146,19 @@ function toCard(product: ListingProduct, images: ImageRow[], query: ListingQuery
     colours: [...new Set(product.variants.map((v) => v.colour).filter(Boolean))],
     sizes: [...new Set(product.variants.map((v) => v.size).filter(Boolean))].sort(compareSizes),
     pictures: gallery.slice(0, 2).map((i) => ({ url: i.url, alt: i.alt })),
+    rating: null,
   };
+}
+
+async function toCards(products: ListingProduct[], images: Map<string, ImageRow[]>, query: ListingQuery): Promise<ListingCard[]> {
+  const ratings = await getAggregates(products.map((p) => p.id));
+  return products.map((p) => ({ ...toCard(p, images.get(p.id) ?? [], query), rating: ratings.get(p.id) ?? null }));
+}
+
+/** Units sold, less cancellations, which is what "popularity" means (PRD-01 J05). */
+async function unitsSold(): Promise<Map<string, number>> {
+  const rows = await getDb().orderItem.groupBy({ by: ["productId"], _sum: { quantity: true, cancelledQuantity: true } });
+  return new Map(rows.map((r) => [r.productId, (r._sum.quantity ?? 0) - (r._sum.cancelledQuantity ?? 0)]));
 }
 
 export type ListingContext = {
@@ -160,6 +178,9 @@ export type Listing = {
   context: ListingContext;
   weaves: number;
   states: number;
+  /** Offered, with what differs, only when nothing matches. */
+  alternatives: { card: ListingCard; missed: Constraint[] }[];
+  categories: { slug: string; name: string }[];
   /** A second photograph of the lead product, used behind the banner. */
   banner: Picture | null;
 };
@@ -167,9 +188,12 @@ export type Listing = {
 export async function getListing(query: ListingQuery): Promise<Listing> {
   const { products, images, categories, bands, pageSize } = await load();
   const matched = filterProducts(products, query);
-  const sorted = sortProducts(matched, query);
+  const sorted = sortProducts(matched, query, query.sort === "popular" ? await unitsSold() : undefined);
   const { shown, nextCursor } = pageOf(sorted, query.cursor, pageSize);
-  const cards = shown.map((p) => toCard(p, images.get(p.id) ?? [], query));
+  const cards = await toCards(shown, images, query);
+  const near = sorted.length === 0 ? alternatives(products, query) : [];
+  // A near match is shown at its own price, not one narrowed by the wishes it misses.
+  const nearCards = await toCards(near.map((n) => n.product), images, parseListingQuery({}));
 
   // Collections offered in the selector: those that hold products matching everything but the collection.
   const withoutCollection = filterProducts(products, { ...query, collection: null });
@@ -206,6 +230,11 @@ export async function getListing(query: ListingQuery): Promise<Listing> {
     },
     weaves: new Set(sorted.map((p) => p.weave).filter(Boolean)).size,
     states: new Set(sorted.map((p) => p.state).filter(Boolean)).size,
+    alternatives: near.map((n, i) => ({ card: nearCards[i], missed: n.missed })),
+    categories: categories
+      .filter((c) => !c.parentId && products.some((p) => p.categorySlugs.includes(c.slug)))
+      .map((c) => ({ slug: c.slug, name: c.name }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     banner: cards[0]?.pictures[1] ?? cards[0]?.pictures[0] ?? null,
   };
 }
@@ -224,4 +253,39 @@ export async function getCardsByIds(ids: string[]): Promise<RecentCard[]> {
     const top = categories.find((c) => c.slug === product.categorySlugs.at(-1));
     return [{ ...toCard(product, images.get(id) ?? [], query), category: top?.name ?? "" }];
   });
+}
+
+export type Suggestion = { id: string; name: string; price: string; image: Picture | null };
+
+/** Names for the search box, from the same products and rules as the results. */
+export async function getSuggestions(q: string, count = 5): Promise<{ total: number; items: Suggestion[] }> {
+  const { products, images } = await load();
+  const query = parseListingQuery({ q });
+  if (!query.q) return { total: 0, items: [] };
+  const sorted = sortProducts(filterProducts(products, query), query);
+  return {
+    total: sorted.length,
+    items: sorted.slice(0, count).map((p) => {
+      const card = toCard(p, images.get(p.id) ?? [], query);
+      return { id: p.id, name: p.name, price: card.price, image: card.image };
+    }),
+  };
+}
+
+/** The visible catalogue as image search describes it to the AI. */
+export async function getSearchCatalogue(): Promise<ListingProduct[]> {
+  return (await load()).products;
+}
+
+/**
+ * The cards for a reference picture: its picks, narrowed by the same words and
+ * filters as any search, in similarity order unless another order is chosen.
+ * A code this shopper may not see is simply absent.
+ */
+export async function getRankedCards(codes: string[], query: ListingQuery): Promise<ListingCard[]> {
+  const { products, images } = await load();
+  const byCode = new Map(products.map((p) => [p.code, p]));
+  const picked = codes.flatMap((code) => byCode.get(code) ?? []).filter((p) => passes(p, query));
+  const ordered = query.sort === "featured" ? picked : sortProducts(picked, query, query.sort === "popular" ? await unitsSold() : undefined);
+  return toCards(ordered, images, query);
 }

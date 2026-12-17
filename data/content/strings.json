@@ -5839,5 +5839,265 @@
   { "key": "terms.s.help.title", "text": "Support and complaints" },
   { "key": "terms.s.help.p1", "text": "For an order issue, sign in and open Customer Support. Ask for a person in chat or raise a ticket directly, even if you have reached the chat limit. Keep your ticket reference. Never send a password, OTP or payment PIN." },
   { "key": "terms.s.versions.title", "text": "Updates to these terms" },
-  { "key": "terms.s.versions.p1", "text": "Published revisions will show the date they take effect. Keep a copy of the terms and order details shown when you buy." }
+  { "key": "terms.s.versions.p1", "text": "Published revisions will show the date they take effect. Keep a copy of the terms and order details shown when you buy." },
+  {
+    "key": "listing.sort.relevance",
+    "text": "Relevance"
+  },
+  {
+    "key": "listing.sort.newest",
+    "text": "Newest"
+  },
+  {
+    "key": "listing.sort.popular",
+    "text": "Most popular"
+  },
+  {
+    "key": "search.label",
+    "text": "Search the collection"
+  },
+  {
+    "key": "search.placeholder",
+    "text": "Try ‘cotton sarees under ₹5,000’"
+  },
+  {
+    "key": "search.submit",
+    "text": "Search"
+  },
+  {
+    "key": "search.suggestions",
+    "text": "Suggested pieces"
+  },
+  {
+    "key": "search.announce",
+    "text": "{n} matching pieces"
+  },
+  {
+    "key": "search.try",
+    "text": "Try"
+  },
+  {
+    "key": "search.example.1",
+    "text": "Cotton sarees under ₹5,000"
+  },
+  {
+    "key": "search.example.2",
+    "text": "Kanjeevaram silk"
+  },
+  {
+    "key": "search.example.3",
+    "text": "Wedding sarees up to ₹20,000"
+  },
+  {
+    "key": "search.unknown",
+    "text": "We do not record weight or season, so these words did not narrow the results: {words}."
+  },
+  {
+    "key": "search.category",
+    "text": "Category"
+  },
+  {
+    "key": "search.category.all",
+    "text": "All categories"
+  },
+  {
+    "key": "search.range",
+    "text": "Price range (₹)"
+  },
+  {
+    "key": "search.range.min",
+    "text": "Minimum price in rupees"
+  },
+  {
+    "key": "search.range.max",
+    "text": "Maximum price in rupees"
+  },
+  {
+    "key": "search.range.min.short",
+    "text": "Min"
+  },
+  {
+    "key": "search.range.max.short",
+    "text": "Max"
+  },
+  {
+    "key": "search.range.apply",
+    "text": "Apply price"
+  },
+  {
+    "key": "search.range.invalid",
+    "text": "The minimum is higher than the maximum. Correct the range to use it."
+  },
+  {
+    "key": "search.chip.min",
+    "text": "From {price}"
+  },
+  {
+    "key": "search.chip.max",
+    "text": "Up to {price}"
+  },
+  {
+    "key": "search.rating",
+    "text": "★ {average} ({count} reviews)"
+  },
+  {
+    "key": "search.alternatives.heading",
+    "text": "Close alternatives"
+  },
+  {
+    "key": "search.alternatives.body",
+    "text": "These are not exact matches. Each one says what differs."
+  },
+  {
+    "key": "search.differs",
+    "text": "Differs on: {list}"
+  },
+  {
+    "key": "search.differs.price",
+    "text": "price"
+  },
+  {
+    "key": "search.differs.category",
+    "text": "category"
+  },
+  {
+    "key": "search.differs.collection",
+    "text": "collection"
+  },
+  {
+    "key": "search.image.open",
+    "text": "Search by image"
+  },
+  {
+    "key": "search.image.title",
+    "text": "Search by image"
+  },
+  {
+    "key": "search.image.close",
+    "text": "Close"
+  },
+  {
+    "key": "search.image.signin.title",
+    "text": "Sign in to search by image"
+  },
+  {
+    "key": "search.image.signin.body",
+    "text": "You can still search by words without signing in."
+  },
+  {
+    "key": "search.image.signin.action",
+    "text": "Sign in"
+  },
+  {
+    "key": "search.image.left",
+    "text": "{left} of {limit} AI messages left today, shared with support chat and the stylist."
+  },
+  {
+    "key": "search.image.limit",
+    "text": "You have used all {limit} AI messages for today. They renew at midnight India time. Search by words still works."
+  },
+  {
+    "key": "search.image.back",
+    "text": "Back to search"
+  },
+  {
+    "key": "search.image.body",
+    "text": "Choose a close-up of a fabric or garment. We look for pieces with a similar colour, motif, texture or shape. Your words and filters still apply."
+  },
+  {
+    "key": "search.image.privacy",
+    "text": "Your picture is sent to Google Gemini only to find similar products. HandloomHaat does not save it, and asks Google not to store it. Google may keep it in abuse-monitoring logs for a limited period."
+  },
+  {
+    "key": "search.image.consent",
+    "text": "I agree to use this picture for product search."
+  },
+  {
+    "key": "search.image.file",
+    "text": "JPG, PNG or WebP, up to 10 MB"
+  },
+  {
+    "key": "search.image.preview",
+    "text": "The picture you chose"
+  },
+  {
+    "key": "search.image.find",
+    "text": "Find similar pieces"
+  },
+  {
+    "key": "search.image.finding",
+    "text": "Looking…"
+  },
+  {
+    "key": "search.image.reference",
+    "text": "Your reference picture"
+  },
+  {
+    "key": "search.image.loading",
+    "text": "Loading similar pieces…"
+  },
+  {
+    "key": "search.image.results",
+    "text": "Similar pieces: {n}"
+  },
+  {
+    "key": "search.image.none",
+    "text": "No confident match for these words and filters. Try another picture or remove a filter."
+  },
+  {
+    "key": "search.image.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "search.image.replace",
+    "text": "Replace picture"
+  },
+  {
+    "key": "search.image.remove",
+    "text": "Remove picture"
+  },
+  {
+    "key": "search.image.alike",
+    "text": "Similar: {traits}"
+  },
+  {
+    "key": "search.image.trait.colour",
+    "text": "colour"
+  },
+  {
+    "key": "search.image.trait.motif",
+    "text": "motif"
+  },
+  {
+    "key": "search.image.trait.texture",
+    "text": "texture"
+  },
+  {
+    "key": "search.image.trait.silhouette",
+    "text": "shape"
+  },
+  {
+    "key": "search.error.photo",
+    "text": "This file could not be read. Choose another JPG, PNG or WebP, at least 320 by 480 pixels and up to 10 MB."
+  },
+  {
+    "key": "search.error.consent",
+    "text": "Tick the consent box to search by picture."
+  },
+  {
+    "key": "search.error.unavailable",
+    "text": "AI is not available right now"
+  },
+  {
+    "key": "search.error.invalid",
+    "text": "That did not work. Choose the picture again."
+  },
+  {
+    "key": "search.error.signin",
+    "text": "Sign in again to search by picture."
+  },
+  {
+    "key": "search.error.expired",
+    "text": "Your session changed. Reload the page and try again."
+  }
 ]

@@ -5,14 +5,20 @@ import { ActiveFilters } from "@/components/shop/ActiveFilters";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { EmptyResults } from "@/components/shop/EmptyResults";
 import { FilterRail, type RailGroup } from "@/components/shop/FilterRail";
+import { ImageSearchProvider, VisualResults } from "@/components/shop/ImageSearch";
 import { ListingBanner } from "@/components/shop/ListingBanner";
 import { ListingShell, Results } from "@/components/shop/ListingShell";
 import { ListingSkeleton } from "@/components/shop/ListingSkeleton";
 import { ListingToolbar } from "@/components/shop/ListingToolbar";
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { RangeFilters } from "@/components/shop/RangeFilters";
+import { SearchBox } from "@/components/shop/SearchBox";
 import { Container } from "@/components/ui/Container";
+import { ProductCard } from "@/components/ui/ProductCard";
 import { formatInr } from "@/lib/money";
 import { pluralise } from "@/lib/plural";
+import { getShopperId } from "@/lib/session";
+import { remainingToday } from "@/modules/ai/quota";
 import { getStrings, type Strings } from "@/modules/content/strings";
 import { getListing } from "@/modules/storefront/listing";
 import {
@@ -22,9 +28,13 @@ import {
   listingHref,
   parseBand,
   parseListingQuery,
+  rangeInvalid,
+  type Constraint,
   type FacetKey,
   type ListingQuery,
 } from "@/modules/storefront/listing-query";
+import { parseSearch } from "@/modules/storefront/search-query";
+import { viewerKey } from "@/modules/tryon/service";
 
 // Read on every request: a price or wording change shows on the next load.
 export const dynamic = "force-dynamic";
@@ -45,14 +55,22 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const raw = await searchParams;
   const query = parseListingQuery(raw);
-  const s = await getStrings();
+  const [s, customerId] = await Promise.all([getStrings(), getShopperId()]);
+  const allowance = customerId ? await remainingToday(customerId) : null;
+  const searchCopy = s.group("search");
   // A new address is a new boundary, so the placeholders show while the next results load.
   return (
     // The shell stays mounted across changes, so an open filter panel on a phone stays open.
     <ListingShell>
-      <Suspense key={listingHref(PATH, query, true)} fallback={<ListingSkeleton label={s.text("listing.loading")} />}>
-        <Listing query={query} s={s} />
-      </Suspense>
+      {/* Above the results' boundary, so what is typed and the reference picture survive a change of filters. */}
+      <ImageSearchProvider copy={searchCopy} viewer={customerId ? viewerKey(customerId) : null} allowance={allowance}>
+        <Container className="py-6">
+          <SearchBox copy={searchCopy} />
+        </Container>
+        <Suspense key={listingHref(PATH, query, true)} fallback={<ListingSkeleton label={s.text("listing.loading")} />}>
+          <Listing query={query} s={s} />
+        </Suspense>
+      </ImageSearchProvider>
       <RecentStrip copy={s.group("recent")} />
     </ListingShell>
   );
@@ -120,6 +138,8 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
     ...(query.category && context.categoryTrail.length > 0
       ? [{ id: "category", label: context.categoryTrail[context.categoryTrail.length - 1].name, href: without((q) => ({ ...q, category: null })) }]
       : []),
+    ...(query.min !== null ? [{ id: "min", label: s.text("search.chip.min", { price: formatInr(query.min * 100) }), href: without((q) => ({ ...q, min: null })) }] : []),
+    ...(query.max !== null ? [{ id: "max", label: s.text("search.chip.max", { price: formatInr(query.max * 100) }), href: without((q) => ({ ...q, max: null })) }] : []),
     ...FACET_KEYS.flatMap((key) =>
       query.facets[key].map((value) => {
         const option = groups.find((g) => g.key === key)?.options.find((o) => o.value === value);
@@ -128,7 +148,15 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
     ),
   ].map((c) => ({ ...c, remove: s.text("listing.filters.remove", { name: c.label }) }));
 
-  const sorts = SORT_KEYS.map((value) => ({ value, label: s.text(`listing.sort.${value}`) }));
+  // With words to match, the default order is by how well each piece matches them.
+  const sorts = SORT_KEYS.map((value) => ({ value, label: s.text(value === "featured" && query.q ? "listing.sort.relevance" : `listing.sort.${value}`) }));
+  const unknown = parseSearch(query.q).unknown;
+  const missedLabel = (c: Constraint) => {
+    if (c.kind === "word") return `“${c.value}”`;
+    if (c.kind === "facet") return s.text(`listing.facet.${c.key}`);
+    return s.text(`search.differs.${c.kind}`);
+  };
+  const rating = s.text("search.rating");
   const moreHref = listing.nextCursor ? listingHref(PATH, { ...query, cursor: listing.nextCursor }, true) : null;
   const quick = {
     open: s.text("listing.quick.open"),
@@ -141,6 +169,8 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
     full: s.text("listing.quick.full"),
     from: s.text("common.from"),
   };
+  // Clearing filters keeps what was typed (and any reference picture); starting over drops both.
+  const cleared = listingHref(PATH, { ...emptyQuery, q: query.q });
 
   return (
     <>
@@ -150,28 +180,38 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
         <ListingToolbar
           copy={{
             filters: s.text("listing.filters.open"),
-            search: s.text("listing.search.label"),
-            searchPlaceholder: s.text("listing.search.placeholder"),
             sort: s.text("listing.sort.label"),
             collection: s.text("listing.collection.label"),
             allCollections: s.text("listing.collection.all"),
           }}
           count={countText}
-          query={query.q}
           collection={query.collection}
           collections={listing.collections.map((c) => ({ value: c.slug, label: c.name }))}
           sort={query.sort}
           sorts={sorts}
         />
         <ActiveFilters label={s.text("listing.filters.applied")} chips={chips} />
+        {unknown.length > 0 ? <p className="type-label mb-4 text-muted">{s.text("search.unknown", { words: unknown.join(", ") })}</p> : null}
         <div className="lg:flex lg:gap-8">
           <FilterRail
             groups={groups}
             copy={{ heading: s.text("listing.filters.heading"), clear: s.text("listing.filters.clear") }}
-            clearHref={PATH}
-            anySelected={hasFilters(query)}
+            clearHref={cleared}
+            anySelected={hasFilters({ ...query, q: "" })}
+            range={
+              <RangeFilters
+                key={`${query.min}-${query.max}`}
+                copy={s.group("search")}
+                categories={listing.categories.map((c) => ({ value: c.slug, label: c.name }))}
+                category={query.category}
+                min={query.min}
+                max={query.max}
+                invalid={rangeInvalid(query)}
+              />
+            }
           />
           <Results className="min-w-0 flex-1">
+            <VisualResults copy={{ from: s.text("common.from"), quick, rating }}>
             {listing.cards.length > 0 ? (
               <ProductGrid
                 cards={listing.cards}
@@ -182,15 +222,35 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
                   quick,
                   more: s.text("listing.more"),
                   status: s.text("listing.more.status", { shown: listing.cards.length, total: listing.total }),
+                  rating,
                 }}
               />
             ) : (
-              <EmptyResults
-                heading={s.text("listing.empty.heading")}
-                body={s.text("listing.empty.body")}
-                reset={{ label: s.text("listing.empty.reset"), href: PATH }}
-              />
+              <>
+                <EmptyResults
+                  heading={s.text("listing.empty.heading")}
+                  body={s.text("listing.empty.body")}
+                  reset={{ label: s.text("listing.empty.reset"), href: PATH }}
+                />
+                {listing.alternatives.length > 0 ? (
+                  <section aria-labelledby="alternatives-heading" className="mt-10">
+                    <h2 id="alternatives-heading" className="type-section text-peacock">
+                      {s.text("search.alternatives.heading")}
+                    </h2>
+                    <p className="type-body mb-5">{s.text("search.alternatives.body")}</p>
+                    <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-6">
+                      {listing.alternatives.map(({ card, missed }) => (
+                        <li key={card.id}>
+                          <ProductCard product={card} fromLabel={s.text("common.from")} ratingLabel={rating} />
+                          <p className="type-label mt-1 text-madder">{s.text("search.differs", { list: missed.map(missedLabel).join(", ") })}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+              </>
             )}
+            </VisualResults>
           </Results>
         </div>
       </Container>

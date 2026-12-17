@@ -1,18 +1,33 @@
 // Stories, heritage and the lookbook against the development database.
-// Needs migration 20261219000000 and `npm run seed:content` + `npm run seed:editorial`.
-// Draft isolation writes and removes its own rows; everything else only reads.
-import { existsSync } from "node:fs";
-import { afterAll, describe, expect, it, vi } from "vitest";
+// Needs `npm run seed:content` and the imported catalogue. It adds the starting
+// stories and looks that are not there, and removes again the ones it added.
+import { existsSync, readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { getCraft, getHeritage, getLook, getRegions, getStories, getStory } from "@/modules/editorial/queries";
+import { editorialFile, seedEditorial } from "@/modules/editorial/seed";
 
 vi.mock("server-only", () => ({}));
 vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const made: string[] = [];
+const added = { stories: [] as string[], looks: [] as string[] };
+
+beforeAll(async () => {
+  const db = getDb();
+  const content = editorialFile.parse(JSON.parse(readFileSync("data/content/editorial.json", "utf8")));
+  const [stories, looks] = await Promise.all([db.story.findMany({ select: { slug: true } }), db.look.findMany({ select: { slug: true } })]);
+  const absent = (rows: { slug: string }[], wanted: { slug: string }[]) => wanted.map((w) => w.slug).filter((slug) => !rows.some((r) => r.slug === slug));
+  added.stories = absent(stories, content.stories);
+  added.looks = absent(looks, content.looks);
+  await seedEditorial(db, content);
+}, 90_000);
+
 afterAll(async () => {
-  await getDb().story.deleteMany({ where: { slug: { in: made } } });
+  const db = getDb();
+  await db.look.deleteMany({ where: { slug: { in: added.looks } } });
+  await db.story.deleteMany({ where: { slug: { in: [...added.stories, ...made] } } });
 });
 
 describe("stories", () => {

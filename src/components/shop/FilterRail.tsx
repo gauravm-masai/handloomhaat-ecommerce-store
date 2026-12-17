@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic } from "react";
+import { useOptimistic, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { FacetKey } from "@/modules/storefront/listing-query";
 import { useListing } from "./ListingShell";
@@ -19,11 +19,14 @@ export function FilterRail({
   copy,
   clearHref,
   anySelected,
+  range,
 }: {
   groups: RailGroup[];
   copy: { heading: string; clear: string };
   clearHref: string;
   anySelected: boolean;
+  /** The category choice and the shopper's own price range. */
+  range: ReactNode;
 }) {
   const { update, filtersOpen } = useListing();
   // A box ticks the moment it is clicked; the server's answer then confirms or corrects it.
@@ -58,6 +61,7 @@ export function FilterRail({
           </Link>
         ) : null}
       </div>
+      {range}
       {shown.map((group) => (
         <details key={group.key} open={group.open || group.options.some((o) => o.selected)} className="border-b border-sage py-1">
           <summary className="type-body min-h-11 cursor-pointer list-none py-2.5 font-medium text-ink [&::-webkit-details-marker]:hidden">

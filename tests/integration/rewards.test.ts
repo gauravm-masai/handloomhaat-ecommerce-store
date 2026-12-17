@@ -1,7 +1,8 @@
 // Offers, points and reviews against the development database: a code and an
 // automatic offer at checkout, points earned on delivery and spent on the next
 // order, the rules for who may review, and the "Customers say" threshold.
-// It makes its own shoppers and removes them, and what they bought, afterwards.
+// It makes its own shoppers and offers, and removes them, and what was bought,
+// afterwards. It does not depend on the sample offers being there.
 import { existsSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
@@ -31,6 +32,23 @@ let ben = "";
 type Piece = { slug: string; sku: string; basePaise: number };
 let kurta: Piece; // in the automatic ₹300 offer's collection
 let plain: Piece; // covered by no automatic offer
+const offerIds: string[] = [];
+const ENDED = `ENDED${stamp}`;
+const SPENT = `SPENT${stamp}`;
+
+/** A ₹300 automatic offer on the everyday collection, one ended code and one with no uses left. */
+async function makeOffers() {
+  const { id: collectionId } = await db.collection.findUniqueOrThrow({ where: { slug: "everyday-handloom" }, select: { id: true } });
+  const day = 86_400_000;
+  const base = { type: "FIXED" as const, startsAt: new Date(Date.now() - 2 * day), endsAt: new Date(Date.now() + day) };
+  for (const data of [
+    { ...base, name: `Test automatic ${stamp}`, code: null, amountPaise: 30_000n, minSpendPaise: 200_000n, collections: { create: [{ collectionId }] } },
+    { ...base, name: `Test ended ${stamp}`, code: ENDED, amountPaise: 10_000n, endsAt: new Date(Date.now() - day) },
+    { ...base, name: `Test used up ${stamp}`, code: SPENT, amountPaise: 10_000n, totalLimit: 0 },
+  ]) {
+    offerIds.push((await db.offer.create({ data, select: { id: true } })).id);
+  }
+}
 
 const make = async (name: string) =>
   (
@@ -100,6 +118,7 @@ const deliver = (orderId: string) =>
 
 beforeAll(async () => {
   [anna, ben] = await Promise.all([make("anna"), make("ben")]);
+  await makeOffers();
   const find = (where: object) =>
     db.product.findFirstOrThrow({
       where: {
@@ -164,6 +183,7 @@ afterAll(async () => {
     await purgeShopper(db, id);
   }
   await db.customer.deleteMany({ where: { id: { in: [anna, ben] } } });
+  await db.offer.deleteMany({ where: { id: { in: offerIds } } });
   await db.$disconnect();
 });
 
@@ -184,7 +204,7 @@ describe("offers at checkout", { timeout: 30_000 }, () => {
       customColour: null,
       quantity: 1,
     });
-    for (const code of ["EXPIRED", "USED", "NOSUCHCODE"]) {
+    for (const code of [ENDED, SPENT, "NOSUCHCODE"]) {
       const result = await reviewCheckout(ben, form({ code }));
       expect(result).toMatchObject({ ok: false, reason: "benefits" });
     }

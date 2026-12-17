@@ -2,16 +2,18 @@
 // tested on their own. Filters live in the address, so a listing can be
 // shared, bookmarked and restored by the Back button.
 //
-// Rules (LLD section 4, Discovery; PLP build guide):
+// Rules (LLD section 4, Discovery; PLP and Advanced Search build guides):
 //  - OR inside one filter, AND between filters.
 //  - Size, colour and price are matched on the same active variant.
 //  - Counts are of distinct products.
 //  - A stable sort with the product id as the last tie-break.
 
+import { parseSearch, tokenise, wordMatches, type Search } from "./search-query";
+
 export const FACET_KEYS = ["price", "weave", "fabric", "colour", "occasion", "size", "state", "region", "craft", "artisan"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
-export const SORT_KEYS = ["featured", "price-asc", "price-desc", "name"] as const;
+export const SORT_KEYS = ["featured", "newest", "popular", "price-asc", "price-desc", "name"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
 export type ListingQuery = {
@@ -20,6 +22,9 @@ export type ListingQuery = {
   collection: string | null;
   facets: Record<FacetKey, string[]>;
   sort: SortKey;
+  /** The shopper's own price range in whole rupees, both ends included. */
+  min: number | null;
+  max: number | null;
   /** The id of the last product already shown. Everything up to it, and one more page, is shown. */
   cursor: string | null;
 };
@@ -74,6 +79,14 @@ export function parseBand(text: string): PriceBand | null {
 
 export const bandKey = (band: PriceBand) => `${band.from}-${band.to ?? ""}`;
 
+const rupees = (value: string | string[] | undefined): number | null => {
+  const text = one(value);
+  return text && /^\d{1,9}$/.test(text) ? Number(text) : null;
+};
+
+/** A minimum above the maximum cannot match anything, so the range is set aside and the shopper is told. */
+export const rangeInvalid = (query: ListingQuery) => query.min !== null && query.max !== null && query.min > query.max;
+
 /** Reads the address. Unknown or malformed values are ignored, never an error. */
 export function parseListingQuery(raw: Raw): ListingQuery {
   const facets = Object.fromEntries(
@@ -89,6 +102,8 @@ export function parseListingQuery(raw: Raw): ListingQuery {
     collection: one(raw.collection),
     facets,
     sort: (SORT_KEYS as readonly string[]).includes(sort ?? "") ? (sort as SortKey) : "featured",
+    min: rupees(raw.min),
+    max: rupees(raw.max),
     cursor: one(raw.cursor),
   };
 }
@@ -100,6 +115,8 @@ export function listingHref(path: string, query: ListingQuery, withCursor = fals
   if (query.category) params.set("category", query.category);
   if (query.collection) params.set("collection", query.collection);
   for (const key of FACET_KEYS) for (const value of query.facets[key]) params.append(key, value);
+  if (query.min !== null) params.set("min", String(query.min));
+  if (query.max !== null) params.set("max", String(query.max));
   if (query.sort !== "featured") params.set("sort", query.sort);
   if (withCursor && query.cursor) params.set("cursor", query.cursor);
   const text = params.toString();
@@ -107,7 +124,7 @@ export function listingHref(path: string, query: ListingQuery, withCursor = fals
 }
 
 export const hasFilters = (query: ListingQuery) =>
-  Boolean(query.q || query.category || query.collection) || FACET_KEYS.some((k) => query.facets[k].length > 0);
+  Boolean(query.q || query.category || query.collection) || query.min !== null || query.max !== null || FACET_KEYS.some((k) => query.facets[k].length > 0);
 
 // ── Matching ───────────────────────────────────────────────────────────────
 
@@ -131,8 +148,32 @@ function productValue(product: ListingProduct, key: FacetKey): string | null {
 
 const inBand = (paise: number, band: PriceBand) => paise >= band.from * 100 && (band.to === null || paise < band.to * 100);
 
-/** Does this one variant satisfy the colour, size and price filters, apart from `skip`? */
-function variantOk(variant: ListingVariant, facets: Record<FacetKey, string[]>, skip?: FacetKey): boolean {
+// The last search read, because one page asks about the same words many times.
+let last: { q: string; search: Search } | null = null;
+const searchOf = (q: string) => (last?.q === q ? last : (last = { q, search: parseSearch(q) })).search;
+
+/** Everything a word can match besides a colour, which belongs to one variant. */
+const described = (p: ListingProduct) =>
+  tokenise([p.name, p.code, p.categoryName, p.weave, p.fabric, p.state, p.region, p.occasion, p.craft, p.artisan?.name, ...p.collections.map((c) => c.name)].filter(Boolean).join(" "));
+
+function priceOk(paise: number, query: ListingQuery): boolean {
+  const { min, max } = searchOf(query.q);
+  if (min && (min.inclusive ? paise < min.rupees * 100 : paise <= min.rupees * 100)) return false;
+  if (max && (max.inclusive ? paise > max.rupees * 100 : paise >= max.rupees * 100)) return false;
+  if (rangeInvalid(query)) return true;
+  return (query.min === null || paise >= query.min * 100) && (query.max === null || paise <= query.max * 100);
+}
+
+/** Does this one variant satisfy the typed words, price range, colour, size and price band together? */
+function variantOk(product: ListingProduct, variant: ListingVariant, query: ListingQuery, skip?: FacetKey): boolean {
+  const { facets } = query;
+  if (!priceOk(variant.pricePaise, query)) return false;
+  const { words } = searchOf(query.q);
+  if (words.length > 0) {
+    const text = described(product);
+    const colour = tokenise(variant.colour);
+    if (!words.every((w) => wordMatches(w, text) || wordMatches(w, colour))) return false;
+  }
   if (skip !== "colour" && facets.colour.length > 0 && !facets.colour.includes(variant.colour)) return false;
   if (skip !== "size" && facets.size.length > 0 && !facets.size.includes(variant.size)) return false;
   if (skip !== "price" && facets.price.length > 0) {
@@ -142,30 +183,20 @@ function variantOk(variant: ListingVariant, facets: Record<FacetKey, string[]>, 
   return true;
 }
 
-/** The variants that satisfy the colour, size and price filters together. */
-export function matchingVariants(product: ListingProduct, facets: Record<FacetKey, string[]>, skip?: FacetKey): ListingVariant[] {
-  return product.variants.filter((v) => variantOk(v, facets, skip));
+
+/** The variants that satisfy the variant-level choices together. */
+export function matchingVariants(product: ListingProduct, query: ListingQuery, skip?: FacetKey): ListingVariant[] {
+  return product.variants.filter((v) => variantOk(product, v, query, skip));
 }
 
-const tokens = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
-
-function haystack(p: ListingProduct): string {
-  return [
-    p.name, p.code, p.categoryName, p.weave, p.fabric, p.state, p.region, p.occasion, p.craft, p.artisan?.name,
-    ...p.collections.map((c) => c.name),
-    ...new Set(p.variants.map((v) => v.colour)),
-  ].filter(Boolean).join(" ").toLowerCase();
-}
-
-/** Scope: the parts of a query that narrow what the facets are drawn from (search, category, collection). */
+/** Scope: the parts of a query that narrow what the facets are drawn from (words, category, collection). */
 export function inScope(product: ListingProduct, query: ListingQuery): boolean {
   if (query.category && !product.categorySlugs.includes(query.category)) return false;
   if (query.collection && !product.collections.some((c) => c.slug === query.collection)) return false;
-  if (query.q) {
-    const text = haystack(product);
-    if (!tokens(query.q).every((t) => text.includes(t))) return false;
-  }
-  return true;
+  const { words } = searchOf(query.q);
+  if (words.length === 0) return true;
+  const text = [...described(product), ...product.variants.flatMap((v) => tokenise(v.colour))];
+  return words.every((w) => wordMatches(w, text));
 }
 
 /** Every filter except `skip`, which is how a facet's own counts are worked out. */
@@ -177,11 +208,61 @@ export function passes(product: ListingProduct, query: ListingQuery, skip?: Face
     if (wanted.length > 0 && !wanted.includes(productValue(product, key) ?? "")) return false;
   }
   if (skip !== "artisan" && query.facets.artisan.length > 0 && !query.facets.artisan.includes(product.artisan?.slug ?? "")) return false;
-  const variantFilters = (["colour", "size", "price"] as const).some((k) => k !== skip && query.facets[k].length > 0);
-  return !variantFilters || product.variants.some((v) => variantOk(v, query.facets, skip));
+  return product.variants.some((v) => variantOk(product, v, query, skip));
 }
 
 export const filterProducts = (products: ListingProduct[], query: ListingQuery) => products.filter((p) => passes(p, query));
+
+// ── Alternatives ───────────────────────────────────────────────────────────
+
+/** One thing the shopper asked for, named so a near match can say what differs. */
+export type Constraint = { kind: "word"; value: string } | { kind: "price" } | { kind: "category" } | { kind: "collection" } | { kind: "facet"; key: FacetKey };
+
+export function mismatches(product: ListingProduct, query: ListingQuery): { total: number; missed: Constraint[] } {
+  const search = searchOf(query.q);
+  const missed: Constraint[] = [];
+  let total = 0;
+  const check = (constraint: Constraint, ok: boolean) => {
+    total += 1;
+    if (!ok) missed.push(constraint);
+  };
+  const tokens = [...described(product), ...product.variants.flatMap((v) => tokenise(v.colour))];
+  for (const word of search.words) check({ kind: "word", value: word }, wordMatches(word, tokens));
+  const ranged = !rangeInvalid(query) && (query.min !== null || query.max !== null);
+  if (search.min || search.max || ranged) check({ kind: "price" }, product.variants.some((v) => priceOk(v.pricePaise, query)));
+  if (query.category) check({ kind: "category" }, product.categorySlugs.includes(query.category));
+  if (query.collection) check({ kind: "collection" }, product.collections.some((c) => c.slug === query.collection));
+  for (const key of FACET_KEYS) {
+    const wanted = query.facets[key];
+    if (wanted.length === 0) continue;
+    const ok =
+      key === "colour" ? product.variants.some((v) => wanted.includes(v.colour))
+      : key === "size" ? product.variants.some((v) => wanted.includes(v.size))
+      : key === "price" ? product.variants.some((v) => wanted.some((w) => { const band = parseBand(w); return band && inBand(v.pricePaise, band); }))
+      : wanted.includes(productValue(product, key) ?? "");
+    check({ kind: "facet", key }, ok);
+  }
+  return { total, missed };
+}
+
+/**
+ * The nearest products when nothing matches exactly: those within budget first,
+ * then the fewest differences. A product that meets none of the wishes is not
+ * offered. The list given is already only what this shopper may see.
+ */
+export function alternatives(products: ListingProduct[], query: ListingQuery, count = 3): { product: ListingProduct; missed: Constraint[] }[] {
+  return products
+    .map((product) => ({ product, ...mismatches(product, query) }))
+    .filter((m) => m.missed.length > 0 && m.missed.length < m.total)
+    .sort(
+      (a, b) =>
+        Number(a.missed.some((c) => c.kind === "price")) - Number(b.missed.some((c) => c.kind === "price")) ||
+        a.missed.length - b.missed.length ||
+        a.product.code.localeCompare(b.product.code),
+    )
+    .slice(0, count)
+    .map(({ product, missed }) => ({ product, missed }));
+}
 
 // ── Facets ─────────────────────────────────────────────────────────────────
 
@@ -229,10 +310,10 @@ export function buildFacets(products: ListingProduct[], query: ListingQuery, ban
 
     for (const p of others) {
       if (key === "price") {
-        const keys = new Set(bands.filter((b) => p.variants.some((v) => variantOk(v, query.facets, "price") && inBand(v.pricePaise, b))).map(bandKey));
+        const keys = new Set(bands.filter((b) => p.variants.some((v) => variantOk(p, v, query, "price") && inBand(v.pricePaise, b))).map(bandKey));
         keys.forEach(bump);
       } else if (key === "colour" || key === "size") {
-        const values = new Set(p.variants.filter((v) => variantOk(v, query.facets, key)).map((v) => v[key]).filter(Boolean));
+        const values = new Set(p.variants.filter((v) => variantOk(p, v, query, key)).map((v) => v[key]).filter(Boolean));
         values.forEach(bump);
       } else {
         const value = productValue(p, key);
@@ -281,16 +362,25 @@ const artisanName = (products: ListingProduct[], slug: string) =>
 
 /** The price shown for a product: the lowest among the variants that match the filters. */
 export function displayPaise(product: ListingProduct, query: ListingQuery): number {
-  const variants = matchingVariants(product, query.facets);
+  const variants = matchingVariants(product, query);
   const pool = variants.length > 0 ? variants : product.variants;
   return pool.reduce((low, v) => (v.pricePaise < low ? v.pricePaise : low), pool[0]?.pricePaise ?? 0);
 }
 
-export function sortProducts(products: ListingProduct[], query: ListingQuery): ListingProduct[] {
+/** How well the name answers the typed words. */
+function relevance(product: ListingProduct, query: ListingQuery): number {
+  const name = tokenise(product.name);
+  return searchOf(query.q).words.filter((w) => wordMatches(w, name)).length;
+}
+
+/** `sold` is units sold by product id, needed only for the popularity order. */
+export function sortProducts(products: ListingProduct[], query: ListingQuery, sold: ReadonlyMap<string, number> = new Map()): ListingProduct[] {
   const price = (p: ListingProduct) => displayPaise(p, query);
   const byId = (a: ListingProduct, b: ListingProduct) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const order: Record<SortKey, (a: ListingProduct, b: ListingProduct) => number> = {
-    featured: (a, b) => b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
+    featured: (a, b) => relevance(b, query) - relevance(a, query) || b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
+    newest: (a, b) => b.publishedAt - a.publishedAt || a.code.localeCompare(b.code),
+    popular: (a, b) => (sold.get(b.id) ?? 0) - (sold.get(a.id) ?? 0) || b.publishedAt - a.publishedAt,
     "price-asc": (a, b) => price(a) - price(b),
     "price-desc": (a, b) => price(b) - price(a),
     name: (a, b) => a.name.localeCompare(b.name),

@@ -6,13 +6,15 @@ import type { ProductCard as Card } from "@/modules/storefront/catalogue";
 
 /** Portrait 4:5 card. The second photo shows on hover; the name, origin, maker and price are always visible. */
 type Props = {
-  product: Card;
+  product: Card & { fabric?: string | null; rating?: { average: number; count: number } | null };
   fromLabel: string;
   /** A control laid over the picture, such as Quick view. */
   action?: ReactNode;
+  /** Words for the star rating, with {average} and {count}. Only listings show it. */
+  ratingLabel?: string;
 };
 
-export function ProductCard({ product, fromLabel, action }: Props) {
+export function ProductCard({ product, fromLabel, action, ratingLabel }: Props) {
   return (
     <article className="group flex flex-col gap-3">
       <div className="relative">
@@ -48,7 +50,7 @@ export function ProductCard({ product, fromLabel, action }: Props) {
           </Link>
         </h3>
         <p className="type-label text-muted">
-          {[product.weave, product.state].filter(Boolean).join(" · ")}
+          {[product.weave, product.state, product.fabric].filter(Boolean).join(" · ")}
           {product.maker ? (
             <>
               {" · "}
@@ -62,6 +64,11 @@ export function ProductCard({ product, fromLabel, action }: Props) {
           {product.priceFrom ? `${fromLabel} ` : ""}
           {product.price}
         </p>
+        {ratingLabel && product.rating ? (
+          <p className="type-label text-muted">
+            {ratingLabel.replace("{average}", product.rating.average.toFixed(1)).replace("{count}", String(product.rating.count))}
+          </p>
+        ) : null}
       </div>
     </article>
   );
