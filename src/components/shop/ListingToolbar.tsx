@@ -39,7 +39,7 @@ export function ListingToolbar({
     update((params) => (value === empty ? params.delete(key) : params.set(key, value)));
 
   return (
-    <div className="flex flex-wrap items-center gap-3 py-5">
+    <div className="flex flex-wrap items-center gap-3 py-3">
       <button
         type="button"
         onClick={toggleFilters}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
 import { addToBag as saveToBag } from "@/modules/cart/actions";
+import { MAX_QUANTITY } from "@/modules/cart/config";
 import { quoteProduct, type QuoteResult } from "@/modules/pricing/actions";
 import { isIndianPin, quote as priceOf, type PricingPolicy } from "@/modules/pricing/quote";
 import { dominantShade, isShade } from "@/modules/cart/shade";
@@ -30,6 +31,8 @@ export type ConfiguratorProduct = {
   stitching: StitchingOptions | null;
   customColours: string[] | null;
   tryOn: boolean;
+  /** A men's garment: its size guide says Chest where the others say Bust. */
+  men?: boolean;
 };
 
 const STITCH_FIELDS = [
@@ -83,7 +86,12 @@ export function ProductDetailView({
   const [custom, setCustom] = useState(false);
   const [customColour, setCustomColour] = useState("");
   const [pin, setPin] = useState("");
+  // The PIN code last checked. A date shown for it is hidden as soon as the box no longer says the same.
+  const [checkedPin, setCheckedPin] = useState("");
   const [pinError, setPinError] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [buyBarShown, setBuyBarShown] = useState(false);
+  const buyRow = useRef<HTMLDivElement>(null);
   const [quote, setQuote] = useState<Ok>(initialQuote);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -111,7 +119,16 @@ export function ProductDetailView({
   const colourIds = new Set(variants.filter((v) => v.colour === colour).map((v) => v.id));
   const mine = product.images.filter((i) => i.variantId && colourIds.has(i.variantId));
   const shared = product.images.filter((i) => i.variantId === null);
-  const gallery = [...mine, ...shared];
+  const gallery = [...mine, ...shared].map((image) => ({ ...image, label: t(`gallery.role.${image.role}`) }));
+
+  // The purchase bar appears only while the Add to bag row is out of sight.
+  useEffect(() => {
+    const row = buyRow.current;
+    if (!row) return;
+    const watcher = new IntersectionObserver(([entry]) => setBuyBarShown(!entry.isIntersecting));
+    watcher.observe(row);
+    return () => watcher.disconnect();
+  }, []);
 
   /** Ask the server for the price of this exact configuration. Only the newest answer is kept. */
   async function ask(next: { sku: string; stitching: boolean; custom: boolean; pin: string }) {
@@ -125,7 +142,7 @@ export function ProductDetailView({
     else setFailed(true);
   }
 
-  const settings = () => ({ sku: priced.sku, stitching, custom, pin: isIndianPin(pin) ? pin : "" });
+  const settings = () => ({ sku: priced.sku, stitching, custom, pin: checkedPin });
 
   function chooseColour(next: string) {
     if (next === colour) return;
@@ -182,7 +199,10 @@ export function ProductDetailView({
     event.preventDefault();
     const valid = isIndianPin(pin);
     setPinError(!valid);
-    if (valid) void ask({ ...settings(), pin });
+    if (valid) {
+      setCheckedPin(pin);
+      void ask({ ...settings(), pin });
+    }
   }
   async function addToBag() {
     if (needsSize && !chosen) {
@@ -207,7 +227,7 @@ export function ProductDetailView({
       sku: priced.sku,
       stitching: stitching ? stitch : null,
       customColour: custom ? customColour : null,
-      quantity: 1,
+      quantity,
       wishlistItemId,
     });
     setAdding(false);
@@ -230,7 +250,7 @@ export function ProductDetailView({
   const q = quote.quote;
   const extras = q.stitchingPaise > 0 || q.customColourPaise > 0;
   const dateLine =
-    quote.pin === "valid"
+    quote.pin === "valid" && pin === checkedPin
       ? t("delivery.date", { date: quote.delivery.label })
       : t("delivery.estimate", { days: q.days });
 
@@ -393,9 +413,12 @@ export function ProductDetailView({
             {t("studio")}
           </ButtonLink>
         ) : null}
-        <Button onClick={addToBag} disabled={busy} pending={adding} className="w-full">
-          {t("add")} · {formatInr(q.totalPaise)}
-        </Button>
+        <div ref={buyRow} className="flex items-stretch gap-3">
+          <Stepper value={quantity} onChange={setQuantity} t={t} />
+          <Button onClick={addToBag} disabled={busy} pending={adding} className="flex-1">
+            {t("add")} · {formatInr(q.totalPaise * quantity)}
+          </Button>
+        </div>
         <HeartButton product={{ id: product.id, name: product.name }} returnTo={`/products/${product.slug}?variant=${priced.sku}`} variant="button" />
         {product.tryOn ? (
           <ButtonLink variant="secondary" href={tryOnHref} className="w-full">
@@ -434,7 +457,36 @@ export function ProductDetailView({
 
         {bottom}
       </div>
-      {guide ? <SizeGuide variants={variants.filter((v) => v.colour === colour)} t={t} onClose={() => setGuide(false)} /> : null}
+      {buyBarShown ? (
+        <div role="region" aria-label={t("sticky.label")} className="fixed inset-x-0 bottom-0 z-40 border-t border-gold bg-ivory shadow-lg">
+          <div className="mx-auto flex max-w-[90rem] items-center gap-4 px-6 py-3">
+            <p className="type-body mr-auto min-w-0 truncate font-semibold text-peacock">{product.name}</p>
+            <Stepper value={quantity} onChange={setQuantity} t={t} id="bar" />
+            <Button onClick={addToBag} disabled={busy} pending={adding}>
+              {t("add")} · {formatInr(q.totalPaise * quantity)}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {guide ? <SizeGuide variants={variants.filter((v) => v.colour === colour)} men={product.men} t={t} onClose={() => setGuide(false)} /> : null}
+    </div>
+  );
+}
+
+/** Whole units from 1 up to the most one line may hold. Typing is not needed; the two buttons and the number are enough. */
+function Stepper({ value, onChange, t, id }: { value: number; onChange: (n: number) => void; t: (key: string) => string; id?: string }) {
+  const step = "flex size-11 items-center justify-center text-xl text-peacock hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60";
+  return (
+    <div role="group" aria-label={t("quantity")} className="inline-flex min-h-11 items-center rounded-control border border-peacock">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={t("quantity.less")} className={step}>
+        <span aria-hidden="true">−</span>
+      </button>
+      <output id={id ? `qty-${id}` : undefined} aria-live="polite" className="type-body min-w-8 text-center font-semibold">
+        {value}
+      </output>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= MAX_QUANTITY} aria-label={t("quantity.more")} className={step}>
+        <span aria-hidden="true">+</span>
+      </button>
     </div>
   );
 }

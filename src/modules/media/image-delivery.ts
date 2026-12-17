@@ -42,7 +42,7 @@ export const IMAGE_RULES: Record<ImageUse, Rule> = {
   homeCard: { main: "large", ladder: ["small", "medium", "large", "xl"] },
   recent: { main: "medium", ladder: ["small", "medium", "large"] },
   gallery: { main: "xl", ladder: ["medium", "large", "xl", "xxl"] },
-  fullscreen: { main: "xxl", ladder: ["xl", "xxl", "zoom"] },
+  fullscreen: { main: "zoom", ladder: ["zoom"] },
   zoom: { main: "zoom", ladder: ["zoom"] },
 };
 

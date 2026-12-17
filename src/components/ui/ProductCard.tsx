@@ -70,7 +70,11 @@ export function ProductCard({ product, fromLabel, action, ratingLabel, variant =
         {/* The line keeps its height without a rating, so prices line up across a row. */}
         {ratingLabel ? (
           <p className="type-label min-h-5 text-muted">
-            {product.rating ? ratingLabel.replace("{average}", product.rating.average.toFixed(1)).replace("{count}", String(product.rating.count)) : ""}
+            {product.rating ? ratingLabel
+                  .replace("{average}", product.rating.average.toFixed(1))
+                  .replace("{count}", String(product.rating.count))
+                  // One review reads "1 review", not "1 reviews".
+                  .replace(/(\b1 )reviews\b/, "$1review") : ""}
           </p>
         ) : null}
       </div>

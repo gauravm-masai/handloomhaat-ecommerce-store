@@ -6,7 +6,7 @@ import type { Picture } from "@/modules/storefront/catalogue";
 export function ListingBanner({ label, title, subtitle, image }: { label: string; title: string; subtitle: string; image: Picture | null }) {
   return (
     <div className="bg-parchment" data-surface="parchment">
-      <Container className="relative isolate overflow-hidden py-8 lg:py-10">
+      <Container className="relative isolate overflow-hidden py-4 lg:py-5">
         {image ? (
           <Image
             src={image.url}
@@ -19,8 +19,8 @@ export function ListingBanner({ label, title, subtitle, image }: { label: string
           />
         ) : null}
         <p className="type-label font-semibold uppercase tracking-widest text-madder">{label}</p>
-        <h1 className="type-page-title mt-2 max-w-[72%] text-peacock lg:max-w-[55%]">{title}</h1>
-        <p className="type-body measure mt-2 hidden text-ink sm:block lg:max-w-[55%]">{subtitle}</p>
+        <h1 className="type-page-title mt-1 max-w-[72%] text-peacock lg:max-w-[55%]">{title}</h1>
+        <p className="type-body measure mt-1 hidden text-ink sm:block lg:max-w-[55%]">{subtitle}</p>
       </Container>
     </div>
   );

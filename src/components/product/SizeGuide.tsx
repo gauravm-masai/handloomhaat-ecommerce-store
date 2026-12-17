@@ -11,7 +11,7 @@ const COLUMNS = ["bust", "waist", "shoulder", "length"] as const;
 const inches = (quarters: number) => String(quarters / 4);
 
 /** A table of what each size fits, in a dialog. Escape closes it and focus returns to the button that opened it. */
-export function SizeGuide({ variants, t, onClose }: { variants: DetailVariant[]; t: Translate; onClose: () => void }) {
+export function SizeGuide({ variants, t, onClose, men = false }: { variants: DetailVariant[]; t: Translate; onClose: () => void; men?: boolean }) {
   const dialog = useRef<HTMLDialogElement | null>(null);
   const mount = (node: HTMLDialogElement | null) => {
     dialog.current = node;
@@ -47,7 +47,7 @@ export function SizeGuide({ variants, t, onClose }: { variants: DetailVariant[];
               </th>
               {present.map((c) => (
                 <th key={c} scope="col" className="py-2 pr-4 font-semibold">
-                  {t(`size.${c}`)}
+                  {t(men && c === "bust" ? "size.chest" : `size.${c}`)}
                 </th>
               ))}
             </tr>

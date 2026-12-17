@@ -65,7 +65,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <ListingShell>
       {/* Above the results' boundary, so what is typed and the reference picture survive a change of filters. */}
       <ImageSearchProvider copy={searchCopy} viewer={customerId ? viewerKey(customerId) : null} allowance={allowance} aiConsent={aiConsent}>
-        <Container className="py-6">
+        <Container className="py-3">
           <SearchBox copy={searchCopy} />
         </Container>
         <Suspense key={listingHref(PATH, query, true)} fallback={<ListingSkeleton label={s.text("listing.loading")} />}>
@@ -95,7 +95,7 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
   // ── Heading: a search comes before a collection, then a category, then one weave. ──
   const subject = context.subject;
   const title =
-    subject?.kind === "search" ? s.text("listing.title.search", { q: subject.name }) : (subject?.name ?? s.text("listing.title.default"));
+    subject?.kind === "search" ? s.text("listing.title.search", { q: subject.name }) : (subject?.name ?? s.text(query.sort === "newest" ? "listing.title.newest" : "listing.title.default"));
   const subtitle =
     listing.total === 0
       ? s.text("listing.subtitle.none")
@@ -133,14 +133,16 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
     options: g.options.map((o) => ({ ...o, label: labelOf(g.key, o) })),
   }));
 
+  // A minimum above the maximum matches nothing and is set aside, so it gets no chip.
+  const badRange = rangeInvalid(query);
   const chips = [
     ...(query.q ? [{ id: "q", label: query.q, href: without((q) => ({ ...q, q: "" })) }] : []),
     ...(subject?.kind === "collection" ? [{ id: "collection", label: subject.name, href: without((q) => ({ ...q, collection: null })) }] : []),
     ...(query.category && context.categoryTrail.length > 0
       ? [{ id: "category", label: context.categoryTrail[context.categoryTrail.length - 1].name, href: without((q) => ({ ...q, category: null })) }]
       : []),
-    ...(query.min !== null ? [{ id: "min", label: s.text("search.chip.min", { price: formatInr(query.min * 100) }), href: without((q) => ({ ...q, min: null })) }] : []),
-    ...(query.max !== null ? [{ id: "max", label: s.text("search.chip.max", { price: formatInr(query.max * 100) }), href: without((q) => ({ ...q, max: null })) }] : []),
+    ...(!badRange && query.min !== null ? [{ id: "min", label: s.text("search.chip.min", { price: formatInr(query.min * 100) }), href: without((q) => ({ ...q, min: null })) }] : []),
+    ...(!badRange && query.max !== null ? [{ id: "max", label: s.text("search.chip.max", { price: formatInr(query.max * 100) }), href: without((q) => ({ ...q, max: null })) }] : []),
     ...FACET_KEYS.flatMap((key) =>
       query.facets[key].map((value) => {
         const option = groups.find((g) => g.key === key)?.options.find((o) => o.value === value);
@@ -170,8 +172,8 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
     full: s.text("listing.quick.full"),
     from: s.text("common.from"),
   };
-  // Clearing filters keeps what was typed (and any reference picture); starting over drops both.
-  const cleared = listingHref(PATH, { ...emptyQuery, q: query.q });
+  // Clearing filters keeps what was typed (and any reference picture) and the chosen order; starting over drops all three.
+  const cleared = listingHref(PATH, { ...emptyQuery, q: query.q, sort: query.sort });
 
   return (
     <>
@@ -207,7 +209,7 @@ async function Listing({ query, s }: { query: ListingQuery; s: Strings }) {
                 category={query.category}
                 min={query.min}
                 max={query.max}
-                invalid={rangeInvalid(query)}
+                invalid={badRange}
               />
             }
           />

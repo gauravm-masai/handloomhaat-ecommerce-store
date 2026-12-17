@@ -47,7 +47,7 @@ describe("choosing a stored size", () => {
     expect(main("homeCard")).toBe("large.webp");
     expect(main("recent")).toBe("medium.webp");
     expect(main("gallery")).toBe("xl.webp");
-    expect(main("fullscreen")).toBe("xxl.webp");
+    expect(main("fullscreen")).toBe("zoom.webp");
     expect(main("zoom")).toBe("zoom.webp");
   });
 

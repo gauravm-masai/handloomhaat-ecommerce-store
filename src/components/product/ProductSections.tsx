@@ -1,6 +1,8 @@
 import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Stars } from "@/components/reviews/Stars";
+import { ReviewsJump } from "./ReviewsJump";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -13,7 +15,7 @@ export function ProductHeading({
   copy,
 }: {
   product: Pick<ProductDetail, "weave" | "state" | "name" | "fabric" | "maker" | "rating">;
-  copy: { by: string; rating: string };
+  copy: { by: string; stars: string; count: string; jump: string };
 }) {
   return (
     <header className="flex flex-col gap-2">
@@ -31,19 +33,30 @@ export function ProductHeading({
           </>
         ) : null}
       </p>
-      {product.rating ? <p className="type-label text-muted">{copy.rating}</p> : null}
+      {product.rating ? (
+        <p className="type-body">
+          <ReviewsJump label={`${copy.stars}. ${copy.count}. ${copy.jump}`}>
+            <Stars value={product.rating.average} label="" className="text-madder" />
+            <span className="font-semibold">{product.rating.average.toFixed(1)}</span>
+            <span className="text-peacock underline underline-offset-4">({copy.count})</span>
+          </ReviewsJump>
+        </p>
+      ) : null}
     </header>
   );
 }
 
-function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+function Disclosure({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <details className="border-b border-sage">
+    <details id={id} className="scroll-mt-24 border-b border-sage">
       <summary className="type-body min-h-11 cursor-pointer list-none py-3 font-semibold text-peacock [&::-webkit-details-marker]:hidden">{title}</summary>
       <div className="pb-4">{children}</div>
     </details>
   );
 }
+
+const norm = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
+const same = (a: string | null | undefined, b: string | null | undefined) => norm(a) !== "" && norm(a) === norm(b);
 
 function Facts({ rows }: { rows: [string, string | null | undefined][] }) {
   const present = rows.filter((r): r is [string, string] => Boolean(r[1]));
@@ -104,7 +117,8 @@ export function ProductInfo({
             [t("details.back"), product.backStyle],
             [t("details.lining"), product.lining],
             [t("details.closure"), product.closure],
-            [t("passport.materials"), product.materials],
+            // Materials repeat the fabric word for word on some pieces; it is then said once.
+            [t("passport.materials"), same(product.materials, product.fabric) ? null : product.materials],
             [t("passport.care"), product.care],
           ]}
         />
@@ -116,7 +130,7 @@ export function ProductInfo({
           {hasCustom ? <li>{t("terms.custom")}</li> : null}
         </ul>
       </Disclosure>
-      <Disclosure title={t("reviews.heading")}>{reviews}</Disclosure>
+      <Disclosure id="pdp-reviews" title={t("reviews.heading")}>{reviews}</Disclosure>
     </div>
   );
 }

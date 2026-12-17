@@ -335,6 +335,10 @@
     "text": "The handloom edit"
   },
   {
+    "key": "listing.title.newest",
+    "text": "New Arrivals"
+  },
+  {
     "key": "listing.title.default",
     "text": "Shop all handlooms"
   },
@@ -606,6 +610,54 @@
   {
     "key": "pdp.size.bust",
     "text": "Bust"
+  },
+  {
+    "key": "pdp.size.chest",
+    "text": "Chest"
+  },
+  {
+    "key": "pdp.gallery.role.FRONT",
+    "text": "Front"
+  },
+  {
+    "key": "pdp.gallery.role.DETAIL",
+    "text": "Fabric detail"
+  },
+  {
+    "key": "pdp.gallery.role.OTHER",
+    "text": "More views"
+  },
+  {
+    "key": "pdp.rating.stars",
+    "text": "Rated {average} out of 5"
+  },
+  {
+    "key": "pdp.rating.count.one",
+    "text": "{n} review"
+  },
+  {
+    "key": "pdp.rating.count.other",
+    "text": "{n} reviews"
+  },
+  {
+    "key": "pdp.rating.jump",
+    "text": "Read customer reviews"
+  },
+  {
+    "key": "pdp.quantity",
+    "text": "Quantity"
+  },
+  {
+    "key": "pdp.quantity.less",
+    "text": "Fewer"
+  },
+  {
+    "key": "pdp.quantity.more",
+    "text": "More"
+  },
+  {
+    "key": "pdp.sticky.label",
+    "text": "Buy this piece"
   },
   {
     "key": "pdp.size.waist",
@@ -941,7 +993,7 @@
   },
   {
     "key": "pdp.gallery.note",
-    "text": "Catalogue illustrations. The piece you receive may differ slightly."
+    "text": "Product images are AI-generated illustrations, not photographs. The piece you receive may differ slightly."
   },
   {
     "key": "pdp.gallery.missing",

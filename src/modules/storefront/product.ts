@@ -24,7 +24,7 @@ export type DetailVariant = {
 };
 
 /** A gallery picture: the page size, plus the larger sizes for the full-screen and zoom views. */
-export type DetailImage = Picture & { variantId: string | null; fullUrl: string | null; zoomUrl: string | null };
+export type DetailImage = Picture & { variantId: string | null; role: "FRONT" | "DETAIL" | "OTHER"; fullUrl: string | null; zoomUrl: string | null };
 
 export type ProductDetail = {
   id: string;
@@ -105,7 +105,7 @@ export const getProduct = cache(async (slug: string, isMember = false): Promise<
     }),
     images: p.images.flatMap((i) => {
       const pic = toPicture(i, "gallery");
-      return pic ? [{ ...pic, variantId: i.variantId, fullUrl: sizeUrl(i, "fullscreen"), zoomUrl: sizeUrl(i, "zoom") }] : [];
+      return pic ? [{ ...pic, variantId: i.variantId, role: i.role, fullUrl: sizeUrl(i, "fullscreen"), zoomUrl: sizeUrl(i, "zoom") }] : [];
     }),
     stitching: options?.success ? options.data : null,
     customColours: p.customColourAllowed ? palette.map((t) => t.name) : null,

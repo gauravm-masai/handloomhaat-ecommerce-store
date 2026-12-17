@@ -70,17 +70,20 @@ export function FilterRail({
           <ul className="max-h-72 overflow-y-auto pb-2">
             {group.options.map((option) => {
               const id = `facet-${group.key}-${option.value}`;
+              // Nothing matches, so ticking it could only give an empty page; a ticked box stays free to untick.
+              const off = option.count === 0 && !option.selected;
               return (
                 <li key={option.value}>
-                  <label htmlFor={id} className="type-label flex min-h-9 cursor-pointer items-center gap-2 py-1 text-ink">
+                  <label htmlFor={id} className={cn("type-label flex min-h-9 items-center gap-2 py-1 text-ink", off ? "cursor-not-allowed" : "cursor-pointer")}>
                     <input
                       id={id}
                       type="checkbox"
                       checked={option.selected}
+                      disabled={off}
                       onChange={(e) => toggle(group.key, option.value, e.target.checked)}
                       className="size-4 accent-peacock"
                     />
-                    <span className={cn(option.count === 0 && !option.selected && "text-muted")}>{option.label}</span>
+                    <span className={cn(off && "text-muted")}>{option.label}</span>
                     <span className="ml-auto text-muted">{option.count}</span>
                   </label>
                 </li>

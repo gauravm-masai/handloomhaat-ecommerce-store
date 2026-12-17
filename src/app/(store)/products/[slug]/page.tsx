@@ -4,6 +4,7 @@ import { z } from "zod";
 import { RecordView } from "@/components/recent/RecordView";
 import { BackToShop } from "@/components/product/BackToShop";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
+import { pluralise } from "@/lib/plural";
 import { PdpReviews } from "@/components/reviews/PdpReviews";
 import { MakerPanel, ProductHeading, ProductInfo, Related } from "@/components/product/ProductSections";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
@@ -87,6 +88,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             stitching: product.stitching,
             customColours: product.customColours,
             tryOn: product.tryOn,
+            men: product.categoryTrail[0]?.name.toLowerCase() === "men",
           }}
           initialSku={variant}
           wishlistItemId={z.uuid().safeParse(query.wishlist).data}
@@ -98,7 +100,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               product={product}
               copy={{
                 by: s.text("pdp.maker.by"),
-                rating: product.rating ? s.text("pdp.rating", { average: product.rating.average.toFixed(1), n: product.rating.count }) : "",
+                stars: product.rating ? s.text("pdp.rating.stars", { average: product.rating.average.toFixed(1) }) : "",
+                count: product.rating ? pluralise({ one: s.text("pdp.rating.count.one"), other: s.text("pdp.rating.count.other") }, product.rating.count) : "",
+                jump: s.text("pdp.rating.jump"),
               }}
             />
           }

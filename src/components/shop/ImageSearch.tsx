@@ -256,7 +256,7 @@ export function ImageSearchButton() {
   const { open, t } = useImageSearch();
   return (
     <button type="button" onClick={open} className={buttonClasses("secondary", "px-4")}>
-      <Icon name="search" width={20} height={20} />
+      <Icon name="camera" width={20} height={20} />
       {t("image.open")}
     </button>
   );

@@ -2,6 +2,7 @@ import type { SVGProps } from "react";
 
 /** Plain outline icons for utility controls. Always paired with a text or aria label by the caller. */
 const PATHS = {
+  camera: "M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.3-2h6l1.3 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5ZM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z",
   search: "M17 10.25a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 1 1 13.5 0ZM15.05 15.05 21 21",
   account: "M16 7.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5",
   wishlist: "M12 20.5C9 18 2.75 13.8 2.75 9a5 5 0 0 1 9.25-2.6A5 5 0 0 1 21.25 9C21.25 13.8 15 18 12 20.5Z",

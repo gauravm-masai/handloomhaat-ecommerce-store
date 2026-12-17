@@ -69,22 +69,22 @@ test("quick view opens, closes with Escape and returns focus to its button", asy
 
 test("stitching adds the fee and days, from the server", async ({ page }) => {
   await page.goto(ARUNA);
-  await expect(page.getByRole("button", { name: /Add to bag/ })).toContainText("₹18,500");
+  await expect(page.getByRole("button", { name: /Add to bag/ }).first()).toContainText("₹18,500");
   await page.getByLabel(/Add blouse stitching/).check();
-  await expect(page.getByRole("button", { name: /Add to bag/ })).toContainText("₹20,350");
+  await expect(page.getByRole("button", { name: /Add to bag/ }).first()).toContainText("₹20,350");
   await expect(page.getByText("₹1,850").first()).toBeVisible();
   await page.getByLabel(/Add blouse stitching/).uncheck();
-  await expect(page.getByRole("button", { name: /Add to bag/ })).toContainText("₹18,500");
+  await expect(page.getByRole("button", { name: /Add to bag/ }).first()).toContainText("₹18,500");
 });
 
 test("a sized piece cannot be added without choosing a size", async ({ page }) => {
   await page.goto(KURTA);
   await expect(page.getByRole("button", { name: "M", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await page.getByRole("button", { name: /Add to bag/ }).first().click();
   await expect(page.getByRole("alert").filter({ hasText: "Select a size first." })).toBeVisible();
   await expect(page.getByRole("button", { name: "S", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "M", exact: true }).click();
-  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await page.getByRole("button", { name: /Add to bag/ }).first().click();
   await expect(page.getByRole("alert").filter({ hasText: "Select a size first." })).toHaveCount(0);
 });
 
@@ -135,4 +135,84 @@ test("Back to shop returns to the same filters", async ({ page }) => {
   await expect(page).toHaveURL(/aruna-kanjeevaram-saree/);
   await page.getByRole("link", { name: /Back to shop/ }).click();
   await expect(page).toHaveURL(/weave=Kanjeevaram/);
+});
+
+test("the zoom button works once the full-screen picture has loaded", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(ARUNA);
+  await page.getByRole("button", { name: "Open full-screen gallery" }).click();
+  const zoom = page.getByRole("button", { name: "Zoom in" });
+  await expect(zoom).toBeEnabled();
+  await zoom.click();
+  await expect(page.getByRole("button", { name: /Zoom out|Zoom$/i }).first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("dialog").locator("img").first()).toHaveAttribute("src", /zoom\.webp/);
+});
+
+test("thumbnails are labelled and the note says images are AI-generated", async ({ page }) => {
+  await page.goto(ARUNA);
+  await expect(page.getByText("Fabric detail", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/AI-generated illustrations/)).toBeVisible();
+});
+
+test("editing the PIN code clears the old delivery date", async ({ page }) => {
+  await page.goto(ARUNA);
+  const pin = page.getByLabel("Delivery PIN code");
+  await pin.fill("560001");
+  await page.getByRole("button", { name: "Check delivery" }).click();
+  await expect(page.getByText(/Free delivery by \d+ \w+/)).toBeVisible();
+  await pin.fill("56000");
+  await expect(page.getByText(/Free delivery by \d+ \w+/)).toHaveCount(0);
+});
+
+test("quantity steps within limits and the sticky bar shows when the button scrolls away", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto(ARUNA);
+  await page.getByRole("button", { name: "More" }).first().click();
+  await expect(page.getByRole("button", { name: /Add to bag/ }).first()).toContainText("₹37,000");
+  await expect(page.getByRole("button", { name: "Fewer" }).first()).toBeEnabled();
+  await page.getByRole("button", { name: "Fewer" }).first().click();
+  await expect(page.getByRole("button", { name: "Fewer" }).first()).toBeDisabled();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByRole("region", { name: "Buy this piece" })).toBeVisible();
+});
+
+test("the men's size guide says Chest, not Bust", async ({ page }) => {
+  await page.goto(KURTA);
+  await page.getByRole("button", { name: "Size guide" }).click();
+  const heads = page.getByRole("dialog", { name: "Size guide" }).getByRole("columnheader");
+  await expect(heads.filter({ hasText: "Chest" })).toHaveCount(1);
+  await expect(heads.filter({ hasText: "Bust" })).toHaveCount(0);
+});
+
+test("listing: Clear all keeps the sort, an invalid range has no chips, New Arrivals titles the page", async ({ page }) => {
+  await page.goto("/products?sort=price-asc&weave=Kanjeevaram");
+  await page.locator("#listing-filters").getByRole("link", { name: /clear/i }).first().click();
+  await expect(page).toHaveURL(/sort=price-asc/);
+  await expect(page).not.toHaveURL(/weave=/);
+  await page.goto("/products?min=9000&max=100");
+  await expect(page.getByRole("list", { name: /applied/i })).toHaveCount(0);
+  await page.goto("/products?sort=newest");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("New Arrivals");
+  await expect(page.getByRole("button", { name: "Search by image" })).toBeVisible();
+});
+
+test("the rating near the title shows stars and opens the Customer reviews section", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/ritwik-bhagalpuri-kurta");
+  const jump = page.getByRole("link", { name: /Read customer reviews/ });
+  await expect(jump).toContainText("★");
+  await expect(jump).toContainText(/\(\d+ reviews\)/);
+  const section = page.locator("#pdp-reviews");
+  await expect(section).not.toHaveAttribute("open", "");
+  await jump.click();
+  await expect(section).toHaveAttribute("open", "");
+  await expect(section.locator("summary")).toBeInViewport();
+});
+
+test("a listing card says '1 review' in the singular and disabled filters have no matches", async ({ page }) => {
+  await page.goto("/products");
+  await expect(page.getByText(/\(1 reviews\)/)).toHaveCount(0);
+  const disabled = page.locator("#listing-filters input[type=checkbox]:disabled");
+  await page.goto("/products?weave=Kanjeevaram");
+  for (const box of await disabled.all()) await expect(box.locator("xpath=..")).toContainText("0");
 });

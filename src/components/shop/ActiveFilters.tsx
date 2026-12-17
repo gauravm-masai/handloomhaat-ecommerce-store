@@ -4,7 +4,7 @@ import Link from "next/link";
 export function ActiveFilters({ label, chips }: { label: string; chips: { id: string; label: string; remove: string; href: string }[] }) {
   if (chips.length === 0) return null;
   return (
-    <ul aria-label={label} className="mb-5 flex flex-wrap gap-2">
+    <ul aria-label={label} className="mb-3 flex flex-wrap gap-2">
       {chips.map((chip) => (
         <li key={chip.id}>
           <Link

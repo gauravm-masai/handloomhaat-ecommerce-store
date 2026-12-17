@@ -13,6 +13,8 @@ export type GalleryImage = {
   /** The large and the zoom sizes, for the full-screen view. */
   fullUrl?: string | null;
   zoomUrl?: string | null;
+  /** What the picture shows ("Front", "Fabric detail"), written under its thumbnail. */
+  label?: string;
 };
 
 // Zoom never goes beyond what the picture can show sharply, and never beyond this.
@@ -70,11 +72,16 @@ export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate })
                 type="button"
                 onClick={() => setIndex(i)}
                 aria-pressed={i === index}
-                aria-label={t("gallery.show", { n: i + 1, total })}
+                aria-label={image.label ? `${image.label}. ${t("gallery.show", { n: i + 1, total })}` : t("gallery.show", { n: i + 1, total })}
                 className={cn("relative block aspect-[4/5] w-full overflow-hidden rounded-control border-2 bg-sage", i === index ? "border-peacock" : "border-transparent")}
               >
                 <Image src={image.url} srcSet={image.srcSet} alt="" fill sizes="5rem" loading="lazy" className="object-contain" />
               </button>
+              {image.label ? (
+                <span aria-hidden="true" className={cn("type-label mt-1 block text-center leading-tight", i === index ? "font-semibold text-peacock" : "text-muted")}>
+                  {image.label}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -98,10 +105,14 @@ export function Gallery({ images, t }: { images: GalleryImage[]; t: Translate })
 function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryImage[]; index: number; onIndex: (i: number) => void; onClose: () => void; t: Translate }) {
   const dialog = useRef<HTMLDialogElement | null>(null);
   const [zoomed, setZoomed] = useState(false);
-  const [ratio, setRatio] = useState(1);
+  // How wide the whole picture shows in the frame, and how many pixels the large file really has.
+  const [fit, setFit] = useState(0);
+  const [natural, setNatural] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
   const image = images[index];
   const shown = zoomed ? (image?.zoomUrl ?? image?.fullUrl ?? image?.url ?? "") : (image?.fullUrl ?? image?.url ?? "");
+  // Zoom goes as far as the file's own pixels allow. Zero until the picture has loaded.
+  const ratio = fit > 0 && natural > 0 ? natural / fit : 0;
   const scale = Math.min(MAX_ZOOM, ratio);
   const canZoom = scale >= MIN_USEFUL_ZOOM;
 
@@ -121,7 +132,6 @@ function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryIma
 
   const move = (by: number) => {
     setZoomed(false);
-    setRatio(1);
     onIndex(index + by);
   };
 
@@ -152,8 +162,8 @@ function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryIma
           </div>
         </div>
         <div ref={frame} className={cn("relative min-h-0 flex-1", zoomed ? "overflow-auto" : "overflow-hidden")}>
-          <div className={cn("relative", zoomed ? "" : "h-full w-full")} style={zoomed ? { width: `${scale * 100}%`, aspectRatio: "4 / 5", minHeight: "100%" } : undefined}>
-            {/* The large size to look at, the full 1920 px size once zoomed, so the zoom has real detail to show. */}
+          <div className={cn("relative", zoomed ? "mx-auto" : "h-full w-full")} style={zoomed ? { width: `${scale * fit}px`, aspectRatio: "4 / 5" } : undefined}>
+            {/* The approved 1920 × 2400 picture, both to look at and to zoom into. */}
             <Image
               key={shown}
               src={shown}
@@ -163,8 +173,10 @@ function FullScreen({ images, index, onIndex, onClose, t }: { images: GalleryIma
               sizes="100vw"
               className="object-contain"
               onLoad={(e) => {
-                const shown = e.currentTarget.clientWidth || 1;
-                setRatio(e.currentTarget.naturalWidth / shown);
+                setNatural(e.currentTarget.naturalWidth);
+                // Measured only while the whole picture shows: the picture is contained, so its width is limited by the frame's width or its height.
+                const box = frame.current;
+                if (box && !zoomed) setFit(Math.max(1, Math.min(box.clientWidth, (box.clientHeight * 4) / 5)));
               }}
             />
           </div>
