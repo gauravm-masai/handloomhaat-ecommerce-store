@@ -95,7 +95,7 @@ test("a failed payment keeps the bag; the retry places one order with measuremen
   await page.getByLabel("Payment succeeds").check();
   await page.getByRole("button", { name: /^Pay/ }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}\?placed=1$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Track your order" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Track your order" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /^Expected by/ })).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await expect(page.getByText("Blouse length: 15.25")).toBeVisible();
@@ -105,7 +105,7 @@ test("a failed payment keeps the bag; the retry places one order with measuremen
 
   const orderUrl = page.url();
   await page.getByRole("link", { name: "View invoice" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Tax invoice" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Tax invoice" })).toBeVisible();
   await expect(page.getByText(/INV-\d{4}-\d{6}/).first()).toBeVisible();
   await expect(page.getByText(/GST included: ₹/)).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
@@ -114,6 +114,6 @@ test("a failed payment keeps the bag; the retry places one order with measuremen
   await page.goto(orderUrl);
   expect(await testDb().order.count({ where: { customer: { email: shopper } } })).toBe(1);
 
-  await page.goto("/orders/00000000-0000-4000-8000-000000000000");
+  await page.goto("/account/orders/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("heading", { name: "We could not find that order" })).toBeVisible();
 });

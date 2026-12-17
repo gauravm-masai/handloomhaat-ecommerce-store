@@ -74,7 +74,7 @@ export function TrackItems({ orderId, items, canCancelAll, method, copy }: { ord
         setError(copy[`cancel.unavailable.${result.reason}`]);
         router.refresh();
       } else if (result.kind === "signin") {
-        router.push(`/login?next=/orders/${orderId}`);
+        router.push(`/login?next=/account/orders/${orderId}`);
       } else {
         setError(copy["cancel.error"]);
       }

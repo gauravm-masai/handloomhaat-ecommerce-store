@@ -31,7 +31,7 @@ test("a guest signs in from the heart, returns to the product and saves it on pu
 test("save, remove with undo, move to the bag and back", async ({ page }) => {
   test.slow(); // many round trips to the hosted database
   made.push(await registerShopper(page));
-  await page.goto("/wishlist");
+  await page.goto("/account/wishlist");
   await expect(page.getByRole("heading", { name: "Nothing saved yet" })).toBeVisible();
 
   await page.goto(ARUNA);
@@ -64,7 +64,7 @@ for (const width of [1440]) {
     await page.goto(ARUNA);
     await page.getByRole("button", { name: `Save ${NAME} to wishlist` }).first().click();
     await expect(page.getByText(`${NAME} saved.`)).toBeVisible();
-    await page.goto("/wishlist");
+    await page.goto("/account/wishlist");
     await expect(page.getByRole("link", { name: NAME })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

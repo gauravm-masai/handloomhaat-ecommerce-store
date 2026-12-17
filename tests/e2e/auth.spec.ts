@@ -41,21 +41,18 @@ for (const width of [1440]) {
   });
 }
 
-test("the editorial picture is resolved from the placement on sign in, create account and recovery", async ({ page }) => {
-  const db = testDb();
-  const row = await db.placement.findFirstOrThrow({ where: { slot: "auth.editorial", active: true }, orderBy: { position: "asc" } });
-  const product = await db.product.findUniqueOrThrow({ where: { code: row.targetRef }, include: { weaver: true } });
+test("the sign-in picture and its caption show on sign in, create account and recovery", async ({ page }) => {
   for (const url of ["/login", "/login?mode=register", "/forgot-password"]) {
     await page.goto(url);
-    const figure = page.locator("figure").filter({ hasText: product.name });
+    const figure = page.locator("figure").filter({ hasText: "Aruna Kanjeevaram Saree" });
     await expect(figure).toBeVisible();
     await expect(figure.locator("img")).toBeVisible();
-    await expect(figure.getByText(`Woven by ${product.weaver!.name}`)).toBeVisible();
+    await expect(figure.getByRole("link", { name: "Woven by Kavitha Elango" })).toHaveAttribute("href", "/weavers/kavitha-elango");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/login");
-  await expect(page.locator("figure").getByText(`${product.state} / ${product.weave}`)).toBeVisible();
+  await expect(page.locator("figure").getByText("Tamil Nadu / Kanjeevaram")).toBeVisible();
 });
 
 test("a guest is sent to sign in and comes back to the private page they asked for", async ({ page }) => {

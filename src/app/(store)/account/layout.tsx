@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 
 const MENU = [
   ["overview", "/account"],
-  ["orders", "/orders"],
-  ["returns", "/returns"],
-  ["wishlist", "/wishlist"],
+  ["orders", "/account/orders"],
+  ["returns", "/account/returns"],
+  ["wishlist", "/account/wishlist"],
   ["membership", "/membership"],
   ["profile", "/account/profile"],
   ["addresses", "/account/addresses"],
@@ -35,12 +35,12 @@ export default async function AccountLayout({ children }: { children: ReactNode 
         label={s.text("auth.account.crumb.label")}
         items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("auth.account.title") }]}
       />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden">
         <h1 className="type-page-title text-peacock">{s.text("auth.account.title")}</h1>
         <SignOutButton label={s.text("auth.account.signout")} />
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-        <AccountNav label={s.text("acct.nav.label")} items={MENU.map(([key, href]) => ({ href, label: s.text(`acct.nav.${key}`) }))} />
+        <div className="print:hidden"><AccountNav label={s.text("acct.nav.label")} items={MENU.map(([key, href]) => ({ href, label: s.text(`acct.nav.${key}`) }))} /></div>
         <div className="min-w-0">{children}</div>
       </div>
     </Container>

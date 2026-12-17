@@ -38,7 +38,7 @@ export function NewsletterForm({ copy }: { copy: Copy }) {
           placeholder={copy.placeholder}
           aria-invalid={failed || undefined}
           aria-describedby="newsletter-status"
-          className="type-body min-h-11 min-w-0 flex-1 rounded-control border border-ivory bg-ivory px-3 py-2 text-ink placeholder:text-muted"
+          className="min-w-0 flex-1 rounded-[2px] border border-ivory bg-ivory p-3 text-[15px] text-ink placeholder:text-muted"
         />
         <button
           type="submit"

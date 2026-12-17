@@ -169,7 +169,7 @@ export function CheckoutForm({
       }
       const result = await payForOrder({ attemptId: attempt.current, reference: reference.current, method, outcome });
       if (result.kind === "confirmed") {
-        router.push(`/orders/${result.orderId}?placed=1`);
+        router.push(`/account/orders/${result.orderId}?placed=1`);
         return;
       }
       if (result.kind === "failed") {

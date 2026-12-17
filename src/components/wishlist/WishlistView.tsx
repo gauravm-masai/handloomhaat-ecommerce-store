@@ -75,10 +75,10 @@ export function WishlistView({ entries, copy, shopHref }: { entries: WishlistEnt
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="type-page-title text-peacock outline-none">
+      <h2 ref={heading} tabIndex={-1} className="type-section text-peacock outline-none">
         {t("title")}
         {entries.length > 0 ? <span className="type-body ml-3 font-normal text-muted">{t(entries.length === 1 ? "count.one" : "count.other", { n: entries.length })}</span> : null}
-      </h1>
+      </h2>
       <p className="type-body measure mt-2">{t("intro")}</p>
 
       <div role="status" className="type-body mt-4 flex flex-wrap items-center gap-x-4 rounded-panel bg-sage p-3 empty:hidden">

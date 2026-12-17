@@ -14,7 +14,7 @@ async function run(work: (actorId: string) => Promise<DecisionOutcome>): Promise
     // A refusal also means the page is out of date, so it is read again either way.
     revalidatePath("/internal/finance", "layout");
     revalidatePath("/internal/support", "layout");
-    revalidatePath("/orders", "layout");
+    revalidatePath("/account/orders", "layout");
     return result;
   } catch (error) {
     if (error instanceof AccessDenied) return { ok: false, problem: "denied" };

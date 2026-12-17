@@ -7,6 +7,8 @@ import { mediaUrl } from "@/modules/content/media";
 import { toPicture } from "./picture";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type CatalogueEntry, type Picture, type ProductCard } from "./catalogue";
+import { getRankedCards, type ListingCard } from "./listing";
+import { parseListingQuery } from "./listing-query";
 
 const SLOT = {
   weaves: "home.weaves",
@@ -82,17 +84,22 @@ export const getFabricTiles = cache(() => textileTiles(SLOT.fabrics));
 
 const SHOP_COUNT = 4;
 
-export async function getNewArrivals(): Promise<ProductCard[]> {
-  return (await getCatalogue()).slice(0, SHOP_COUNT).map((e) => e.card);
+/** The same cards the shop page uses, so Quick view has its pictures, sizes and colours. Order is kept. */
+const forQuickView = (cards: ProductCard[]): Promise<ListingCard[]> => getRankedCards(cards.map((c) => c.code), parseListingQuery({}));
+
+export async function getNewArrivals(): Promise<ListingCard[]> {
+  return forQuickView((await getCatalogue()).slice(0, SHOP_COUNT).map((e) => e.card));
 }
 
-export async function getEditorsPicks(): Promise<ProductCard[]> {
+export async function getEditorsPicks(): Promise<ListingCard[]> {
   const [rows, catalogue] = await Promise.all([placements(SLOT.picks), getCatalogue()]);
   const byCode = new Map(catalogue.map((e) => [e.card.code, e.card]));
-  return rows
-    .filter((r) => r.targetType === "product")
-    .flatMap((r) => byCode.get(r.targetRef) ?? [])
-    .slice(0, SHOP_COUNT);
+  return forQuickView(
+    rows
+      .filter((r) => r.targetType === "product")
+      .flatMap((r) => byCode.get(r.targetRef) ?? [])
+      .slice(0, SHOP_COUNT),
+  );
 }
 
 // ── Categories ─────────────────────────────────────────────────────────────

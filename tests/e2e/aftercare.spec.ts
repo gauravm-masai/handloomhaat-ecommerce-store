@@ -61,8 +61,8 @@ test("tracks a mixed order, cancels the ready line, and refuses what must stay",
   made.push(email);
   await placeMixedOrder(email);
 
-  await page.goto(`/orders/${orderId}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Track your order" })).toBeVisible();
+  await page.goto(`/account/orders/${orderId}`);
+  await expect(page.getByRole("heading", { level: 2, name: "Track your order" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /^Expected by/ })).toBeVisible();
   await expect(page.getByText("Your made-to-order piece is being made.")).toBeVisible();
   await expect(page.getByText("Waiting for the stitched piece")).toBeVisible();
@@ -106,14 +106,14 @@ test("tracks a mixed order, cancels the ready line, and refuses what must stay",
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 
   // The order list and the picker; and another shopper cannot open it.
-  await page.goto("/orders");
+  await page.goto("/account/orders");
   await expect(page.getByRole("link", { name: "Track order" })).toHaveCount(1);
   const other = await browser.newContext();
   const otherPage = await other.newPage();
   made.push(await registerShopper(otherPage));
-  await otherPage.goto(`/orders/${orderId}`);
+  await otherPage.goto(`/account/orders/${orderId}`);
   await expect(otherPage.getByRole("heading", { name: "We could not find that order" })).toBeVisible();
-  await otherPage.goto("/orders");
+  await otherPage.goto("/account/orders");
   await expect(otherPage.getByRole("heading", { name: "You have no orders yet" })).toBeVisible();
   await other.close();
 });
@@ -133,7 +133,7 @@ test("help carries the order for its owner only, and shows the questions to a gu
   await expect(guestPage.getByRole("link", { name: "Sign in for support" })).toBeVisible();
   await guestPage.getByText("Can I cancel an item?").click();
   await expect(guestPage.getByText(/until packing starts/)).toBeVisible();
-  await guestPage.goto(`/orders/${orderId}`);
+  await guestPage.goto(`/account/orders/${orderId}`);
   await expect(guestPage).toHaveURL(/\/login/);
   await guest.close();
 });

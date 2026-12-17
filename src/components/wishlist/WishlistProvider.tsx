@@ -94,8 +94,8 @@ export function WishlistProvider({ saved, copy, children }: { saved: string[] | 
                 {t("undo")}
               </button>
             ) : null}
-            {shown.view && path !== "/wishlist" ? (
-              <Link href="/wishlist" className="min-h-11 content-center font-semibold text-peacock underline underline-offset-4">
+            {shown.view && path !== "/account/wishlist" ? (
+              <Link href="/account/wishlist" className="min-h-11 content-center font-semibold text-peacock underline underline-offset-4">
                 {t("view")}
               </Link>
             ) : null}

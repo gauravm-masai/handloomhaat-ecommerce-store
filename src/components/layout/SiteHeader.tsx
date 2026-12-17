@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { HeaderLogo } from "@/components/ui/Logo";
 import { isBuilt } from "@/config/navigation";
@@ -31,7 +29,7 @@ export async function SiteHeader() {
   const utilities = UTILITIES.filter((u) => isBuilt(strings.link(u.key).href));
   return (
     <HeaderShell>
-      <Container className="flex items-center justify-between gap-4 py-2 min-[90rem]:gap-6">
+      <div className="flex h-full items-center justify-between gap-5 px-[3.3%]">
         <HeaderLogo />
         <MegaNav
           entries={entries}
@@ -42,9 +40,9 @@ export async function SiteHeader() {
           moreLinks={[strings.link("header.recent")]}
           phoneLinks={utilities.filter((u) => u.hideOnPhone).map((u) => strings.link(u.key))}
         />
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-[1vw]">
           {isBuilt(stylist.href) ? (
-            <Link href={stylist.href} className={buttonClasses("secondary", "max-[90rem]:hidden min-h-11 px-4 no-underline whitespace-nowrap")}>
+            <Link href={stylist.href} className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-[3px] bg-peacock px-[13px] py-2.5 text-[clamp(0.75rem,1vw,1rem)] font-semibold text-ivory no-underline transition-colors hover:bg-madder max-xl:hidden">
               <Icon name="sparkle" width={20} height={20} />
               {stylist.label}
             </Link>
@@ -60,11 +58,11 @@ export async function SiteHeader() {
                 href={link.href}
                 aria-label={label}
                 title={label}
-                className={`relative grid size-11 place-items-center rounded-control text-peacock hover:bg-sage ${hideOnPhone ? "max-sm:hidden" : ""} ${stylistIcon ? "min-[90rem]:hidden" : ""}`}
+                className={`relative grid size-6 place-items-center text-peacock transition-colors hover:text-madder ${hideOnPhone ? "max-sm:hidden" : ""} ${stylistIcon ? "xl:hidden" : ""}`}
               >
                 <Icon name={icon} />
                 {count > 0 ? (
-                  <span aria-hidden="true" className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-madder px-1 text-xs font-semibold leading-5 text-ivory">
+                  <span aria-hidden="true" className="absolute -right-2 -top-[7px] rounded-full bg-madder px-[5px] py-px text-[11px] font-semibold leading-normal text-ivory">
                     {count}
                   </span>
                 ) : null}
@@ -72,7 +70,7 @@ export async function SiteHeader() {
             );
           })}
         </div>
-      </Container>
+      </div>
     </HeaderShell>
   );
 }

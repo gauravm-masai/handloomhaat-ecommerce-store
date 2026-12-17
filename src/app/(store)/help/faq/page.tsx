@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqBrowser } from "@/components/help/FaqBrowser";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { WovenEdges } from "@/components/ui/WovenEdges";
 import { Container } from "@/components/ui/Container";
 import { faqEntries } from "@/modules/content/faq";
 import { getStrings } from "@/modules/content/strings";
@@ -31,8 +32,11 @@ export default async function FaqPage() {
           { label: s.text("faq.crumb") },
         ]}
       />
-      <p className="type-label text-center text-muted">{s.text("faq.eyebrow")}</p>
-      <h1 className="type-page-title text-center text-peacock">{s.text("faq.title")}</h1>
+      <div className="relative mb-6 overflow-hidden rounded-panel bg-parchment px-4 py-8 text-center">
+        <WovenEdges />
+        <p className="type-label text-muted">{s.text("faq.eyebrow")}</p>
+        <h1 className="type-page-title text-peacock">{s.text("faq.title")}</h1>
+      </div>
       <FaqBrowser entries={entries} copy={copy} />
       <p className="mt-6">
         <Link href="/terms" className="type-label inline-flex min-h-11 items-center text-peacock underline underline-offset-4">

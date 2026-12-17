@@ -172,7 +172,7 @@ export function CartView({
       <div role="status" className="type-body mt-2 empty:hidden">
         {message}
         {movedToWishlist ? (
-          <Link href="/wishlist" className="ml-3 font-semibold text-peacock underline underline-offset-4">
+          <Link href="/account/wishlist" className="ml-3 font-semibold text-peacock underline underline-offset-4">
             {t("moved.view")}
           </Link>
         ) : null}
@@ -205,6 +205,23 @@ export function CartView({
           <Link href={shopHref} className="type-body mt-6 inline-flex min-h-11 items-center rounded-control border border-peacock bg-peacock px-6 font-semibold text-ivory no-underline hover:bg-tobacco">
             {t("empty.cta")}
           </Link>
+          <ul className="type-body mt-6 flex flex-wrap justify-center gap-x-6">
+            <li>
+              <Link href="/account/wishlist" className="inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+                {t("moved.view")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/stylist" className="inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+                {t("empty.stylist")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/help" className="inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+                {t("help.cta")}
+              </Link>
+            </li>
+          </ul>
         </div>
       ) : (
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">

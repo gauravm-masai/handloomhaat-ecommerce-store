@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   if (outcome.kind !== "created") await discardPhotos(stored);
   if (outcome.kind === "created") {
     revalidatePath(`/products/${outcome.slug}`, "layout");
-    revalidatePath("/orders", "layout");
+    revalidatePath("/account/orders", "layout");
     // The summary is regenerated after the reply, so the shopper never waits on the model.
     after(() => refreshSummary(outcome.productId).then(() => revalidatePath(`/products/${outcome.slug}`, "layout")));
   }

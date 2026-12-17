@@ -137,7 +137,7 @@ export function SavedForLater({ entries, copy, total, max }: { entries: Saved[];
           })}
         </ul>
       )}
-      <Link href="/wishlist" className="type-body mt-3 inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+      <Link href="/account/wishlist" className="type-body mt-3 inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
         {t("saved.all")}
       </Link>
     </section>

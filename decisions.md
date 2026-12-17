@@ -867,7 +867,7 @@ Claude's suggestions, not yet decided:
 Claude's suggestions, not yet decided:
 
 - The header keeps the seven entries of the homepage build guide in one row, with smaller text below 1440 px. Membership and Offers are under "More".
-- Wishlist, Ask a stylist and Our story are hidden until built (`src/config/navigation.ts`), including the stylist band on the homepage. The header's Search opens the catalogue.
+- Wishlist, Ask a stylist and Our story were hidden until built (`src/config/navigation.ts`), including the stylist band on the homepage. Wishlist and the stylist are now built; Our story was dropped on 17 Dec 2026 (see the end of this file). The header's Search opens the catalogue.
 - "Sarees" opens its category. Ethnic wear, Categories, Collections and Fabrics are simple pages of links into the catalogue; Ethnic wear is every category except sarees.
 - The catalogue's `.cjs` authoring scripts are exempt from the lint rule against `require`.
 
@@ -1050,3 +1050,45 @@ Claude's suggestions, not yet decided:
 - All three AI features now need the saved AI choice (`customer.ai_consent_at`, set in My Account, Preferences or on the feature's own box): stylist, image search and support chat. This replaces the earlier note that image search consent "is not saved to the account"; the per-picture tick on image search and per-photo tick on the stylist stay as well. The check is one shared function (`src/modules/ai/consent.ts`) and one shared save action (`src/modules/ai/actions.ts`).
 - Server order: signed in, then consent, then the allowance is reserved, then Gemini is called, then consent is checked again. Withdrawing while the AI answers throws the answer away and gives the message back.
 - Support chat: only the AI answers need it. The fixed replies (another order's number, "I want a person") and the ticket buttons, FAQs and tickets work without it, so a shopper can always reach a human.
+
+
+## 17 Dec 2026: "Our story" dropped
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| Our story page | Not built, and the menu link is removed. The wireframe page is only about weavers and points to Stories and Heritage, which already sit in the Our Weavers menu. |
+
+### Claude's note
+
+- The page came from the Stories wireframe (`/our-story`, "About HandloomHaat") and two build guides that asked to keep the route. The homepage wireframe has no such link.
+- Removed from `data/content/nav.json`, from the hidden-links list in `src/config/navigation.ts` (now empty), and the menu row was deleted from the development database. A production database needs the same row deleted.
+
+## 17 Dec 2026: review of open points (decisions.xlsx)
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| Rule for all rows I did not mark | Treat as approved if it is already built, and as Later if it is not built yet. Fundamental points for the demo were asked about separately (below). |
+| B01 AI colour preview | Approved, option A: build the Gemini preview (sign-in needed, shared daily limit, `store: false`, "may not be accurate" notice, never saved, "AI is not available right now" on failure). |
+| B02 AI weave story | Approved, option A: generate once per weave with Gemini, save it, show with an AI label to everyone. |
+| B03 "Use my location" | Approved, option A: fills city and pincode at checkout (OpenStreetMap lookup, D038). |
+| Build order | All three, one at a time (B01, then B02, then B03), after today's quality checks. |
+| B04 error states, B05 Terms version on orders, B06 public grievance contact, B07 PRD-09 gaps | Later (B04: option C, B05: option B, B06: option C). |
+| B08 typeface | Approved, option B: Source Serif 4 at weight 400 or 500 for large headings only. The brand guide needs a one-line note. |
+| B09 lint errors in the import scripts | Rejected. They are fixed in another session. |
+| B10 production database, B11 Vercel deploy and Lighthouse | Later: done tomorrow with the production deployment. Today is for quality checks. |
+| B12 submission pack | Later, and the last thing done today. Remind me at the end. |
+| B13 browser review | Approved. I review every page, one at a time. |
+| D001, D002 try-on | Not applicable: Google is used and the proof of concept is done. |
+| D003, D004, D014 | Later. |
+| D005 to D013, D015 to D026 | Approved (D006 and D015 as they are). |
+| Demo timing (D194) | The packing wait stays at 10 minutes minimum. For the demo, use pre-seeded orders at different stages and place one live order to show the wait starting. |
+
+### Claude's note
+
+- Rows D027 onward follow the rule above. Rows that said "not built" and are now built (for example the cart extras, My Account pages, the woven pattern, the sign-in picture, quick view) are approved. Those still not built stay Later.
+- The one-minute timer in production (D049) is already planned: Supabase Cron calls the protected route every minute (README, production section). It is set up with B10 tomorrow.
+- D033 (shorten the wait for a demo) was replaced by D194 earlier and stays replaced.

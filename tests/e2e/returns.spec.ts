@@ -63,8 +63,8 @@ test("requests a return with a photo, keeps the form when a photo is refused, an
   made.push(email);
   const { recent, customerId } = await deliveredOrders(email);
 
-  await page.goto("/returns");
-  await expect(page.getByRole("heading", { level: 1, name: "Returns & exchanges" })).toBeVisible();
+  await page.goto("/account/returns");
+  await expect(page.getByRole("heading", { level: 2, name: "Returns & exchanges" })).toBeVisible();
   await expect(page.getByText(/Eligible through/)).toBeVisible();
   await expect(page.getByText(/The seven-day window has closed. Ask a support executive/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Start request" })).toHaveCount(1);
@@ -102,12 +102,12 @@ test("requests a return with a photo, keeps the form when a photo is refused, an
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 
   // The order page now points at the request instead of offering a new one.
-  await page.goto(`/orders/${recent}`);
+  await page.goto(`/account/orders/${recent}`);
   await expect(page.getByRole("link", { name: "View request" })).toBeVisible();
 });
 
 test("a guest is asked to sign in, and another shopper sees none of it", async ({ page, browser }) => {
-  await page.goto("/returns");
+  await page.goto("/account/returns");
   await expect(page).toHaveURL(/\/login/);
   const email = await registerShopper(page);
   made.push(email);
@@ -115,7 +115,7 @@ test("a guest is asked to sign in, and another shopper sees none of it", async (
   const other = await browser.newContext();
   const otherPage = await other.newPage();
   made.push(await registerShopper(otherPage));
-  await otherPage.goto("/returns");
+  await otherPage.goto("/account/returns");
   await expect(otherPage.getByRole("heading", { name: "Nothing to return yet" })).toBeVisible();
   await other.close();
 });
@@ -135,7 +135,7 @@ test("a late claim waits for a support executive, who sees the order and approve
   // Runs after the shopper's records are gone, also when the test fails.
   cleanup.push(() => purgeStaff(db, marker));
 
-  await page.goto("/returns");
+  await page.goto("/account/returns");
   await page.getByRole("button", { name: "Ask for a review" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("The seven-day window has closed");
@@ -285,7 +285,7 @@ test("support asks Finance about a payment and requests a refund it cannot appro
   await expect(finance.getByText(/Payout REV-.*-2 · Success/)).toBeVisible();
   await noOverflow(finance);
 
-  await page.goto(`/orders/${recent}`);
+  await page.goto(`/account/orders/${recent}`);
   await expect(page.getByText(`Refund reference ${refundCode}.`, { exact: false })).toBeVisible();
   await expect(page.getByText(/Payment reference REV-.*-2\./)).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);

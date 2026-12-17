@@ -8,8 +8,8 @@ import { cn } from "@/lib/cn";
 import type { NavEntry } from "@/modules/content/nav";
 
 const linkClass = "type-body rounded-control px-2 py-2 font-medium whitespace-nowrap text-peacock no-underline hover:underline";
-// The full row is tight below 1440px, so its links are smaller and sit closer there.
-const rowPadding = "max-[90rem]:px-1 max-[90rem]:text-sm";
+// The row follows the homepage wireframe: 12px to 16px by window width, 60px tall, a Madder line on hover.
+const rowLink = "h-[60px] text-[clamp(0.75rem,1vw,1rem)] font-medium whitespace-nowrap text-peacock no-underline transition-shadow hover:text-madder hover:shadow-[inset_0_-2px_var(--madder)]";
 
 // Not part of the approved menu order, so they sit under "More" instead of crowding the row.
 const IN_MORE = ["/membership", "/offers"];
@@ -75,7 +75,7 @@ export function MegaNav({
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
       }}>
         <nav aria-label={label}>
-          <ul className="flex items-center min-[90rem]:gap-1">
+          <ul className="flex items-center gap-[1.35vw]">
             {row.map((entry, i) => {
               const hasMenu = entry.columns.length > 0;
               return (
@@ -89,13 +89,13 @@ export function MegaNav({
                       aria-expanded={open === i}
                       aria-controls={`menu-${i}`}
                       onClick={() => setOpen(open === i ? null : i)}
-                      className={cn(linkClass, rowPadding, "inline-flex items-center gap-1")}
+                      className={cn(rowLink, "inline-flex items-center gap-1")}
                     >
                       {entry.label}
                       <Icon name="chevron" width={16} height={16} className={cn("transition-transform", open === i && "rotate-180")} />
                     </button>
                   ) : entry.href ? (
-                    <Link href={entry.href} className={cn(linkClass, rowPadding)}>
+                    <Link href={entry.href} className={cn(rowLink, "inline-flex items-center")}>
                       {entry.label}
                     </Link>
                   ) : null}

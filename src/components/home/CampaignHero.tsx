@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import type { HeroSlideView } from "@/modules/storefront/hero";
+import { btn, label as labelClass, line } from "./styles";
 
 export type HeroLabels = {
   region: string;
@@ -124,9 +124,9 @@ export function CampaignHero({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className="relative bg-parchment"
+      className="hero-weave relative bg-parchment"
     >
-      <div className="grid lg:h-[34rem]">
+      <div className="grid lg:h-[clamp(31.25rem,39vw,34.375rem)]">
         {slides.map((slide, i) => {
           const active = i === index;
           const Heading = active ? "h1" : "div";
@@ -139,28 +139,31 @@ export function CampaignHero({
               aria-hidden={!active}
               inert={!active}
               className={cn(
-                "col-start-1 row-start-1 grid transition-opacity duration-[800ms] lg:grid-cols-[2fr_3fr]",
+                "col-start-1 row-start-1 grid transition-opacity duration-[800ms] lg:grid-cols-[40%_60%]",
                 active ? "opacity-100" : "pointer-events-none opacity-0",
               )}
             >
-              <div className="flex flex-col justify-center gap-4 px-4 py-8 sm:px-6 lg:px-8 lg:py-12 lg:pl-[max(2rem,calc((100vw-90rem)/2+2rem))]">
-                <p className={cn("type-label font-semibold uppercase tracking-widest text-madder", active && "hero-rise")}>
+              <div className="flex flex-col items-start justify-center px-4 py-8 sm:px-6 lg:pb-[35px] lg:pl-[13.25%] lg:pr-[6%] lg:pt-0">
+                <p className={cn(labelClass, active && "hero-rise")}>
                   {slide.label}
                 </p>
                 <Heading
-                  className={cn("type-campaign max-w-[20ch] text-peacock", active && "hero-rise [animation-delay:150ms]")}
+                  className={cn(
+                    "font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-peacock lg:text-[clamp(3.125rem,4.52vw,4.8125rem)]",
+                    active && "hero-rise [animation-delay:150ms]",
+                  )}
                 >
                   {slide.headline}
                 </Heading>
-                <p className={cn("type-body measure text-ink", active && "hero-rise [animation-delay:300ms]")}>
+                <p className={cn("mb-[30px] mt-5 max-w-[33ch] text-base text-tobacco lg:text-[clamp(1rem,1.25vw,1.25rem)]", active && "hero-rise [animation-delay:300ms]")}>
                   {slide.body}
                 </p>
-                <div className={cn("mt-2 flex flex-wrap items-center gap-4", active && "hero-rise [animation-delay:450ms]")}>
-                  <Link href={slide.primary.href} className={buttonClasses("primary", "no-underline")}>
+                <div className={cn("flex flex-wrap items-center gap-4 lg:gap-[1.6vw]", active && "hero-rise [animation-delay:450ms]")}>
+                  <Link href={slide.primary.href} className={btn}>
                     {slide.primary.label}
                   </Link>
                   {slide.secondary ? (
-                    <Link href={slide.secondary.href} className="type-body font-semibold text-peacock underline underline-offset-4">
+                    <Link href={slide.secondary.href} className={line}>
                       {slide.secondary.label}
                     </Link>
                   ) : null}
@@ -177,6 +180,15 @@ export function CampaignHero({
                   className={cn("object-cover", active && running && "hero-zoom")}
                   style={{ objectPosition: `${slide.image.focalX}% ${slide.image.focalY}%` }}
                 />
+                {slide.look ? (
+                  <Link
+                    href={slide.look.href}
+                    className="absolute bottom-[6%] right-[5%] inline-flex items-center gap-2.5 rounded-[2px] bg-ivory/90 px-[19px] py-[11px] text-[13px] text-peacock no-underline transition-colors hover:text-madder"
+                  >
+                    <Icon name="bag" width={18} height={18} />
+                    {slide.look.label}
+                  </Link>
+                ) : null}
                 {slide.image.credit ? (
                   <p className="type-label absolute bottom-2 left-2 rounded-control bg-ivory px-2 py-1 text-ink">
                     {slide.image.credit}
@@ -189,11 +201,11 @@ export function CampaignHero({
       </div>
 
       {slides.length > 1 ? (
-        <div className="flex items-center justify-center gap-3 px-4 py-4 sm:px-6 lg:absolute lg:bottom-4 lg:left-8 lg:justify-start lg:p-0 lg:pl-[max(2rem,calc((100vw-90rem)/2+2rem))]">
-          <button type="button" onClick={() => go(index - 1, true)} aria-label={labels.previous} className="grid size-11 place-items-center rounded-control text-peacock hover:bg-sage">
+        <div className="flex items-center justify-center gap-3 px-4 py-4 sm:px-6 lg:absolute lg:bottom-[6%] lg:left-[5.3%] lg:justify-start lg:gap-[14px] lg:p-0">
+          <button type="button" onClick={() => go(index - 1, true)} aria-label={labels.previous} className="grid size-6 place-items-center text-peacock hover:text-madder">
             <Icon name="prev" />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[14px]">
             {slides.map((slide, i) => (
               <button
                 key={slide.id}
@@ -201,15 +213,15 @@ export function CampaignHero({
                 onClick={() => go(i, true)}
                 aria-label={labels.slide.replace("{n}", String(i + 1)).replace("{total}", String(slides.length))}
                 aria-current={i === index}
-                className="group flex h-11 w-12 items-center"
+                className="group flex h-[22px] w-[3.6vw] min-w-12 items-center"
               >
-                <span className="block h-1 w-full overflow-hidden rounded-control bg-ivory">
+                <span className="block h-0.5 w-full overflow-hidden bg-peacock/30">
                   <span className="block h-full bg-peacock" style={{ width: `${fill(i)}%` }} />
                 </span>
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => go(index + 1, true)} aria-label={labels.next} className="grid size-11 place-items-center rounded-control text-peacock hover:bg-sage">
+          <button type="button" onClick={() => go(index + 1, true)} aria-label={labels.next} className="grid size-6 place-items-center text-peacock hover:text-madder">
             <Icon name="next" />
           </button>
           {reduced ? null : (
@@ -217,7 +229,7 @@ export function CampaignHero({
               type="button"
               onClick={toggle}
               aria-label={stopped ? labels.play : labels.pause}
-              className="grid size-11 place-items-center rounded-control text-peacock hover:bg-sage"
+              className="grid size-6 place-items-center text-peacock hover:text-madder"
             >
               <Icon name={stopped ? "play" : "pause"} />
             </button>

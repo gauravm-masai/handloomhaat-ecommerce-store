@@ -26,8 +26,8 @@ export default async function AccountOverviewPage() {
   if (!account) redirect("/login?next=/account");
   const latest = orders[0] ?? null;
   const metrics = [
-    { href: "/orders", n: orders.length, label: s.text("acct.overview.metric.orders") },
-    { href: "/wishlist", n: saved, label: s.text("acct.overview.metric.saved") },
+    { href: "/account/orders", n: orders.length, label: s.text("acct.overview.metric.orders") },
+    { href: "/account/wishlist", n: saved, label: s.text("acct.overview.metric.saved") },
     { href: "/membership", n: member?.pointsAvailable ?? 0, label: s.text("acct.overview.metric.points") },
   ];
   const link = "type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4";
@@ -40,7 +40,7 @@ export default async function AccountOverviewPage() {
           {s.text("acct.overview.welcome", { name: account.name.split(" ")[0] })}
         </h2>
         <p className="type-body measure mb-5 mt-2">{s.text("acct.overview.sub")}</p>
-        <ButtonLink href="/orders">{s.text("acct.overview.cta")}</ButtonLink>
+        <ButtonLink href="/account/orders">{s.text("acct.overview.cta")}</ButtonLink>
       </section>
 
       <ul className="my-6 grid grid-cols-3 border-y border-field-border">
@@ -59,14 +59,14 @@ export default async function AccountOverviewPage() {
           <h2 id="latest" className="type-section text-peacock">
             {s.text("acct.overview.latest")}
           </h2>
-          <Link href="/orders" className={link}>
+          <Link href="/account/orders" className={link}>
             {s.text("acct.overview.all")}
           </Link>
         </div>
         {latest ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-field-border py-4">
             <p className="type-body font-semibold">{s.text("after.stage.option", { number: latest.number, stage: s.text(`after.stage.${latest.stage}`) })}</p>
-            <Link href={`/orders/${latest.id}`} className={link}>
+            <Link href={`/account/orders/${latest.id}`} className={link}>
               {s.text("acct.overview.order.open")}
             </Link>
           </div>

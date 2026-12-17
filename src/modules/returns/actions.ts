@@ -10,6 +10,6 @@ export async function cancelItems(raw: unknown): Promise<CancelOutcome | { kind:
   const customerId = await getShopperId();
   if (!customerId) return { kind: "signin" };
   const result = await cancelLines(customerId, raw);
-  if (result.kind === "cancelled") revalidatePath("/orders", "layout");
+  if (result.kind === "cancelled") revalidatePath("/account/orders", "layout");
   return result;
 }

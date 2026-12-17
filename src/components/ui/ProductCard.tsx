@@ -12,14 +12,17 @@ type Props = {
   action?: ReactNode;
   /** Words for the star rating, with {average} and {count}. Only listings show it. */
   ratingLabel?: string;
+  /** "home" follows the homepage wireframe: square picture, serif name, small origin line. */
+  variant?: "default" | "home";
 };
 
-export function ProductCard({ product, fromLabel, action, ratingLabel }: Props) {
+export function ProductCard({ product, fromLabel, action, ratingLabel, variant = "default" }: Props) {
+  const home = variant === "home";
   return (
-    <article className="group flex flex-col gap-3">
-      <div className="relative">
+    <article className={home ? "group" : "group flex flex-col gap-3"}>
+      <div className={home ? "relative mb-3" : "relative"}>
         <Link href={product.href} className="block no-underline" aria-label={product.name}>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-panel bg-sage">
+          <div className={home ? "relative aspect-[4/5] overflow-hidden bg-sage" : "relative aspect-[4/5] overflow-hidden rounded-panel bg-sage"}>
             {product.image ? (
               <Image
                 src={product.image.url} srcSet={product.image.srcSet}
@@ -40,16 +43,16 @@ export function ProductCard({ product, fromLabel, action, ratingLabel }: Props) 
             ) : null}
           </div>
         </Link>
-        <HeartButton product={{ id: product.id, name: product.name }} returnTo={product.href} className="absolute right-2 top-2" />
+        <HeartButton product={{ id: product.id, name: product.name }} returnTo={product.href} className={home ? "absolute right-3 top-3 size-[38px]" : "absolute right-2 top-2"} />
         {action}
       </div>
-      <div className="flex flex-col gap-1">
-        <h3 className="type-body font-semibold">
-          <Link href={product.href} className="text-ink no-underline hover:underline">
+      <div className={home ? undefined : "flex flex-col gap-1"}>
+        <h3 className={home ? "font-serif text-[21px] font-semibold leading-snug text-tobacco" : "type-body font-semibold"}>
+          <Link href={product.href} className={home ? "text-tobacco no-underline hover:text-madder" : "text-ink no-underline hover:underline"}>
             {product.name}
           </Link>
         </h3>
-        <p className="type-label text-muted">
+        <p className={home ? "my-[5px] text-[13px] text-taupe" : "type-label text-muted"}>
           {[product.weave, product.state, product.fabric].filter(Boolean).join(" · ")}
           {product.maker ? (
             <>
@@ -60,7 +63,7 @@ export function ProductCard({ product, fromLabel, action, ratingLabel }: Props) 
             </>
           ) : null}
         </p>
-        <p className="type-body font-semibold text-ink">
+        <p className={home ? "text-[15px] font-semibold text-peacock" : "type-body font-semibold text-ink"}>
           {product.priceFrom ? `${fromLabel} ` : ""}
           {product.price}
         </p>

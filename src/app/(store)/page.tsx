@@ -79,6 +79,17 @@ export default async function Home() {
             tabsLabel: s.text("home.shop.tabs"),
             from: s.text("common.from"),
             shopAll: s.link("home.shop.all"),
+            quick: {
+              open: s.text("listing.quick.open"),
+              label: s.text("listing.quick.label"),
+              close: s.text("listing.quick.close"),
+              sizes: s.text("listing.quick.sizes"),
+              colour: s.text("listing.quick.colour"),
+              maker: s.text("listing.quick.maker"),
+              other: s.text("listing.quick.other"),
+              full: s.text("listing.quick.full"),
+              from: s.text("common.from"),
+            },
           }}
         />
       );
@@ -155,7 +166,8 @@ export default async function Home() {
   const featured = await getFeaturedCollections();
 
   return (
-    <>
+    // The wireframe centres the whole page in 1680px, with its sections inset 5.3% at each side.
+    <div className="mx-auto max-w-[105rem]">
       <CampaignHero
         slides={slides}
         visitCookie={VISIT_COOKIE}
@@ -172,6 +184,6 @@ export default async function Home() {
       {rendered.map(({ key, node }) => (
         <div key={key}>{node}</div>
       ))}
-    </>
+    </div>
   );
 }

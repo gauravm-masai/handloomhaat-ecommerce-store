@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { bar, h2, line } from "./styles";
 
-/** A section's heading with an optional "view all" link at the right. */
+/** A section's heading with an optional selector in the middle and a "view all" link at the right. */
 export function SectionHeading({ id, title, link, children }: { id: string; title: string; link?: { label: string; href: string }; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h2 id={id} className="type-section text-peacock">
+    <div className={bar}>
+      <h2 id={id} className={h2}>
         {title}
       </h2>
       {children}
       {link ? (
-        <Link href={link.href} className="type-body font-semibold text-peacock underline underline-offset-4">
+        <Link href={link.href} className={line}>
           {link.label}
         </Link>
       ) : null}

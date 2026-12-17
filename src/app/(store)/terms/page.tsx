@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PrintButton } from "@/components/checkout/PrintButton";
 import { TermsContents } from "@/components/help/TermsContents";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import { WovenEdges } from "@/components/ui/WovenEdges";
 import { Container } from "@/components/ui/Container";
 import { getStrings } from "@/modules/content/strings";
 
@@ -15,7 +16,7 @@ const SECTIONS = ["scope", "account", "craft", "custom", "orders", "delivery", "
 const RELATED: Partial<Record<(typeof SECTIONS)[number], [string, string][]>> = {
   craft: [["terms.before.returns", "#returns"]],
   cancellation: [["terms.support", "/help"]],
-  returns: [["terms.returns", "/returns"], ["terms.support", "/help"]],
+  returns: [["terms.returns", "/account/returns"], ["terms.support", "/help"]],
   privacy: [["terms.privacy", "/privacy"]],
   help: [["terms.faq", "/help/faq"]],
 };
@@ -46,7 +47,8 @@ export default async function TermsPage() {
           items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("terms.crumb") }]}
         />
       </div>
-      <div className="rounded-panel bg-parchment px-4 py-8 text-center">
+      <div className="relative overflow-hidden rounded-panel bg-parchment px-4 py-8 text-center">
+        <WovenEdges />
         <p className="type-label text-muted">{s.text("terms.eyebrow")}</p>
         <h1 className="type-page-title text-peacock">{s.text("terms.title")}</h1>
         <p className="type-body mt-2">{s.text("terms.subtitle")}</p>

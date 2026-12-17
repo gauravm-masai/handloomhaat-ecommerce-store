@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/search", destination: "/products?focus=search", permanent: false },
     { source: "/sarees", destination: "/products?category=sarees", permanent: false },
+    // My Account pages moved under /account; old bookmarks and links already saved in the database still land.
+    { source: "/orders", destination: "/account/orders", permanent: false },
+    { source: "/orders/:path*", destination: "/account/orders/:path*", permanent: false },
+    { source: "/returns", destination: "/account/returns", permanent: false },
+    { source: "/wishlist", destination: "/account/wishlist", permanent: false },
   ],
   // CLAUDE.md holds the agent rules; stop `next dev` writing AGENTS.md.
   agentRules: false,

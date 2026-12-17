@@ -13,7 +13,8 @@ export function AccountNav({ label, items }: { label: string; items: AccountNavI
     <nav aria-label={label} className="border-t border-gold">
       <ul className="flex gap-0 overflow-x-auto lg:block">
         {items.map((item) => {
-          const current = path === item.href;
+          // Order pages and their invoices belong to "My orders"; the overview matches only itself.
+          const current = path === item.href || (item.href !== "/account" && path.startsWith(`${item.href}/`));
           return (
             <li key={item.href} className="shrink-0 lg:shrink">
               <Link

@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
   // A photo is kept only with a request that was really created.
   if (outcome.kind !== "created" && meta) await discardEvidence(meta);
-  if (outcome.kind === "created") revalidatePath("/orders", "layout");
+  if (outcome.kind === "created") revalidatePath("/account/orders", "layout");
   const status = outcome.kind === "created" || outcome.kind === "existing" ? 200 : outcome.kind === "not_found" ? 404 : outcome.kind === "invalid" ? 400 : 409;
   return NextResponse.json(outcome, { status });
 }

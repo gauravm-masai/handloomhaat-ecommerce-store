@@ -1,6 +1,7 @@
 import { CatalogImage as Image } from "@/components/ui/CatalogImage";
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/Button";
+import { btn, h2, label, line, panel, section, split, splitPicture } from "./styles";
+import { cn } from "@/lib/cn";
 import type { MakerStory as Maker } from "@/modules/storefront/home";
 
 type Copy = { label: string; meet: { label: string; href: string }; region: { label: string; href: string } };
@@ -9,26 +10,26 @@ type Copy = { label: string; meet: { label: string; href: string }; region: { la
 export function MakerStory({ maker, copy }: { maker: Maker | null; copy: Copy }) {
   if (!maker) return null;
   return (
-    <section aria-labelledby="home-maker" className="mx-auto mt-12 grid max-w-page lg:mt-16 lg:grid-cols-2">
-      <div className="relative aspect-[4/3] bg-sage lg:aspect-auto lg:min-h-96">
-        {maker.image ? <Image src={maker.image.url} srcSet={maker.image.srcSet} alt={maker.image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" /> : null}
+    <section aria-labelledby="home-maker" className={cn(section, split)}>
+      <div className={splitPicture}>
+        {maker.image ? <Image src={maker.image.url} srcSet={maker.image.srcSet} alt={maker.image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_25%]" /> : null}
       </div>
-      <div className="flex flex-col justify-center gap-4 bg-sage p-6 lg:p-12">
-        <p className="type-label font-semibold uppercase tracking-widest text-madder">{copy.label}</p>
-        <h2 id="home-maker" className="type-page-title text-peacock">
-          <Link href={maker.href} className="text-peacock no-underline hover:underline">
+      <div className={panel}>
+        <p className={label}>{copy.label}</p>
+        <h2 id="home-maker" className={h2}>
+          <Link href={maker.href} className="text-peacock no-underline hover:text-madder">
             {maker.name}
           </Link>
         </h2>
-        <p className="type-body font-medium">
+        <p className="text-[15px]">
           {maker.location}, {maker.state}
         </p>
-        <p className="type-body measure">{maker.story}</p>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link href={copy.meet.href} className={buttonClasses("primary", "no-underline")}>
+        <p className="text-[15px]">{maker.story}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-5">
+          <Link href={copy.meet.href} className={btn}>
             {copy.meet.label}
           </Link>
-          <Link href={copy.region.href} className="type-body font-semibold text-peacock underline underline-offset-4">
+          <Link href={copy.region.href} className={line}>
             {copy.region.label}
           </Link>
         </div>

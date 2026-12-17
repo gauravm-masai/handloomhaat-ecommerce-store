@@ -5,9 +5,7 @@ import { LiveOrder } from "@/components/orders/LiveOrder";
 import { OrderPicker } from "@/components/orders/OrderPicker";
 import { Progress } from "@/components/orders/Progress";
 import { TrackItems, type ItemView } from "@/components/orders/TrackItems";
-import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { formatInr } from "@/lib/money";
 import { getShopperId } from "@/lib/session";
 import { getStrings } from "@/modules/content/strings";
@@ -20,7 +18,7 @@ export const metadata: Metadata = { title: "Track your order" };
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
   const [{ id }, { placed }] = await Promise.all([params, searchParams]);
   const customerId = await getShopperId();
-  if (!customerId) redirect(`/login?next=/orders/${id}`);
+  if (!customerId) redirect(`/login?next=/account/orders/${id}`);
 
   // Another shopper's order, or an invented ID, looks exactly like a missing one.
   const [s, order, choices] = await Promise.all([getStrings(), getTracking(customerId, id), listOrders(customerId)]);
@@ -65,7 +63,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     cancelBlock: l.cancelBlock,
     refund: refundCopy(l),
     helpHref: `/help?order=${order.id}&line=${l.id}`,
-    returnLink: l.returnAction ? { href: `/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : "after.line.returnStart") } : null,
+    returnLink: l.returnAction ? { href: `/account/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : "after.line.returnStart") } : null,
     reviewLink: l.reviewAction
       ? l.reviewAction === "WRITE"
         ? { href: `/reviews/write?item=${l.id}`, label: s.text("reviews.order.write") }
@@ -82,15 +80,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const row = "flex justify-between gap-4";
 
   return (
-    <Container className="pb-16">
-      <Breadcrumb
-        label={s.text("order.crumb.label")}
-        items={[
-          { label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href },
-          { label: s.text("after.orders.crumb"), href: "/orders" },
-          { label: s.text("order.crumb", { number: order.number }) },
-        ]}
-      />
+    <div>
       {placed === "1" ? (
         <p role="status" className="type-body mb-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
           {s.text("after.placed.notice", { number: order.number })}
@@ -99,7 +89,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("after.track.eyebrow")}</p>
-          <h1 className="type-page-title text-peacock">{s.text("after.track.title")}</h1>
+          <h2 className="type-section text-peacock">{s.text("after.track.title")}</h2>
         </div>
         <OrderPicker
           label={s.text("after.track.select")}
@@ -191,7 +181,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <p className="type-label mt-3 text-muted">{s.text("after.summary.tax", { tax: formatInr(order.summary.taxPaise) })}</p>
             {method ? <p className="type-label text-muted">{s.text("after.summary.paid", { method })}</p> : null}
             {order.invoiceNumber ? (
-              <Link href={`/orders/${order.id}/invoice`} className="type-body mt-3 inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+              <Link href={`/account/orders/${order.id}/invoice`} className="type-body mt-3 inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
                 {s.text("after.summary.invoice")}
               </Link>
             ) : null}
@@ -212,6 +202,6 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <ButtonLink href={`/help?order=${order.id}`}>{s.text("after.ask")}</ButtonLink>
         </aside>
       </div>
-    </Container>
+    </div>
   );
 }

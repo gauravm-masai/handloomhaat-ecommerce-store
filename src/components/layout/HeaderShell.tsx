@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 // Scroll distance after which the header tightens. Presentation only.
 const COMPACT_AFTER_PX = 75;
 
-/** The sticky header bar. It tightens its padding once the page is scrolled; every control stays in place. */
+/** The sticky header bar: 92px tall, 72px once the page is scrolled; every control stays in place. */
 export function HeaderShell({ children }: { children: ReactNode }) {
   const [compact, setCompact] = useState(false);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
   return (
     <header
       data-compact={compact}
-      className={cn("print:hidden sticky top-0 z-40 border-b border-gold bg-ivory transition-[padding] duration-150", compact ? "py-0" : "py-1")}
+      className={cn("group/header print:hidden sticky top-0 z-40 border-b border-tobacco/[.125] bg-ivory transition-[height] duration-[250ms]", compact ? "h-[72px]" : "h-[92px]")}
     >
       {children}
     </header>

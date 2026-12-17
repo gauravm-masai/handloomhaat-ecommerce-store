@@ -20,7 +20,7 @@ describe("return destinations", () => {
   it("keeps allowed same-site paths with their query", () => {
     expect(safeReturnPath("/products/aruna?variant=ABC")).toBe("/products/aruna?variant=ABC");
     expect(safeReturnPath("/cart")).toBe("/cart");
-    expect(safeReturnPath("/orders/123/invoice")).toBe("/orders/123/invoice");
+    expect(safeReturnPath("/account/orders/123/invoice")).toBe("/account/orders/123/invoice");
     expect(safeReturnPath("/")).toBe("/");
   });
   it("sends everything else to My Account", () => {

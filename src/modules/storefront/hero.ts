@@ -1,7 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { publicProducts } from "@/modules/catalog/visibility";
-import { resolveLink } from "@/modules/content/links";
+import { productHref, resolveLink } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
 import { hiddenContent } from "@/modules/marketing/visibility";
 import { getStrings } from "@/modules/content/strings";
@@ -17,6 +17,8 @@ export type HeroSlideView = {
   image: { url: string; alt: string; focalX: number; focalY: number; credit: string | null };
   primary: HeroLink;
   secondary: HeroLink | null;
+  /** "Shop this look": the slide's own product, when it has one. */
+  look: HeroLink | null;
 };
 
 /**
@@ -63,6 +65,8 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
       },
       primary: { label: r.primaryLabel, href: primaryHref },
       secondary: secondaryHref && r.secondaryLabel ? { label: r.secondaryLabel, href: secondaryHref } : null,
+      // Left out when the slide's own buttons already lead to that product page.
+      look: r.product && ![primaryHref, secondaryHref].includes(productHref(r.product.slug)) ? { label: strings.text("home.hero.look"), href: productHref(r.product.slug) } : null,
     });
   }
 

@@ -13,7 +13,7 @@ Payment, delivery and email are simulated. Makers and demo records are fictional
 
 **AI stylist:** signed-in shoppers ask for suggestions in words or with an inspiration or wardrobe photo. The server applies the budget and shows its own prices. Conversations and photos are never saved. It shares 20 AI messages a day with support chat.
 
-**Not built:** image search, the AI weave story, "Our story", business reports and the visitor funnel (PRD-08). Links to missing pages are hidden (`src/config/navigation.ts`).
+**Not built:** the AI weave story. **Dropped:** "Our story" (the Weavers and Stories pages cover it). Links to missing pages can be hidden in `src/config/navigation.ts`; none are hidden now.
 
 ## Stack
 

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/Container";
 import { FooterLogo } from "@/components/ui/Logo";
 import { getFooterNav } from "@/modules/content/nav";
 import { getStrings } from "@/modules/content/strings";
@@ -9,21 +8,21 @@ import { NewsletterForm } from "./NewsletterForm";
 export async function SiteFooter() {
   const [groups, strings] = await Promise.all([getFooterNav(), getStrings()]);
   return (
-    <footer data-surface="peacock" className="mt-24 bg-peacock text-ivory print:hidden">
-      <Container className="grid gap-12 py-12 lg:grid-cols-[auto_1fr_auto]">
+    <footer data-surface="peacock" className="mt-[4.875rem] bg-peacock px-[5%] py-14 text-ivory print:hidden">
+      <div className="grid gap-x-5 gap-y-[30px] lg:grid-cols-[1fr_1fr_1fr_1.4fr]">
         <div className="flex flex-col gap-4">
           <FooterLogo />
-          <p className="type-label measure text-ivory">{strings.text("footer.tagline")}</p>
+          <p className="max-w-[54ch] text-[13px] text-parchment">{strings.text("footer.tagline")}</p>
         </div>
         {groups.length > 0 ? (
-          <nav aria-label={strings.text("footer.nav")} className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <nav aria-label={strings.text("footer.nav")} className="grid grid-cols-2 gap-x-5 gap-y-[30px] sm:grid-cols-3 lg:col-span-2 lg:col-start-2 lg:row-start-1">
             {groups.map((g) => (
               <div key={g.heading}>
-                <h2 className="type-body mb-3 font-semibold">{g.heading}</h2>
-                <ul className="flex flex-col gap-1">
+                <h2 className="font-serif text-[25px] font-semibold leading-[1.08] tracking-[-0.02em]">{g.heading}</h2>
+                <ul>
                   {g.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="type-label inline-block py-2 text-ivory underline">
+                      <Link href={l.href} className="my-[9px] inline-block text-[15px] text-ivory no-underline transition-colors hover:text-parchment">
                         {l.label}
                       </Link>
                     </li>
@@ -33,9 +32,9 @@ export async function SiteFooter() {
             ))}
           </nav>
         ) : null}
-        <div className="max-w-sm">
-          <h2 className="type-body mb-1 font-semibold">{strings.text("footer.newsletter.heading")}</h2>
-          <p className="type-label mb-3 text-ivory">{strings.text("footer.newsletter.body")}</p>
+        <div className="lg:col-start-4 lg:row-start-1">
+          <h2 className="font-serif text-[25px] font-semibold leading-[1.08] tracking-[-0.02em]">{strings.text("footer.newsletter.heading")}</h2>
+          <p className="my-[9px] text-[15px] text-ivory">{strings.text("footer.newsletter.body")}</p>
           <NewsletterForm
             copy={{
               label: strings.text("footer.newsletter.label"),
@@ -51,22 +50,22 @@ export async function SiteFooter() {
             }}
           />
         </div>
-      </Container>
-      <Container className="flex flex-wrap items-center justify-between gap-4 border-t border-gold py-4">
-        <p className="type-label text-ivory">{strings.text("footer.legal", { year: new Date().getFullYear() })}</p>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-parchment/30 pt-4">
+        <p className="text-[13px] text-parchment">{strings.text("footer.legal", { year: new Date().getFullYear() })}</p>
         <span className="flex flex-wrap gap-x-4">
           {["footer.faq", "footer.terms", "footer.privacy"].map((key) =>
             strings.text(key) ? (
-              <Link key={key} href={strings.link(key).href} className="type-label inline-flex min-h-11 items-center text-ivory underline">
+              <Link key={key} href={strings.link(key).href} className="inline-flex min-h-11 items-center text-[15px] text-ivory no-underline hover:text-parchment">
                 {strings.text(key)}
               </Link>
             ) : null,
           )}
         </span>
-        <a href="#main" className="type-label inline-flex min-h-11 items-center text-ivory underline">
+        <a href="#main" className="inline-flex min-h-11 items-center text-[15px] text-ivory no-underline hover:text-parchment">
           {strings.text("footer.top")}
         </a>
-      </Container>
+      </div>
     </footer>
   );
 }

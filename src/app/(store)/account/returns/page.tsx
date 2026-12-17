@@ -5,9 +5,7 @@ import { redirect } from "next/navigation";
 import { LiveOrder } from "@/components/orders/LiveOrder";
 import { Progress } from "@/components/orders/Progress";
 import { StartReturn } from "@/components/orders/StartReturn";
-import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { formatInr } from "@/lib/money";
 import { getShopperId } from "@/lib/session";
 import { getStrings } from "@/modules/content/strings";
@@ -29,7 +27,7 @@ function step(r: RequestView): "REVIEW" | "REJECTED" | "REQUESTED" | "PICKED_UP"
 export default async function ReturnsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = await searchParams;
   const customerId = await getShopperId();
-  if (!customerId) redirect("/login?next=/returns");
+  if (!customerId) redirect("/login?next=/account/returns");
   const [s, lines] = await Promise.all([getStrings(), getReturnLines(customerId)]);
 
   const done = one(q.done);
@@ -71,7 +69,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
         )}
         {r.refund ? <p className="type-label mt-1 text-muted">{s.text(`after.refund.${r.refund.status}`)}</p> : null}
         {r.replacement ? (
-          <ButtonLink href={`/orders/${r.replacement.id}`} className="mt-3">
+          <ButtonLink href={`/account/orders/${r.replacement.id}`} className="mt-3">
             {s.text("returns.req.track", { number: r.replacement.number })}
           </ButtonLink>
         ) : null}
@@ -80,17 +78,9 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
   };
 
   return (
-    <Container className="pb-16">
-      <Breadcrumb
-        label={s.text("order.crumb.label")}
-        items={[
-          { label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href },
-          { label: s.text("after.orders.crumb"), href: "/orders" },
-          { label: s.text("returns.crumb") },
-        ]}
-      />
+    <div>
       <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("returns.eyebrow")}</p>
-      <h1 className="type-page-title text-peacock">{s.text("returns.title")}</h1>
+      <h2 className="type-section text-peacock">{s.text("returns.title")}</h2>
       <p className="type-body measure mt-2">{s.text("returns.intro")}</p>
       {notice ? (
         <p role="status" className="type-body mt-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
@@ -155,7 +145,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
                       <Link href={`/help?order=${l.orderId}&line=${l.itemId}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
                         {s.text("returns.help")}
                       </Link>
-                      <Link href={`/orders/${l.orderId}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+                      <Link href={`/account/orders/${l.orderId}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
                         {s.text("returns.order")}
                       </Link>
                     </div>
@@ -181,6 +171,6 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
           </section>
         </aside>
       </div>
-    </Container>
+    </div>
   );
 }

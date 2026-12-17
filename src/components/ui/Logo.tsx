@@ -15,7 +15,7 @@ export function HeaderLogo() {
   const { src, width, height } = ART.horizontal;
   return (
     <Link href="/" aria-label="HandloomHaat home" className="inline-block shrink-0">
-      <Image src={src} width={width} height={height} alt="" priority sizes="180px" className="h-10 w-auto sm:h-12" />
+      <Image src={src} width={width} height={height} alt="" priority sizes="180px" className="h-[72px] w-[clamp(9.375rem,14vw,13.875rem)] object-contain transition-[height] duration-[250ms] group-data-[compact=true]/header:h-[60px]" />
     </Link>
   );
 }
@@ -23,7 +23,7 @@ export function HeaderLogo() {
 /** Stacked logo reversed to Warm Ivory, for the Peacock footer. */
 export function FooterLogo() {
   const { src, width, height } = ART.stackedIvory;
-  return <Image src={src} width={width} height={height} alt="HandloomHaat" sizes="200px" className="h-auto w-44 sm:w-52" />;
+  return <Image src={src} width={width} height={height} alt="HandloomHaat" sizes="160px" className="h-auto w-40" />;
 }
 
 /** Horizontal logo for the staff workspace, which does not link to the storefront. */

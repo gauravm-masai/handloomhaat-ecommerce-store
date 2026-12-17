@@ -74,10 +74,6 @@
           "href": "/weavers"
         },
         {
-          "label": "Our story",
-          "href": "/our-story"
-        },
-        {
           "label": "Stories",
           "href": "/stories"
         },
@@ -103,7 +99,7 @@
         },
         {
           "label": "Wishlist",
-          "href": "/wishlist"
+          "href": "/account/wishlist"
         }
       ]
     },
@@ -141,7 +137,7 @@
         },
         {
           "label": "Track an order",
-          "href": "/orders"
+          "href": "/account/orders"
         },
         {
           "label": "Returns and exchanges",

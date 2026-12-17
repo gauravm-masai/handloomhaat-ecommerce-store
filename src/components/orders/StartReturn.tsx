@@ -68,10 +68,10 @@ export function StartReturn({
       const result = (await response.json()) as { kind: string; code?: string; reason?: string; errors?: { evidence?: string } };
       if (result.kind === "created" || result.kind === "existing") {
         close();
-        router.replace(`/returns?${result.kind === "created" ? "done" : "existing"}=${result.code}`);
+        router.replace(`/account/returns?${result.kind === "created" ? "done" : "existing"}=${result.code}`);
         router.refresh();
       } else if (result.kind === "signin") {
-        router.push("/login?next=/returns");
+        router.push("/login?next=/account/returns");
       } else if (result.kind === "upload_failed") {
         setError(copy["err.upload"]);
       } else if (result.kind === "invalid") {

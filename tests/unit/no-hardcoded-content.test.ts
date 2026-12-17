@@ -21,9 +21,7 @@ const roots = [
   "src/app/(store)/forgot-password",
   "src/app/(store)/reset-password",
   "src/components/orders",
-  "src/app/(store)/orders",
   "src/app/(store)/help",
-  "src/app/(store)/returns",
   "src/components/support",
   "src/components/help",
   "src/app/(store)/terms",
@@ -43,7 +41,6 @@ const roots = [
   "src/components/wishlist",
   "src/app/(store)/stylist",
   "src/components/stylist",
-  "src/app/(store)/wishlist",
   "src/components/recent",
   "src/app/(store)/recently-viewed",
 ];

@@ -155,6 +155,13 @@
   max-width: 65ch;
 }
 
+/* The restrained woven texture over Parchment behind the campaign hero, as in the homepage wireframe. */
+@utility hero-weave {
+  background-image:
+    repeating-linear-gradient(88deg, color-mix(in srgb, var(--ivory) 7%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--tobacco) 2%, transparent) 0 1px, transparent 1px 3px);
+}
+
 /* Campaign hero: a slow zoom on the photograph and a staggered rise of the copy. */
 @keyframes hero-zoom {
   from {

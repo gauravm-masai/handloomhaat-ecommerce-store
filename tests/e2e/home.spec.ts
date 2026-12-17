@@ -110,10 +110,10 @@ test("the header never makes the page scroll sideways at desktop widths", async 
     const header = page.locator("header").first();
     await expect(header.getByRole("link", { name: /bag/i })).toBeVisible();
     await expect(width < 1280 ? header.locator("summary").first() : header.getByRole("button", { name: "More" })).toBeVisible();
-    // No menu label wraps: every control in the row is one line tall.
+    // No menu label wraps: every control in the row is one line tall (60px, as in the homepage wireframe).
     if (width >= 1280) {
       const tallest = await header.getByRole("navigation").locator("ul > li > *").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().height)));
-      expect(tallest, `${width}px`).toBeLessThanOrEqual(48);
+      expect(tallest, `${width}px`).toBeLessThanOrEqual(60);
     }
   }
 });

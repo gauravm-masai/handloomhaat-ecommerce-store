@@ -42,7 +42,7 @@ export const isEmail = (value: string) => value.length <= 254 && EMAIL.test(valu
 
 // Where a shopper may be sent after signing in. Anything else goes to My Account,
 // so a crafted link can never carry someone to another site or a private route they did not ask for.
-const RETURN_PREFIXES = ["/products", "/cart", "/checkout", "/orders", "/account", "/collections", "/weavers", "/lookbook", "/stories", "/weaves", "/wishlist"];
+const RETURN_PREFIXES = ["/products", "/cart", "/checkout", "/account/orders", "/account", "/collections", "/weavers", "/lookbook", "/stories", "/weaves", "/account/wishlist"];
 export const DEFAULT_RETURN = "/account";
 
 /** A same-site destination from the `next` parameter, or My Account when it is missing or not allowed. */

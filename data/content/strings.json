@@ -65,7 +65,7 @@
   {
     "key": "header.wishlist",
     "text": "Wishlist",
-    "href": "/wishlist"
+    "href": "/account/wishlist"
   },
   {
     "key": "header.bag",
@@ -1980,10 +1980,10 @@
     "key": "mail.reset.body",
     "text": "Use this link to choose a new password:\n{link}\n\nIt works once and expires in {minutes} minutes. If you did not ask for it, you can ignore this message."
   },
-  {
-    "key": "auth.editorial.separator",
-    "text": " / "
-  },
+  { "key": "auth.editorial.label", "text": "Tamil Nadu / Kanjeevaram" },
+  { "key": "auth.editorial.name", "text": "Aruna Kanjeevaram Saree" },
+  { "key": "auth.editorial.alt", "text": "A woman in a maroon Kanjeevaram silk saree with a stepped gold border, standing in a stone temple corridor" },
+  { "key": "auth.editorial.weaver", "text": "Kavitha Elango", "href": "/weavers/kavitha-elango" },
   {
     "key": "auth.editorial.woven",
     "text": "Woven by {name}"
@@ -2315,7 +2315,7 @@
   {
     "key": "after.account.link",
     "text": "View my orders",
-    "href": "/orders"
+    "href": "/account/orders"
   },
   {
     "key": "after.track.title",
@@ -2696,7 +2696,7 @@
   {
     "key": "returns.empty.cta",
     "text": "Track my orders",
-    "href": "/orders"
+    "href": "/account/orders"
   },
   {
     "key": "returns.line.meta",
@@ -5628,6 +5628,8 @@
     "key": "cart.stylist",
     "text": "Ask a stylist what goes with your bag"
   },
+  { "key": "cart.empty.stylist", "text": "Ask a stylist for ideas" },
+  { "key": "home.hero.look", "text": "Shop this look" },
   { "key": "header.recent", "text": "Recently viewed", "href": "/recently-viewed" },
   { "key": "recent.title", "text": "Recently viewed" },
   { "key": "recent.intro", "text": "Pieces you opened during this visit, most recent first. Save a favourite to keep it in your wishlist." },

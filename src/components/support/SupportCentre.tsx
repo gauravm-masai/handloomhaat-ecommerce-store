@@ -146,7 +146,7 @@ export function SupportCentre({
             </select>
           ) : null}
           {order ? (
-            <Link href={`/orders/${order.id}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+            <Link href={`/account/orders/${order.id}`} className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
               {copy["chat.orderLink"]}
             </Link>
           ) : null}
