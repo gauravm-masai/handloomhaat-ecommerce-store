@@ -79,16 +79,28 @@ export function ProductInfo({
   t,
   reviews,
   hasCustom,
+  story,
 }: {
   product: ProductDetail;
   t: (key: string) => string;
   /** The reviews section, built on the server from the same data as the full reviews page. */
   reviews: ReactNode;
   hasCustom: boolean;
+  /** The saved AI weave story for this weave and state, with its heading and label. Null when there is none. */
+  story?: { heading: string; body: string; label: string } | null;
 }) {
   const origin = [product.state, product.region].filter(Boolean).join(", ");
   return (
     <div className="mt-2 border-t border-gold">
+      {story ? (
+        <section aria-labelledby="weave-story" className="border-b border-sage py-4">
+          <h2 id="weave-story" className="type-body font-semibold text-peacock">
+            {story.heading}
+          </h2>
+          <p className="type-body mt-2">{story.body}</p>
+          <p className="type-label mt-2 text-muted">{story.label}</p>
+        </section>
+      ) : null}
       <Disclosure title={t("passport.heading")}>
         <Facts
           rows={[

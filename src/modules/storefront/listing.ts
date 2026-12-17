@@ -264,7 +264,8 @@ export async function getBagSuggestions(inBag: { productIds: string[]; weaves: s
   const skip = new Set(inBag.productIds);
   const liked = new Set(inBag.weaves);
   const picked = products
-    .filter((p) => !skip.has(p.id) && p.variants.length > 0)
+    // A piece with no picture is not worth suggesting (it is also what a half-made test or draft record looks like).
+    .filter((p) => !skip.has(p.id) && p.variants.length > 0 && (images.get(p.id)?.length ?? 0) > 0)
     .map((p) => ({ p, same: p.weave !== null && liked.has(p.weave) ? 1 : 0 }))
     .sort((a, b) => b.same - a.same || b.p.publishedAt - a.p.publishedAt)
     .slice(0, count)

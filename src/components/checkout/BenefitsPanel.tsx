@@ -20,6 +20,7 @@ export function BenefitsPanel({
   busy,
   rejection,
   onChange,
+  onEdit,
   joinHref,
 }: {
   t: Translate;
@@ -30,6 +31,8 @@ export function BenefitsPanel({
   rejection: { code?: string; points?: string; gift?: string };
   /** Asks the server about a new selection. Resolves to what it said about the code. */
   onChange: (next: BenefitSelection) => Promise<void>;
+  /** The shopper is typing in the code or points box: any earlier refusal for it no longer applies. */
+  onEdit: (field: "code" | "points") => void;
   joinHref: string;
 }) {
   const [draftCode, setDraftCode] = useState(selection.code);
@@ -80,7 +83,10 @@ export function BenefitsPanel({
               <input
                 id="offer-code"
                 value={draftCode}
-                onChange={(e) => setDraftCode(e.target.value)}
+                onChange={(e) => {
+                  setDraftCode(e.target.value);
+                  onEdit("code");
+                }}
                 onKeyDown={onEnter(() => void applyCode())}
                 autoCapitalize="characters"
                 autoComplete="off"
@@ -106,6 +112,7 @@ export function BenefitsPanel({
               type="button"
               onClick={() => {
                 setDraftCode("");
+                onEdit("code");
                 void onChange({ ...selection, code: "" });
               }}
               className="type-body min-h-11 self-start text-peacock underline underline-offset-4"
@@ -136,7 +143,11 @@ export function BenefitsPanel({
                       id="points-use"
                       inputMode="numeric"
                       value={draftPoints}
-                      onChange={(e) => setDraftPoints(e.target.value)}
+                      onChange={(e) => {
+                        setDraftPoints(e.target.value);
+                        setPointsError("");
+                        onEdit("points");
+                      }}
                       onKeyDown={onEnter(() => void applyPoints())}
                       aria-invalid={pointsError || rejection.points ? true : undefined}
                       aria-describedby="points-status"

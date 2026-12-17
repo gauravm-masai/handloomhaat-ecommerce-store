@@ -216,3 +216,10 @@ test("a listing card says '1 review' in the singular and disabled filters have n
   await page.goto("/products?weave=Kanjeevaram");
   for (const box of await disabled.all()) await expect(box.locator("xpath=..")).toContainText("0");
 });
+
+test("a guest reads the weave story on a product page, labelled as AI-generated", async ({ page }) => {
+  await page.goto(ARUNA);
+  const story = page.getByRole("region", { name: "About the Kanjeevaram weave" });
+  await expect(story).toBeVisible();
+  await expect(story.getByText(/AI-generated story/)).toBeVisible();
+});

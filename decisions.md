@@ -1131,3 +1131,19 @@ When a product listing (PLP) shows more than one category, the default "Featured
 - Server side (`src/modules/studio/colour-preview.ts`, route `/api/colour-preview`): the server picks the product's own catalogue photo (the browser sends no picture, only the product, size and colour), asks Gemini with `store: false`, and returns the picture to the browser. Nothing is saved in the database, storage or a log. Consent is checked again after the AI answers. On any failure the message is given back and the shopper sees "AI is not available right now. You can still order this colour."
 - If the piece already comes in the chosen colour, no AI is used and the shopper is told to pick that colour on the product page (its own photographs are the preview).
 - The page labels the picture "AI-generated ... may not be accurate". Production needs `npm run seed:content` for the new `studio.ai.*` strings.
+
+
+## 17 Dec 2026: AI weave story built (B02)
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| AI weave story | Built as approved (option A): generated once per weave and state with Gemini, saved, shown to everyone with an AI label. |
+
+### Claude's note
+
+- Shown on the product page, above the craft passport, as "About the {weave} weave", with "AI-generated story. It may be imperfect, so check the craft passport below for this piece's details." Guests see it. If there is no story the section is simply absent.
+- The story is written ahead of time by `npm run weave-stories`, not when a shopper opens a page, so visitors cannot cause AI calls or cost. It adds only missing stories and never changes a saved one. The same weave in another state has its own story (`weave_story.source_key`, no migration needed).
+- The AI sees only the weave, the state and the catalogue's own technique, materials and process notes for that weave (`store: false`). The server accepts a story only if it is 35 to 70 words, plain text, with no numbers, links or markup, and no words like certified, GI tag, award, guarantee or authentic. It asks twice, then gives up and the page stays as it was.
+- Development has 31 stories (30 on the first run, 1 on the second). Production needs `npm run seed:content` (two new strings, `pdp.story.*`) and then `npm run weave-stories` with `GEMINI_API_KEY` set. A product given a new weave or state shows no story until the script is run again.

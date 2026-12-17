@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CheckoutForm, type SummaryLine } from "@/components/checkout/CheckoutForm";
+import { progressLabels } from "@/components/checkout/progress-labels";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { FunnelStep } from "@/components/shop/FunnelStep";
 import { Container } from "@/components/ui/Container";
@@ -58,6 +59,7 @@ export default async function CheckoutPage() {
         saved={page.addresses}
         copy={s.group("checkout")}
         bagHref="/cart"
+        progress={progressLabels(s)}
       />
     </Container>
   );

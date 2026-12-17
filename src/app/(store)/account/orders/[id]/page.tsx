@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: "Track your order" };
 
 const RECENT_ORDERS = 5;
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
-  const [{ id }, { placed }] = await Promise.all([params, searchParams]);
+export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const customerId = await getShopperId();
   if (!customerId) redirect(`/login?next=/account/orders/${id}`);
 
@@ -91,11 +91,6 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
   return (
     <div>
-      {placed === "1" ? (
-        <p role="status" className="type-body mb-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
-          {s.text("after.placed.notice", { number: order.number })}
-        </p>
-      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("after.track.eyebrow")}</p>
@@ -191,7 +186,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 <dd>{s.text("after.summary.free")}</dd>
               </div>
               <div className={`${row} mt-1 border-t border-field-border pt-3 font-semibold`}>
-                <dt>{s.text("after.summary.total")}</dt>
+                {/* "Total paid" only once a payment went through; an order with nothing to pay has an order total. */}
+                <dt>{s.text(order.payment ? "after.summary.totalPaid" : "after.summary.totalOrder")}</dt>
                 <dd className="tabular-nums">{formatInr(order.summary.totalPaise)}</dd>
               </div>
             </dl>

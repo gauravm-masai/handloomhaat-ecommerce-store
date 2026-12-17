@@ -13,6 +13,7 @@ import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { makeTranslate } from "@/lib/translate";
 import { getStrings } from "@/modules/content/strings";
+import { getWeaveStory } from "@/modules/weave-story/service";
 import { isMember } from "@/modules/loyalty/membership";
 import { getReviewsPage } from "@/modules/reviews/service";
 import { parseReviewQuery } from "@/modules/reviews/rules";
@@ -44,7 +45,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const product = await getProduct(slug, member);
   if (!product) notFound();
 
-  const [s, policy, related, reviews] = await Promise.all([getStrings(), getPolicy(), getRelated(product), getReviewsPage(slug, parseReviewQuery({}), member)]);
+  const [s, policy, related, reviews, story] = await Promise.all([getStrings(), getPolicy(), getRelated(product), getReviewsPage(slug, parseReviewQuery({}), member), getWeaveStory(product.weave, product.state)]);
   const variant = typeof query.variant === "string" ? query.variant : null;
 
   // The first price is worked out here, so the page is complete before any script runs.
@@ -111,6 +112,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               product={product}
               t={t}
               hasCustom={hasCustom}
+              story={story && product.weave ? { heading: s.text("pdp.story.heading", { weave: product.weave }), body: story, label: s.text("pdp.story.label") } : null}
               reviews={reviews ? <PdpReviews page={reviews} s={s} /> : <p className="type-body">{s.text("pdp.reviews.none")}</p>}
             />
           }

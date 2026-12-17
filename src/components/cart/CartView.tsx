@@ -10,6 +10,7 @@ import { formatInr } from "@/lib/money";
 import { makeTranslate } from "@/lib/translate";
 import { acceptNewPrices, changeQuantity, removeFromBag, undoBagChange, type CartActionResult } from "@/modules/cart/actions";
 import type { CartView as Cart, CartLineView } from "@/modules/cart/service";
+import type { BenefitView } from "@/modules/checkout/contracts";
 import type { PricingPolicy } from "@/modules/pricing/quote";
 import { moveBagLineToWishlist } from "@/modules/wishlist/actions";
 import { EditDialog } from "./EditDialog";
@@ -24,8 +25,11 @@ export function CartView({
   max,
   shopHref,
   policy,
+  benefits,
 }: {
   cart: Cart;
+  /** What the server says the bag costs after automatic offers; null when it could not be priced. */
+  benefits: BenefitView | null;
   policy: PricingPolicy;
   /** The page's strings, as one flat object. */
   copy: Record<string, string>;
@@ -248,11 +252,22 @@ export function CartView({
               <Row label={t("summary.products", { n: cart.units })} value={formatInr(cart.productsPaise)} />
               {cart.stitchingPaise > 0 ? <Row label={t("summary.stitching")} value={formatInr(cart.stitchingPaise)} /> : null}
               {cart.customColourPaise > 0 ? <Row label={t("summary.colour")} value={formatInr(cart.customColourPaise)} /> : null}
+              {benefits && benefits.discountPaise > 0 ? (
+                <Row
+                  label={benefits.winner ? t("summary.discount", { name: benefits.winner.name }) : t("summary.discountAuto")}
+                  value={`−${formatInr(benefits.discountPaise)}`}
+                />
+              ) : null}
               <Row label={t("summary.delivery")} value={t("summary.free")} />
-              <Row label={t("summary.total")} value={formatInr(cart.subtotalPaise)} strong />
+              {benefits ? (
+                <Row label={t("summary.payable")} value={formatInr(benefits.payablePaise)} strong />
+              ) : (
+                <Row label={t("summary.total")} value={formatInr(cart.subtotalPaise)} strong />
+              )}
             </dl>
-            <p className="type-label mt-3 text-muted">{t("summary.tax")}</p>
-            <p className="type-label mt-1 text-muted">{t("summary.offers")}</p>
+            {benefits && benefits.discountPaise > 0 ? <p className="type-label mt-3 font-medium text-peacock">{t("summary.saved", { amount: formatInr(benefits.discountPaise) })}</p> : null}
+            <p className="type-label mt-3 text-muted">{benefits ? t("summary.gst", { tax: formatInr(benefits.taxPaise) }) : t("summary.tax")}</p>
+            <p className="type-label mt-1 text-muted">{benefits ? t("summary.offersLater") : t("summary.offers")}</p>
             {cart.deliveryLabel ? <p className="type-label mt-1 text-muted">{t("summary.date", { date: cart.deliveryLabel })}</p> : null}
             {cart.blocked || cart.needsReview ? (
               <>

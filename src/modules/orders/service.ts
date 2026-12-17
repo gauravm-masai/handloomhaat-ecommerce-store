@@ -79,6 +79,8 @@ export type TrackedOrder = {
     taxPaise: number;
   };
   payment: { method: (typeof PAYMENT_METHODS)[number] } | null;
+  /** The gifting choices made at checkout, as they were placed. */
+  gift: { wrap: boolean; message: string | null; hidePrices: boolean };
   delivery: AddressData;
   invoiceNumber: string | null;
   /** The order this one replaces, when it is an exchange. */
@@ -235,6 +237,7 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       taxPaise: Number(order.invoice?.taxPaise ?? 0),
     },
     payment: paid ? { method: paid.method } : null,
+    gift: { wrap: order.giftWrap, message: order.giftMessage, hidePrices: order.hidePrices },
     delivery: addresses.data.delivery,
     invoiceNumber: order.invoice?.invoiceNumber ?? null,
     replacementFor: order.exchangeLinks[0] ? orderLabel(order.exchangeLinks[0].originalOrderItem.order.orderNumber) : null,

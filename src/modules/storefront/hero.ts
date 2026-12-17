@@ -7,6 +7,8 @@ import { hiddenContent } from "@/modules/marketing/visibility";
 import { getStrings } from "@/modules/content/strings";
 import { pickLines, selectHero, type Story } from "./hero-select";
 
+export const isSareeSlide = (p: { productType: string | null }) => p.productType?.trim().toLowerCase() === "saree";
+
 export type HeroLink = { label: string; href: string };
 export type HeroSlideView = {
   id: string;
@@ -32,7 +34,7 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
     getDb().heroSlide.findMany({
       include: {
         media: true,
-        product: { select: { slug: true, status: true, memberOnly: true, weave: true, state: true } },
+        product: { select: { slug: true, status: true, memberOnly: true, weave: true, state: true, productType: true, fabric: true } },
         weaver: { select: { slug: true, state: true, specialities: true } },
       },
     }),
@@ -41,9 +43,12 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
     getDb().heroTagline.findMany({ where: { paused: false }, orderBy: { headline: "asc" }, select: { headline: true, body: true } }),
   ]);
 
-  const sellable = rows.filter(
+  const onSale = rows.filter(
     (r) => !hidden.has(`banner:${r.id}`) && (!r.product || (r.product.status === publicProducts.status && r.product.memberOnly === false)),
   );
+  // The hero says "saree", so it only shows saree slides (any fabric). If none qualify, show what is on sale rather than an empty hero.
+  const sarees = onSale.filter((r) => r.product && isSareeSlide(r.product));
+  const sellable = sarees.length > 0 ? sarees : onSale;
 
   const resolved = new Map<string, HeroSlideView>();
   for (const r of sellable) {
