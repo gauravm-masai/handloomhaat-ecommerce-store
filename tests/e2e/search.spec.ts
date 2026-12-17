@@ -61,7 +61,7 @@ test("a guest is asked to sign in for image search, and returns to the same sear
   await expect(dialog).toHaveCount(0);
 });
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`search has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/products?q=saree");

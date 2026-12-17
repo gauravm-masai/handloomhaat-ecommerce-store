@@ -168,7 +168,7 @@ test("a new staff member sets a password from the link once and is refused acces
 
 test("the staff screens do not scroll sideways, and give screenshots at 1280 and 1440", async ({ page }, info) => {
   await signInAsAdmin(page);
-  for (const width of [360, 768, 1280, 1440]) {
+  for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [name, url] of [["staff", "/internal/access/staff"], ["roles", "/internal/access/roles"], ["agents", "/internal/access/agents"]]) {
       await page.goto(url);

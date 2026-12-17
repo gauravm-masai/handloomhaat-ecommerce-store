@@ -29,7 +29,7 @@ test("the profile shows hero, pieces, craft notes, portfolio and more weavers, a
   await expect(open).toBeFocused();
 });
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`weaver page has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(KAVITHA);
@@ -78,7 +78,7 @@ test("the list view and ordering are kept in the address, and a card opens the p
   await expect(page).toHaveURL(/view=list/);
 });
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`directory has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/weavers");

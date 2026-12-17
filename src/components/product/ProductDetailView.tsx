@@ -388,6 +388,11 @@ export function ProductDetailView({
           ) : null}
         </div>
 
+        {product.stitching || product.customColours ? (
+          <ButtonLink variant="secondary" href={`/products/${product.slug}/customise?variant=${encodeURIComponent(priced.sku)}`} className="w-full">
+            {t("studio")}
+          </ButtonLink>
+        ) : null}
         <Button onClick={addToBag} disabled={busy} pending={adding} className="w-full">
           {t("add")} · {formatInr(q.totalPaise)}
         </Button>

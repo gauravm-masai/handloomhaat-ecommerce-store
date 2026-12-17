@@ -200,6 +200,7 @@ function Line({
           {line.size ? <li>{t("line.size", { value: line.size })}</li> : null}
           {line.stitching ? <li>{t("line.stitching", { details: line.stitching })}</li> : null}
           {line.customColour ? <li>{t("line.custom", { colour: line.customColour })}</li> : null}
+          {line.measured ? <li>{t("line.measured")}</li> : null}
           <li>{t("line.unit", { price: formatInr(line.unitPaise) })}</li>
           {!line.unavailable ? (
             <li>
@@ -229,6 +230,11 @@ function Line({
               <span aria-hidden="true">+</span>
             </button>
           </div>
+          {line.editHref && line.madeToOrder ? (
+            <Link href={line.editHref} aria-label={t("line.edit.aria", { name: line.name })} className="type-body inline-flex min-h-11 items-center font-medium text-peacock underline underline-offset-4">
+              {t("line.edit")}
+            </Link>
+          ) : null}
           <button
             type="button"
             disabled={working}

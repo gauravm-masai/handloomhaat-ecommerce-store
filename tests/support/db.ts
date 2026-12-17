@@ -60,6 +60,7 @@ export async function purgeShopper(db: PrismaClient, customerId: string) {
   await db.checkoutAttempt.deleteMany({ where: { customerId } });
   await db.address.deleteMany({ where: { customerId } });
   await db.cartLine.deleteMany({ where: { customerId } });
+  await db.measurementProfile.deleteMany({ where: { customerId } });
   await db.wishlistItem.deleteMany({ where: { customerId } });
   if (customer) await db.mailMessage.deleteMany({ where: { recipient: customer.email } });
 }

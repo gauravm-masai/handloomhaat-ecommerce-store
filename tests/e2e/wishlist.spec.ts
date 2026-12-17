@@ -57,7 +57,7 @@ test("save, remove with undo, move to the bag and back", async ({ page }) => {
   await expect(page.locator('header a[aria-label="Wishlist, 1 saved"]')).toHaveCount(1);
 });
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`wishlist with a piece has no horizontal overflow at ${width}px`, async ({ page }) => {
     made.push(await registerShopper(page));
     await page.setViewportSize({ width, height: 900 });

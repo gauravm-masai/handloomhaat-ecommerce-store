@@ -58,9 +58,7 @@ test("newest first, once each, through refresh, remove, undo and clear", async (
 test("the header menu leads to the page", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("header");
-  const phone = (page.viewportSize()?.width ?? 0) < 1280;
-  if (phone) await header.locator("summary").first().click();
-  else await header.getByRole("button", { name: "More" }).click();
+  await header.getByRole("button", { name: "More" }).click();
   await header.getByRole("link", { name: "Recently viewed" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/recently-viewed$/);
 });
@@ -82,7 +80,7 @@ test("the listing shows a strip, and signing in starts a new visit", async ({ pa
   await expect(page.getByRole("heading", { name: "No pieces viewed yet" })).toBeVisible();
 });
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await open(page, ARUNA);

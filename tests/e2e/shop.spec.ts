@@ -4,7 +4,7 @@ const ARUNA = "/products/aruna-kanjeevaram-saree";
 const KURTA = "/products/neel-pochampally-ikat-kurta";
 
 for (const [name, path] of [["listing", "/products"], ["product", ARUNA]] as const) {
-  for (const width of [360, 768, 1440]) {
+  for (const width of [1440]) {
     test(`${name} has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);

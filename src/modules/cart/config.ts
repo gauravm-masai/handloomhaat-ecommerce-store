@@ -41,10 +41,21 @@ export function stitchingStillOffered(choice: StitchChoice, stored: unknown): bo
   });
 }
 
-/** What is saved with a line (`cart_line.config_snapshot`). Measurements join it in the measurements build. */
+/** Most characters of the special instructions for the tailor. */
+export const NOTE_MAX = 400;
+
+/**
+ * What is saved with a line (`cart_line.config_snapshot`). Measurements are whole
+ * quarter-inches by name; they and the note exist only while the line is stitched.
+ * `profile` says which saved profile (and which version of it) they were copied from.
+ * Lines saved before the studio have none of the three, so each is optional.
+ */
 export const lineConfigSchema = z.object({
   stitching: stitchChoiceSchema.nullable(),
   customColour: z.string().max(80).nullable(),
+  measurements: z.record(z.string(), z.number().int()).nullable().optional(),
+  note: z.string().max(NOTE_MAX).nullable().optional(),
+  profile: z.object({ id: z.uuid(), version: z.number().int() }).nullable().optional(),
 });
 export type LineConfig = z.infer<typeof lineConfigSchema>;
 

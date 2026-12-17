@@ -170,6 +170,10 @@ export type CartLineView = {
   size: string;
   stitching: string;
   customColour: string | null;
+  /** Where the studio reopens this line; null for a plain line, which has nothing to edit. */
+  editHref: string | null;
+  /** Whether measurements are saved on the line. */
+  measured: boolean;
   quantity: number;
   unitPaise: number;
   totalPaise: number;
@@ -256,6 +260,11 @@ export async function getCart(customerId: string): Promise<CartView> {
       size: variant.size,
       stitching: stitchingSummary(config.stitching),
       customColour: config.customColour,
+      editHref:
+        product.stitchingAllowed || product.customColourAllowed
+          ? `/products/${product.slug}/customise?variant=${encodeURIComponent(variant.sku)}&line=${row.id}`
+          : null,
+      measured: Boolean(config.measurements),
       quantity: row.quantity,
       unitPaise: price.unitPaise,
       totalPaise: price.totalPaise,

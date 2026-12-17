@@ -112,9 +112,9 @@ Confirmed on 15 Dec 2026. `engineering/Architecture.md` explains how they fit to
 
 ## Quality targets (proposed)
 
-- No horizontal overflow at 360, 768 and 1440 px.
+- No horizontal overflow at 1440 px. **Mobile and tablet are out of scope for this build**: no mobile tests, checks or Lighthouse runs.
 - Keyboard-only checkout, labelled errors, visible focus, 4.5:1 text contrast.
-- Mobile Lighthouse on catalog and product pages: performance 85+, accessibility 95+.
+- Lighthouse on catalog and product pages (desktop): performance 85+, accessibility 95+.
 - Every screen handles loading, empty, error and success states.
 
 ## Working agreement
@@ -129,7 +129,7 @@ Confirmed on 15 Dec 2026. `engineering/Architecture.md` explains how they fit to
 Before a component is done:
 
 1. Run lint, type checks, relevant tests and a production build.
-2. Check normal and failure paths, on mobile and desktop where applicable.
+2. Check normal and failure paths, on desktop (mobile is out of scope).
 3. Review the diff.
 4. Explain the server action and database change in plain language. I have to explain it in the demo.
 5. Record the evidence. Never commit, stage or push: I make all commits. Wait for me before starting the next component.

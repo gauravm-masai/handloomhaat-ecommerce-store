@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/components/help", "src/app/(store)/terms", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy", "src/app/(store)/try-on", "src/components/tryon", "src/app/(store)/wishlist", "src/components/wishlist", "src/app/(store)/stylist", "src/components/stylist"];
+const roots = ["src/app/(store)/orders", "src/components/orders", "src/app/(store)/help", "src/app/(store)/returns", "src/components/support", "src/components/help", "src/app/(store)/terms", "src/app/(store)/products", "src/components/shop", "src/components/product", "src/app/(store)/weavers", "src/components/weaver", "src/app/(store)/membership", "src/app/(store)/offers", "src/app/(store)/reviews", "src/components/membership", "src/components/reviews", "src/components/rewards", "src/components/editorial", "src/app/(store)/stories", "src/app/(store)/weaves", "src/app/(store)/regions", "src/app/(store)/lookbook", "src/app/(store)/privacy", "src/app/(store)/try-on", "src/components/tryon", "src/app/(store)/wishlist", "src/components/wishlist", "src/app/(store)/stylist", "src/components/stylist", "src/app/(store)/products/[slug]/customise", "src/components/studio"];
 const keys = new Set((JSON.parse(readFileSync("data/content/strings.json", "utf8")) as { key: string }[]).map((r) => r.key));
 
 const files = (path: string): string[] =>
@@ -22,6 +22,10 @@ describe("strings the listing and product pages use", () => {
       for (const m of text.matchAll(/\bs\.(?:text|link)\(\s*"([\w.-]+)"/g)) if (!keys.has(m[1])) missing.push(`${file}: ${m[1]}`);
       if (/ProductDetailView|ProductSections|Gallery|SizeGuide/.test(file)) {
         for (const m of text.matchAll(/\bt\(\s*"([\w.-]+)"/g)) if (!keys.has(`pdp.${m[1]}`)) missing.push(`${file}: pdp.${m[1]}`);
+      }
+      if (/components[\\/]studio/.test(file)) {
+        for (const m of text.matchAll(/\bt\(\s*"([\w.-]+)"/g)) if (!keys.has(`studio.${m[1]}`)) missing.push(`${file}: studio.${m[1]}`);
+        for (const m of text.matchAll(/\btm\(\s*[`"]m\.([\w.]+)/g)) if (!keys.has(`checkout.m.${m[1]}`) && !m[1].includes("$")) missing.push(`${file}: checkout.m.${m[1]}`);
       }
       if (/TryOnStudio/.test(file)) {
         for (const m of text.matchAll(/\bt\(\s*"([\w.-]+)"/g)) if (!keys.has(`tryon.${m[1]}`)) missing.push(`${file}: tryon.${m[1]}`);

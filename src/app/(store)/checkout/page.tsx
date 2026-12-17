@@ -35,7 +35,7 @@ export default async function CheckoutPage() {
     quantity: l.quantity,
     totalPaise: l.totalPaise,
     sleeveless: l.sleeveless,
-    needsMeasurements: l.config.stitching !== null,
+    needsMeasurements: l.config.stitching !== null && !l.config.measurements,
   }));
 
   return (

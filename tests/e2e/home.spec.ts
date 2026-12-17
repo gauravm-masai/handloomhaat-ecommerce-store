@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { testDb } from "../support/db";
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`home page has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -69,8 +69,7 @@ test("newsletter sign-up explains a bad address and keeps what was typed", async
   await expect(field).toHaveValue("not-an-email");
 });
 
-test("a menu opens with the keyboard and Escape returns focus to its button", async ({ page }, info) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 1024 && info.project.name === "mobile", "desktop navigation only");
+test("a menu opens with the keyboard and Escape returns focus to its button", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Sarees" });

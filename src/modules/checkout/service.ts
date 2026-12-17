@@ -85,7 +85,7 @@ export async function reviewCheckout(customerId: string, raw: unknown): Promise<
     const priced = await priceBag(tx, customerId, policy, gstBps, askedBenefits(raw));
     if (!priced.ok) return priced;
 
-    const stitched = priced.pricing.lines.filter((l) => l.config.stitching).map((l) => ({ id: l.cartLineId, sleeveless: l.sleeveless }));
+    const stitched = priced.pricing.lines.filter((l) => l.config.stitching && !l.config.measurements).map((l) => ({ id: l.cartLineId, sleeveless: l.sleeveless }));
     const checked = validateCheckout(raw, stitched);
     if (!checked.ok) return { ok: false, reason: "invalid", errors: checked.errors };
     const { data, quarters } = checked;
@@ -296,7 +296,7 @@ export async function confirmCheckout(customerId: string, raw: unknown): Promise
               fabric: l.fabric,
               productSnapshot: json({ sku: l.sku, colour: l.colour, size: l.size, imageKey: l.imageKey, category: facts.get(l.productId)?.category?.name, passport: passportOf(facts.get(l.productId) ?? {}, l.weaverName) }),
               // The measurements are frozen with the line, so they stay on the order whatever happens to the bag.
-              configSnapshot: json({ ...l.config, measurements: input.measurements[l.cartLineId] ?? null, measurementUnit: "quarter-inch" }),
+              configSnapshot: json({ ...l.config, measurements: input.measurements[l.cartLineId] ?? l.config.measurements ?? null, measurementUnit: "quarter-inch" }),
               customised,
               quantity: l.quantity,
               unitPricePaise: BigInt(l.unitBasePaise),

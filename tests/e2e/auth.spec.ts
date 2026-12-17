@@ -30,7 +30,7 @@ const formAlert = (page: Page) => page.locator('form [role="alert"]');
 
 const overflowOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const width of [360, 768, 1440]) {
+for (const width of [1440]) {
   test(`sign in and create account have no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const url of ["/login", "/login?mode=register", "/forgot-password"]) {

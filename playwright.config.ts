@@ -7,13 +7,8 @@ const url = `http://localhost:${port}`;
 export default defineConfig({
   testDir: "tests/e2e",
   use: { baseURL: url },
-  projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    {
-      name: "mobile",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 800 } },
-    },
-  ],
+  // Mobile and tablet layouts are out of scope for this build: desktop only.
+  projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `npm run build && npm run start -- --port ${port}`,
     url,

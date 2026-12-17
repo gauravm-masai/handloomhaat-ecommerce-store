@@ -6099,5 +6099,305 @@
   {
     "key": "search.error.expired",
     "text": "Your session changed. Reload the page and try again."
+  },
+  {
+    "key": "studio.eyebrow",
+    "text": "Customisation studio"
+  },
+  {
+    "key": "studio.steps.label",
+    "text": "Customisation steps"
+  },
+  {
+    "key": "studio.steps.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "studio.steps.stitching",
+    "text": "Stitching"
+  },
+  {
+    "key": "studio.steps.review",
+    "text": "Review"
+  },
+  {
+    "key": "studio.next",
+    "text": "Continue to {step}"
+  },
+  {
+    "key": "studio.preview.original",
+    "text": "Original catalogue image · {colour}"
+  },
+  {
+    "key": "studio.preview.approx",
+    "text": "Approximate colour preview. Borders and background may also change, and the actual fabric may differ."
+  },
+  {
+    "key": "studio.preview.blocked",
+    "text": "A preview of this shade is not available in your browser. The selected shade is still saved with your choices."
+  },
+  {
+    "key": "studio.preview.showOriginal",
+    "text": "View original"
+  },
+  {
+    "key": "studio.preview.showCustom",
+    "text": "View custom shade"
+  },
+  {
+    "key": "studio.colour.heading",
+    "text": "Choose your shade"
+  },
+  {
+    "key": "studio.colour.intro",
+    "text": "Keep the original {colour} or choose a custom colour."
+  },
+  {
+    "key": "studio.colour.chosen",
+    "text": "Custom colour {shade}"
+  },
+  {
+    "key": "studio.colour.original",
+    "text": "{colour} · Original"
+  },
+  {
+    "key": "studio.colour.reset",
+    "text": "Use original"
+  },
+  {
+    "key": "studio.colour.palette",
+    "text": "Shades from the maker"
+  },
+  {
+    "key": "studio.colour.picker",
+    "text": "Pick any colour"
+  },
+  {
+    "key": "studio.colour.photo.heading",
+    "text": "Match a reference photo"
+  },
+  {
+    "key": "studio.colour.photo.help",
+    "text": "We find the main colour on this device. The photo is not uploaded or saved."
+  },
+  {
+    "key": "studio.colour.photo.label",
+    "text": "Reference photo"
+  },
+  {
+    "key": "studio.colour.photo.use",
+    "text": "Use {shade}"
+  },
+  {
+    "key": "studio.colour.photo.error",
+    "text": "Choose a readable JPG, PNG or WebP photo and try again."
+  },
+  {
+    "key": "studio.colour.note",
+    "text": "Custom colour adds {fee} ({percent}%) and {days} days. Choosing the original colour again removes both."
+  },
+  {
+    "key": "studio.stitch.heading",
+    "text": "Blouse stitching"
+  },
+  {
+    "key": "studio.stitch.label",
+    "text": "Add blouse stitching"
+  },
+  {
+    "key": "studio.stitch.fee",
+    "text": "{fee} · {days} extra days"
+  },
+  {
+    "key": "studio.stitch.off",
+    "text": "Includes an unstitched blouse piece. The blouse in the photograph is for styling."
+  },
+  {
+    "key": "studio.stitch.design",
+    "text": "Blouse design"
+  },
+  {
+    "key": "studio.stitch.neckline",
+    "text": "Neckline"
+  },
+  {
+    "key": "studio.stitch.sleeves",
+    "text": "Sleeves"
+  },
+  {
+    "key": "studio.stitch.lining",
+    "text": "Lining"
+  },
+  {
+    "key": "studio.measure.heading",
+    "text": "Your measurements"
+  },
+  {
+    "key": "studio.measure.intro",
+    "text": "In inches, in steps of a quarter (for example 36.25). They are saved with your order."
+  },
+  {
+    "key": "studio.measure.source",
+    "text": "Measurements"
+  },
+  {
+    "key": "studio.measure.manual",
+    "text": "Enter manually"
+  },
+  {
+    "key": "studio.measure.inches",
+    "text": "{value}″"
+  },
+  {
+    "key": "studio.measure.saveAs",
+    "text": "Save these measurements as (optional)"
+  },
+  {
+    "key": "studio.measure.saveAs.help",
+    "text": "Give them a name, such as “Mine”, to reuse next time."
+  },
+  {
+    "key": "studio.note.label",
+    "text": "Special instructions (optional)"
+  },
+  {
+    "key": "studio.note.help",
+    "text": "For the tailor, up to 400 characters."
+  },
+  {
+    "key": "studio.review.heading",
+    "text": "Review your choices"
+  },
+  {
+    "key": "studio.review.size",
+    "text": "Size"
+  },
+  {
+    "key": "studio.review.colour",
+    "text": "Colour"
+  },
+  {
+    "key": "studio.review.stitching",
+    "text": "Stitching"
+  },
+  {
+    "key": "studio.review.original",
+    "text": "{colour} (original)"
+  },
+  {
+    "key": "studio.review.custom",
+    "text": "Custom {shade}"
+  },
+  {
+    "key": "studio.review.none",
+    "text": "No stitching"
+  },
+  {
+    "key": "studio.review.edit",
+    "text": "Edit"
+  },
+  {
+    "key": "studio.review.measurements",
+    "text": "Measurements · {source}"
+  },
+  {
+    "key": "studio.review.note",
+    "text": "Note: {note}"
+  },
+  {
+    "key": "studio.review.madeToOrder",
+    "text": "Made to order. Customised pieces cannot be cancelled. Returns are limited to damage, defects or a wrong item within seven days of delivery."
+  },
+  {
+    "key": "studio.summary.label",
+    "text": "Price summary"
+  },
+  {
+    "key": "studio.summary.base",
+    "text": "Product"
+  },
+  {
+    "key": "studio.summary.colour",
+    "text": "Custom colour"
+  },
+  {
+    "key": "studio.summary.stitching",
+    "text": "Blouse stitching"
+  },
+  {
+    "key": "studio.summary.total",
+    "text": "Total"
+  },
+  {
+    "key": "studio.summary.delivery",
+    "text": "Free delivery in about {days} days, by {date}."
+  },
+  {
+    "key": "studio.summary.tax",
+    "text": "Prices include GST."
+  },
+  {
+    "key": "studio.confirm.add",
+    "text": "Add to bag"
+  },
+  {
+    "key": "studio.confirm.update",
+    "text": "Update bag"
+  },
+  {
+    "key": "studio.close.product",
+    "text": "Close without saving"
+  },
+  {
+    "key": "studio.close.bag",
+    "text": "Close without saving, back to bag"
+  },
+  {
+    "key": "studio.error.quote",
+    "text": "We could not price this just now. Please try again."
+  },
+  {
+    "key": "studio.error.measurements",
+    "text": "{n} measurements need attention before you can continue."
+  },
+  {
+    "key": "studio.error.invalid",
+    "text": "One of your choices is no longer available. We have reloaded the options; please check and confirm again."
+  },
+  {
+    "key": "studio.error.unavailable",
+    "text": "This piece is no longer available."
+  },
+  {
+    "key": "studio.error.limit",
+    "text": "You already have the most of this piece allowed in your bag."
+  },
+  {
+    "key": "studio.error.not_found",
+    "text": "That bag line no longer exists. Please start again from the product."
+  },
+  {
+    "key": "studio.error.profile",
+    "text": "That saved measurement profile could not be used. Choose another or enter them manually."
+  },
+  {
+    "key": "studio.error.measurements.server",
+    "text": "Please check the measurements."
+  },
+  {
+    "key": "pdp.studio",
+    "text": "Customise in studio"
+  },
+  {
+    "key": "cart.line.edit",
+    "text": "Edit"
+  },
+  {
+    "key": "cart.line.edit.aria",
+    "text": "Edit choices for {name}"
+  },
+  {
+    "key": "cart.line.measured",
+    "text": "Measurements saved"
   }
 ]

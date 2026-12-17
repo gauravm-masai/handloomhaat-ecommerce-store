@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getShopperId } from "@/lib/session";
 import { MAX_QUANTITY, stitchChoiceSchema } from "./config";
 import { addLine, getBagCount, removeLine, setQuantity, type CartFailure } from "./service";
+import { saveStudioLine, studioInput, type StudioFailure } from "./studio";
 
 // The browser says which product and which choices it wants. Who the shopper is,
 // what it costs and whether the line is theirs are all decided on the server.
@@ -54,4 +55,20 @@ export async function removeFromBag(raw: unknown): Promise<CartActionResult> {
   const parsed = lineInput.safeParse(raw);
   if (!parsed.success) return { ok: false, reason: "invalid" };
   return finish(customerId, await removeLine(customerId, parsed.data.lineId));
+}
+
+export type StudioActionResult =
+  | { ok: true; count: number; lineId: string }
+  | { ok: false; reason: StudioFailure | "signin"; errors?: Record<string, string> };
+
+/** The studio's confirm step: add a new configured line, or replace the choices of one the shopper owns. */
+export async function saveStudio(raw: unknown): Promise<StudioActionResult> {
+  const customerId = await getShopperId();
+  if (!customerId) return { ok: false, reason: "signin" };
+  const parsed = studioInput.safeParse(raw);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const outcome = await saveStudioLine(customerId, parsed.data);
+  if (!outcome.ok) return outcome;
+  refreshBag();
+  return { ok: true, lineId: outcome.lineId, count: await getBagCount(customerId) };
 }
