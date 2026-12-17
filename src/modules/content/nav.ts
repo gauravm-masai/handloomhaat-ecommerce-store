@@ -8,9 +8,10 @@ import { mediaUrl } from "./media";
 import { categoryHref, collectionHref, termHref, type Scope, type TermKind } from "./links";
 import type { NavSource } from "@/generated/prisma/enums";
 
-export type NavLinkView = { label: string; href: string };
-/** A menu column: a heading with links, filled from live data when it has a source. */
-export type NavColumn = { heading: string; links: NavLinkView[] };
+/** `count` is the number of products behind a link, shown only where a page asks for it. */
+export type NavLinkView = { label: string; href: string; count?: number };
+/** A menu column: a heading with links, filled from live data when it has a source. `headingHref` makes the heading itself a link. */
+export type NavColumn = { heading: string; links: NavLinkView[]; headingHref?: string; headingCount?: number };
 export type NavEntry = {
   label: string;
   href: string | null;

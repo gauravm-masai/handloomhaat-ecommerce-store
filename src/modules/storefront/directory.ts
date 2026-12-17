@@ -12,6 +12,10 @@ export type DirectoryEntry = DirectoryMaker & { slug: string; href: string; imag
 export type Directory = {
   /** Over the whole directory, whatever the filters are. */
   totals: { makers: number; states: number; pieces: number };
+  /** States where makers live but no piece is on sale yet. Shown so "states" here and on Regions can be reconciled. */
+  quietStates: string[];
+  /** States with at least one piece on sale (the Regions page counts these). */
+  shopStates: number;
   states: string[];
   weaves: string[];
   /** The makers that match the filters, in the chosen order. */
@@ -73,7 +77,10 @@ const distinct = (values: string[]) => [...new Set(values)].sort((a, b) => a.loc
 export async function getDirectory(query: DirectoryQuery): Promise<Directory> {
   const [all, story] = await Promise.all([getDirectoryEntries(), getMakerStory()]);
   const match = story ? all.find((m) => m.href === story.href) : undefined;
+  const withPieces = new Set(all.filter((m) => m.count > 0).map((m) => m.state));
   return {
+    quietStates: distinct(all.map((m) => m.state).filter((st) => !withPieces.has(st))),
+    shopStates: withPieces.size,
     totals: { makers: all.length, states: new Set(all.map((m) => m.state)).size, pieces: all.reduce((n, m) => n + m.count, 0) },
     states: distinct(all.map((m) => m.state)),
     weaves: distinct(all.flatMap((m) => m.weaves)),

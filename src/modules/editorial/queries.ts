@@ -83,13 +83,14 @@ async function toCards(rows: Awaited<ReturnType<typeof liveStories>>): Promise<S
 }
 
 /** The featured story and the rest, optionally of one kind. With no filter the featured story is not repeated in the list. */
-export const getStories = cache(async (kind: StoryKindName | null): Promise<{ featured: StoryCard | null; stories: StoryCard[]; total: number }> => {
+export const getStories = cache(async (kind: StoryKindName | null): Promise<{ featured: StoryCard | null; stories: StoryCard[]; total: number; kinds: StoryKindName[] }> => {
   const rows = await liveStories();
   const cards = await toCards(rows);
   const featuredRow = rows.find((r) => r.featured) ?? rows[0];
   const featured = cards.find((c) => c.slug === featuredRow?.slug) ?? null;
   const list = kind ? cards.filter((c) => c.kind === kind) : cards.filter((c) => c.slug !== featured?.slug);
-  return { featured, stories: list, total: cards.length };
+  // Only kinds with a published story, so a filter never leads to an empty list.
+  return { featured, stories: list, total: cards.length, kinds: [...new Set(cards.map((c) => c.kind))] };
 });
 
 export type StoryPage = StoryCard & {

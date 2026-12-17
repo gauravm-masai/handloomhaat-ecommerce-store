@@ -28,6 +28,8 @@ export type WeaverProfile = {
   catalogueViews: Slide[];
   /** The facts of one displayed product; null when none of them has a technique or process. */
   craft: { productName: string; productHref: string; weave: string | null; technique: string | null; process: string | null; materials: string | null } | null;
+  /** When the maker has no pieces on sale: up to four pieces to look at instead, matching their craft first. */
+  alternatives: ProductCard[];
   others: DirectoryEntry[];
   shopHref: string;
 };
@@ -60,6 +62,13 @@ export const getWeaver = cache(async (slug: string): Promise<WeaverProfile | nul
         select: { id: true, technique: true, process: true, materials: true },
       })
     : [];
+  // With nothing of their own on sale, offer pieces in the maker's own crafts, then the newest pieces.
+  const crafts = weaver.specialities.map((x) => x.toLowerCase());
+  const alike = (e: (typeof catalogue)[number]) => [e.card.weave, e.fabric].some((v) => v && crafts.some((c) => c.includes(v.toLowerCase()) || v.toLowerCase().includes(c)));
+  const alternatives = products.length
+    ? []
+    : [...catalogue.filter(alike), ...catalogue.filter((e) => !alike(e))].slice(0, 4).map((e) => e.card);
+
   const noted = products.map((p) => ({ p, f: facts.find((f) => f.id === p.id) })).find(({ f }) => f && (f.technique || f.process));
 
   const portfolio: Slide[] = weaver.portfolioItems.flatMap((i) => {
@@ -85,6 +94,7 @@ export const getWeaver = cache(async (slug: string): Promise<WeaverProfile | nul
     craft: noted?.f
       ? { productName: noted.p.name, productHref: noted.p.href, weave: noted.p.weave, technique: noted.f.technique, process: noted.f.process, materials: noted.f.materials }
       : null,
+    alternatives,
     others,
     // The listing already filters by maker, so "all their work" is that view.
     shopHref: `/products?artisan=${encodeURIComponent(weaver.slug)}`,

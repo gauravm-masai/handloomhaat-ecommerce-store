@@ -17,7 +17,7 @@ const RELATED: Partial<Record<(typeof SECTIONS)[number], [string, string][]>> = 
   craft: [["terms.before.returns", "#returns"]],
   cancellation: [["terms.support", "/help"]],
   returns: [["terms.returns", "/account/returns"], ["terms.support", "/help"]],
-  privacy: [["terms.privacy", "/privacy"]],
+  privacy: [["terms.privacy", "/privacy"], ["terms.support", "/help"]],
   help: [["terms.faq", "/help/faq"]],
 };
 

@@ -2196,10 +2196,23 @@
     "key": "mail.reset.body",
     "text": "Use this link to choose a new password:\n{link}\n\nIt works once and expires in {minutes} minutes. If you did not ask for it, you can ignore this message."
   },
-  { "key": "auth.editorial.label", "text": "Tamil Nadu / Kanjeevaram" },
-  { "key": "auth.editorial.name", "text": "Aruna Kanjeevaram Saree" },
-  { "key": "auth.editorial.alt", "text": "A woman in a maroon Kanjeevaram silk saree with a stepped gold border, standing in a stone temple corridor" },
-  { "key": "auth.editorial.weaver", "text": "Kavitha Elango", "href": "/weavers/kavitha-elango" },
+  {
+    "key": "auth.editorial.label",
+    "text": "Tamil Nadu / Kanjeevaram"
+  },
+  {
+    "key": "auth.editorial.name",
+    "text": "Aruna Kanjeevaram Saree"
+  },
+  {
+    "key": "auth.editorial.alt",
+    "text": "A woman in a maroon Kanjeevaram silk saree with a stepped gold border, standing in a stone temple corridor"
+  },
+  {
+    "key": "auth.editorial.weaver",
+    "text": "Kavitha Elango",
+    "href": "/weavers/kavitha-elango"
+  },
   {
     "key": "auth.editorial.woven",
     "text": "Woven by {name}"
@@ -3305,7 +3318,7 @@
   },
   {
     "key": "support.chat.note",
-    "text": "The daily limit is shared with the stylist and image search. Answers use your order records and our published policies."
+    "text": "The daily limit of 20 AI messages is shared with the stylist, image search and colour previews. Answers use your order records and our published policies."
   },
   {
     "key": "support.chat.chip.where",
@@ -5694,7 +5707,7 @@
   },
   {
     "key": "stylist.privacy",
-    "text": "This conversation is not saved. It ends when you sign out, reload or start a new one. Suggestions are AI-generated. The daily limit is shared with support chat and image search."
+    "text": "This conversation is not saved. It ends when you sign out, reload or start a new one. Suggestions are AI-generated. The daily limit of 20 AI messages is shared with support chat, image search and colour previews."
   },
   {
     "key": "stylist.picks",
@@ -5844,220 +5857,866 @@
     "key": "cart.stylist",
     "text": "Ask a stylist what goes with your bag"
   },
-  { "key": "cart.empty.stylist", "text": "Ask a stylist for ideas" },
-  { "key": "home.hero.look", "text": "Shop this look" },
-  { "key": "header.recent", "text": "Recently viewed", "href": "/recently-viewed" },
-  { "key": "recent.title", "text": "Recently viewed" },
-  { "key": "recent.intro", "text": "Pieces you opened during this visit, most recent first. Save a favourite to keep it in your wishlist." },
-  { "key": "recent.crumb", "text": "Your visit" },
-  { "key": "recent.crumb.label", "text": "Breadcrumb" },
-  { "key": "recent.order", "text": "Newest first" },
-  { "key": "recent.filter.label", "text": "Filter viewed pieces by category" },
-  { "key": "recent.filter.all", "text": "All" },
-  { "key": "recent.from", "text": "From" },
-  { "key": "recent.strip.all", "text": "See all viewed" },
-  { "key": "recent.remove.aria", "text": "Remove {name} from recently viewed" },
-  { "key": "recent.removed", "text": "{name} removed from this visit." },
-  { "key": "recent.undo", "text": "Undo" },
-  { "key": "recent.restored", "text": "Restored to recently viewed." },
-  { "key": "recent.clear", "text": "Clear viewing history" },
-  { "key": "recent.clear.heading", "text": "Clear viewing history?" },
-  { "key": "recent.clear.body.one", "text": "This removes the 1 piece you viewed. Your wishlist and bag stay unchanged." },
-  { "key": "recent.clear.body.other", "text": "This removes all {n} viewed pieces, including those outside the current filter. Your wishlist and bag stay unchanged." },
-  { "key": "recent.clear.cancel", "text": "Cancel" },
-  { "key": "recent.clear.confirm", "text": "Clear all" },
-  { "key": "recent.cleared", "text": "Viewing history cleared." },
-  { "key": "recent.empty.heading", "text": "No pieces viewed yet" },
-  { "key": "recent.empty.body", "text": "Open a product and it will appear here for this visit." },
-  { "key": "recent.empty.cta", "text": "Explore the collection" },
-  { "key": "recent.loading", "text": "Loading your viewed pieces" },
-  { "key": "recent.error.heading", "text": "We could not load your viewed pieces" },
-  { "key": "recent.error.body", "text": "Your list is still here. Please try again." },
-  { "key": "recent.error.retry", "text": "Try again" },
-  { "key": "footer.faq", "text": "FAQs", "href": "/help/faq" },
-  { "key": "footer.terms", "text": "Terms and Conditions", "href": "/terms" },
-  { "key": "after.help.faq.all", "text": "See all questions and answers", "href": "/help/faq" },
-  { "key": "checkout.terms.link", "text": "Read the Terms and Conditions (opens in a new tab)" },
-  { "key": "faq.title", "text": "Frequently asked questions" },
-  { "key": "faq.eyebrow", "text": "Help centre" },
-  { "key": "faq.crumb", "text": "FAQs" },
-  { "key": "faq.crumb.help", "text": "Help" },
-  { "key": "faq.description", "text": "Answers about products, custom orders, payment, delivery, returns, your account and AI features." },
-  { "key": "faq.search.label", "text": "Search questions and answers" },
-  { "key": "faq.search.placeholder", "text": "What would you like to know?" },
-  { "key": "faq.search.submit", "text": "Search" },
-  { "key": "faq.popular", "text": "Popular searches" },
-  { "key": "faq.popular.track", "text": "Track my order" },
-  { "key": "faq.popular.return", "text": "Return window" },
-  { "key": "faq.popular.colour", "text": "Custom colour" },
-  { "key": "faq.topics", "text": "Browse topics" },
-  { "key": "faq.topic.all", "text": "All questions" },
-  { "key": "faq.topic.craft", "text": "Products and craft" },
-  { "key": "faq.topic.custom", "text": "Customisation" },
-  { "key": "faq.topic.pay", "text": "Orders and payments" },
-  { "key": "faq.topic.delivery", "text": "Delivery and gifting" },
-  { "key": "faq.topic.returns", "text": "Returns and refunds" },
-  { "key": "faq.topic.account", "text": "Account and rewards" },
-  { "key": "faq.topic.ai", "text": "AI and photo privacy" },
-  { "key": "faq.topic.support", "text": "Customer support" },
-  { "key": "faq.results", "text": "Search results" },
-  { "key": "faq.count.one", "text": "{n} question" },
-  { "key": "faq.count.other", "text": "{n} questions" },
-  { "key": "faq.expand", "text": "Expand all" },
-  { "key": "faq.collapse", "text": "Collapse all" },
-  { "key": "faq.reset", "text": "Clear search" },
-  { "key": "faq.none.title", "text": "No matching questions" },
-  { "key": "faq.none.body", "text": "Try a shorter phrase, such as “refund”, or browse all topics." },
-  { "key": "faq.none.reset", "text": "Show all questions" },
-  { "key": "faq.support.title", "text": "Still need help?" },
-  { "key": "faq.support.body", "text": "Sign in to discuss your order, request a person in chat or open a support ticket." },
-  { "key": "faq.support.cta", "text": "Get support" },
-  { "key": "faq.terms", "text": "Terms and Conditions" },
-  { "key": "faq.item.track.q", "text": "How do I track my order?" },
-  { "key": "faq.item.track.a", "text": "Sign in, open My Orders and select your order to see its current stage. For help with a particular item, open Customer Support from that order." },
-  { "key": "faq.item.track.k", "text": "tracking shipment status parcel" },
-  { "key": "faq.item.invoice.q", "text": "Where do I find my invoice?" },
-  { "key": "faq.item.invoice.a", "text": "Sign in, open My Orders and select the order. Use the invoice link on the order page." },
-  { "key": "faq.item.invoice.k", "text": "bill receipt download" },
-  { "key": "faq.item.passport.q", "text": "How can I check where a piece was woven?" },
-  { "key": "faq.item.passport.a", "text": "Open the craft passport on the product page. It shows the origin, weave, technique, materials and maker where these are known. After you buy, the passport is also kept with your order. Our weavers are fictional and no certificates are claimed." },
-  { "key": "faq.item.passport.k", "text": "authenticity provenance weaver artisan handloom" },
-  { "key": "faq.item.care.q", "text": "How should I wash and store my handloom?" },
-  { "key": "faq.item.care.a", "text": "Read the care instructions on the product page or in its craft passport. Follow the guidance for that particular fibre and finish, especially before washing or dry cleaning." },
-  { "key": "faq.item.care.k", "text": "care storage silk cotton" },
-  { "key": "faq.item.blouse.q", "text": "Does a saree include the blouse shown?" },
-  { "key": "faq.item.blouse.a", "text": "Check the product description for what comes with the saree. A styled blouse in a photograph may be shown separately. An unstitched blouse piece is different from a finished blouse." },
-  { "key": "faq.item.blouse.k", "text": "sari included" },
-  { "key": "faq.item.colour.q", "text": "Can I choose a custom colour?" },
-  { "key": "faq.item.colour.a", "text": "On eligible pieces, choose a shade or use the colour picker. A custom colour adds 25% to the product price and 15 days to delivery, and the piece is made to order." },
-  { "key": "faq.item.colour.k", "text": "color customisation dye" },
-  { "key": "faq.item.stitching.q", "text": "What does blouse stitching cost?" },
-  { "key": "faq.item.stitching.a", "text": "Stitching costs ₹799 or 10% of the saree price, whichever is higher. It adds 7 days to delivery and the piece is made to order. You give your measurements at checkout and they are saved with your order." },
-  { "key": "faq.item.stitching.k", "text": "measurements size fit tailoring price" },
-  { "key": "faq.item.sizes.q", "text": "Can I order the same design with two sets of measurements?" },
-  { "key": "faq.item.sizes.a", "text": "Yes. Add each piece to your bag. Different measurement sets stay on separate lines, and stitching is charged for each stitched saree." },
-  { "key": "faq.item.sizes.k", "text": "different sizes two blouses" },
-  { "key": "faq.item.payment.q", "text": "Which payment methods can I use?" },
-  { "key": "faq.item.payment.a", "text": "Choose UPI, a card or net banking at checkout. Cash on delivery is unavailable. This is a demo store, so payment is simulated and no money is taken." },
-  { "key": "faq.item.payment.k", "text": "cod debit credit pay" },
-  { "key": "faq.item.failed.q", "text": "What if my payment failed?" },
-  { "key": "faq.item.failed.a", "text": "Your bag is kept. Return to checkout and try again. If you are not sure whether the order was placed, check My Orders before paying again." },
-  { "key": "faq.item.failed.k", "text": "money debited charged twice retry pending" },
-  { "key": "faq.item.offer.q", "text": "How do I use an offer code?" },
-  { "key": "faq.item.offer.a", "text": "Enter the code at checkout and check the discount in your order total. Only the largest eligible offer applies to an order. Stitching and custom colour are never discounted." },
-  { "key": "faq.item.offer.k", "text": "promo coupon voucher discount" },
-  { "key": "faq.item.cost.q", "text": "How much does delivery cost?" },
-  { "key": "faq.item.cost.a", "text": "Delivery is free. Enter your PIN code on the product page to see the expected date." },
-  { "key": "faq.item.cost.k", "text": "shipping charges postage pincode" },
-  { "key": "faq.item.gift.q", "text": "Can I send a gift without showing the price?" },
-  { "key": "faq.item.gift.a", "text": "At checkout, choose complimentary gift wrapping, add a message and select the option to hide prices on the package. Your invoice still shows prices." },
-  { "key": "faq.item.gift.k", "text": "free wrap gifting" },
-  { "key": "faq.item.billing.q", "text": "Can I use a different billing address?" },
-  { "key": "faq.item.billing.a", "text": "Yes. At checkout, choose the option for a billing address that differs from the delivery address." },
-  { "key": "faq.item.billing.k", "text": "shipping pin code" },
-  { "key": "faq.item.request.q", "text": "How do I request a return or exchange?" },
-  { "key": "faq.item.request.a", "text": "Open the item in My Orders and choose the return or exchange action. Select a reason and add a photo when the form asks for one. You can follow the request on the Returns page." },
-  { "key": "faq.item.request.k", "text": "wrong item defect replacement damaged" },
-  { "key": "faq.item.browse.q", "text": "Do I need an account to browse?" },
-  { "key": "faq.item.browse.a", "text": "You can browse the collection, search by words and read these answers as a guest. Sign in to use the wishlist, bag, checkout, personal stylist or virtual try-on, or to get private order help." },
-  { "key": "faq.item.browse.k", "text": "login register guest" },
-  { "key": "faq.item.password.q", "text": "How do I reset or change my password?" },
-  { "key": "faq.item.password.a", "text": "If you cannot sign in, select “Forgot your password?” on the sign-in page and follow the reset link. If you are signed in, open My Account and use Change password." },
-  { "key": "faq.item.password.k", "text": "forgotten login" },
-  { "key": "faq.item.membership.q", "text": "Where can I see my membership benefits?" },
-  { "key": "faq.item.membership.a", "text": "Open Membership to read about the programme and join. Once you have joined, it shows your tier, your points and when they expire." },
-  { "key": "faq.item.membership.k", "text": "loyalty rewards tier" },
-  { "key": "faq.item.points.q", "text": "How do I redeem loyalty points?" },
-  { "key": "faq.item.points.a", "text": "At checkout, choose the points you want to use from your balance. Each point is worth ₹1. Pieces with a discount cannot also use points." },
-  { "key": "faq.item.points.k", "text": "rewards membership" },
-  { "key": "faq.item.quota.q", "text": "How many AI requests can I make?" },
-  { "key": "faq.item.quota.a", "text": "Signed-in shoppers have 20 messages a day, shared between support chat and the personal stylist. Virtual try-on has a separate limit of 5 previews a day. Both reset at midnight India time. Failed attempts do not count." },
-  { "key": "faq.item.quota.k", "text": "quota limit daily chat" },
-  { "key": "faq.item.tryon.q", "text": "Who can use virtual try-on?" },
-  { "key": "faq.item.tryon.a", "text": "Sign in. Your date of birth must show you are at least 18. On an eligible product, give consent and upload a suitable photo. The result is an illustration of the saree and colour only." },
-  { "key": "faq.item.tryon.k", "text": "try on age adult" },
-  { "key": "faq.item.photo.q", "text": "What happens to my try-on photo?" },
-  { "key": "faq.item.photo.a", "text": "HandloomHaat does not save your photo or previews. Google processes the images with request storage turned off. Paid-service uploads are not used to train its products, but Google may keep abuse-monitoring logs for a limited time. Copies you download or share are under your control." },
-  { "key": "faq.item.photo.k", "text": "privacy data images delete" },
-  { "key": "faq.item.manual.q", "text": "Can I shop without using AI?" },
-  { "key": "faq.item.manual.a", "text": "Yes. Browse categories, use search and filters, and choose the available options yourself. Photo consent is optional." },
-  { "key": "faq.item.manual.k", "text": "decline manual" },
-  { "key": "faq.item.guest.q", "text": "Can I get help with an order as a guest?" },
-  { "key": "faq.item.guest.a", "text": "You can read these answers without signing in. To protect your information, sign in to the account used for the order before discussing a payment, delivery, return or refund." },
-  { "key": "faq.item.guest.k", "text": "login privacy" },
-  { "key": "faq.item.attachment.q", "text": "What if a support attachment fails to upload?" },
-  { "key": "faq.item.attachment.a", "text": "Your description stays in the form. Check the file is a JPG, PNG, WebP or PDF of up to 3 MB and try again." },
-  { "key": "faq.item.attachment.k", "text": "ticket evidence file" },
-  { "key": "faq.item.ship.k", "text": "dispatch delivery time delay" },
-  { "key": "faq.item.cancel.k", "text": "cancellation canceling cancel order" },
-  { "key": "faq.item.return.k", "text": "return window 7 days replacement" },
-  { "key": "faq.item.refund.k", "text": "refunds money back" },
-  { "key": "faq.item.human.k", "text": "human agent person contact assistance" },
-  { "key": "terms.title", "text": "Terms and Conditions" },
-  { "key": "terms.crumb", "text": "Terms and Conditions" },
-  { "key": "terms.subtitle", "text": "Shopping, custom orders and care after delivery" },
-  { "key": "terms.effective", "text": "Effective 1 January 2026" },
-  { "key": "terms.description", "text": "Terms for shopping at HandloomHaat: custom orders, payment, delivery, cancellations, returns and refunds." },
-  { "key": "terms.eyebrow", "text": "Customer policies" },
-  { "key": "terms.print", "text": "Print or save as PDF" },
-  { "key": "terms.contents", "text": "On this page" },
-  { "key": "terms.top", "text": "Back to top" },
-  { "key": "terms.faq", "text": "Frequently asked questions" },
-  { "key": "terms.privacy", "text": "Privacy notice" },
-  { "key": "terms.support", "text": "Customer support" },
-  { "key": "terms.returns", "text": "Returns" },
-  { "key": "terms.before.title", "text": "Before you order" },
-  { "key": "terms.before.body", "text": "Check the measurements and delivery estimate for each piece. Made-to-order pieces have different cancellation and return conditions." },
-  { "key": "terms.before.custom", "text": "Custom colour charges" },
-  { "key": "terms.before.cancel", "text": "Cancellations" },
-  { "key": "terms.before.returns", "text": "Seven-day returns" },
-  { "key": "terms.contacts.title", "text": "Business and grievance contacts" },
-  { "key": "terms.contacts.body", "text": "Customer Support handles business enquiries and grievances. Sign in, then ask for a person in chat or raise a ticket. Payment, safety and legal complaints are treated as high priority." },
-  { "key": "terms.contacts.cta", "text": "Contact Customer Support" },
-  { "key": "terms.s.scope.title", "text": "Shopping with HandloomHaat" },
-  { "key": "terms.s.scope.p1", "text": "These terms describe purchases through the HandloomHaat store. Read them with the product description, the options you choose and the order summary at checkout. Keep your confirmation and invoice." },
-  { "key": "terms.s.scope.p2", "text": "About this demo: payment and delivery are simulated. No money is collected and no goods are dispatched. Makers are fictional." },
-  { "key": "terms.s.account.title", "text": "Your account" },
-  { "key": "terms.s.account.p1", "text": "You can browse, search by words and read public help without signing in. Sign in to save pieces, use your bag, place orders or get private support. Give accurate delivery and contact details." },
-  { "key": "terms.s.account.p2", "text": "Keep your password private. If you think someone else has used your account, change your password and contact support. Use only accounts, order records and measurements you have permission to use." },
-  { "key": "terms.s.account.p3", "text": "If you close your account, its email address cannot be registered again and all its data is deleted after 8 years. Reviews you wrote stay, shown as “Former customer”." },
-  { "key": "terms.s.craft.title", "text": "Products and craftsmanship" },
-  { "key": "terms.s.craft.p1", "text": "Check the material, dimensions, included pieces and care instructions before ordering. The craft passport gives the available details about origin, technique and maker. A styled photograph may include accessories or a stitched blouse that are not part of the piece." },
-  { "key": "terms.s.craft.p2", "text": "Handwoven pieces can vary slightly in texture and pattern, and screens can show colours differently. If a piece is damaged, defective or materially different from its description, see Returns and exchanges." },
-  { "key": "terms.s.custom.title", "text": "Custom colours and stitching" },
-  { "key": "terms.s.custom.p1", "text": "Where offered, a custom colour adds 25% of the product price and 15 days to the delivery estimate. For example, the colour charge on a ₹4,000 piece is ₹1,000." },
-  { "key": "terms.s.custom.p2", "text": "Blouse stitching costs ₹799 or 10% of the saree price, whichever is higher, adds 7 days and needs your measurements. Percentage charges are rounded to the nearest rupee." },
-  { "key": "terms.s.custom.p3", "text": "Pieces with stitching or a custom colour are made to order. The cancellation rules for them differ from those for ready pieces." },
-  { "key": "terms.s.orders.title", "text": "Prices, orders and payments" },
-  { "key": "terms.s.orders.p1", "text": "Prices are in Indian rupees and include tax, which the invoice shows separately. Check quantities, extras, discounts, points and the final amount before you confirm. Saving a piece in your wishlist or bag does not reserve it or lock its price." },
-  { "key": "terms.s.orders.p2", "text": "Checkout accepts UPI, cards and net banking. Cash on delivery is unavailable. If payment fails you can try again. If you are not sure whether an order was placed, check My Orders before paying again." },
-  { "key": "terms.s.orders.p3", "text": "After confirmation, your order number and invoice are in My Orders. Keep the number handy for support." },
-  { "key": "terms.s.delivery.title", "text": "Delivery and gifts" },
-  { "key": "terms.s.delivery.p1", "text": "Delivery is free. Ready pieces take about 5 days, plus 7 days for stitching and 15 days for a custom colour. Check the expected date before you pay. An order with a made-to-order piece waits until that piece is ready before the whole order ships. Track progress in My Orders." },
-  { "key": "terms.s.delivery.p2", "text": "Gift wrapping is complimentary. You can add a message and hide prices on the package. The invoice still shows prices." },
-  { "key": "terms.s.cancellation.title", "text": "Cancellations" },
-  { "key": "terms.s.cancellation.p1", "text": "Cancel an eligible ready piece in My Orders before packing starts. Packing starts 10 minutes after you confirm, unless the order also has a made-to-order piece. Made-to-order pieces cannot be cancelled." },
-  { "key": "terms.s.cancellation.p2", "text": "If you cannot find the cancellation option or there is a problem with your order, contact Customer Support." },
-  { "key": "terms.s.returns.title", "text": "Returns and exchanges" },
-  { "key": "terms.s.returns.p1", "text": "Request a return or a same-product exchange within seven calendar days after delivery. Open the item in My Orders, choose the action and a reason, and give the details asked for. Add a photo for damage or an incorrect item." },
-  { "key": "terms.s.returns.p2", "text": "Under the store policy, made-to-order pieces qualify only when damaged, defective or incorrect." },
-  { "key": "terms.s.returns.p3", "text": "These store policies do not limit any rights or remedies available to you under applicable law. If the seven days have passed and you believe there is a problem, contact us." },
-  { "key": "terms.s.refunds.title", "text": "Refunds" },
-  { "key": "terms.s.refunds.p1", "text": "Once a refund is confirmed, money goes back to the original payment method. Any gift coupon value goes back to the coupon. Check the amount and status in your return or order details. If the amount looks wrong, contact support with your order number." },
-  { "key": "terms.s.rewards.title", "text": "Offers and membership" },
-  { "key": "terms.s.rewards.p1", "text": "Check each offer’s eligibility, dates and conditions. Only the largest eligible offer applies to an order. You can redeem points from your available balance. Pieces with a discount neither earn nor use points. A failed payment does not use your rewards." },
-  { "key": "terms.s.rewards.p2", "text": "See Membership for your tier, benefits and expiry dates. You do not need to join to read a product’s craft passport." },
-  { "key": "terms.s.privacy.title", "text": "AI services and photo privacy" },
-  { "key": "terms.s.privacy.p1", "text": "AI shopping features are optional. Signed-in customers share 20 messages a day between support chat and the personal stylist. Virtual try-on has a separate limit of 5 previews a day. Both reset at midnight India time. Failed requests do not count." },
-  { "key": "terms.s.privacy.p2", "text": "Virtual try-on needs a signed-in customer aged 18 or over and separate consent. Use your own photo. A preview illustrates the saree and colour; it does not show stitching or guarantee fit. You can decline and keep shopping." },
-  { "key": "terms.s.privacy.p3", "text": "HandloomHaat does not save try-on photos or previews. Google processes them with request storage turned off. Paid-service uploads are not used to train its products, but Google may keep abuse-monitoring logs for a limited time. Copies you download or share are under your control." },
-  { "key": "terms.s.privacy.p4", "text": "Using the store does not sign you up for marketing or give permission to process a photo. Each permission is asked for separately." },
-  { "key": "terms.s.reviews.title", "text": "Reviews and uploads" },
-  { "key": "terms.s.reviews.p1", "text": "Keep reviews about your purchase. Upload only material you have permission to use. Keep phone numbers, addresses, order numbers and payment details out of public reviews and photos. Send evidence about an order through Customer Support or a return request." },
-  { "key": "terms.s.help.title", "text": "Support and complaints" },
-  { "key": "terms.s.help.p1", "text": "For an order issue, sign in and open Customer Support. Ask for a person in chat or raise a ticket directly, even if you have reached the chat limit. Keep your ticket reference. Never send a password, OTP or payment PIN." },
-  { "key": "terms.s.versions.title", "text": "Updates to these terms" },
-  { "key": "terms.s.versions.p1", "text": "Published revisions will show the date they take effect. Keep a copy of the terms and order details shown when you buy." },
+  {
+    "key": "cart.empty.stylist",
+    "text": "Ask a stylist for ideas"
+  },
+  {
+    "key": "home.hero.look",
+    "text": "Shop this look"
+  },
+  {
+    "key": "header.recent",
+    "text": "Recently viewed",
+    "href": "/recently-viewed"
+  },
+  {
+    "key": "recent.title",
+    "text": "Recently viewed"
+  },
+  {
+    "key": "recent.intro",
+    "text": "Pieces you opened during this visit, most recent first. Save a favourite to keep it in your wishlist."
+  },
+  {
+    "key": "recent.crumb",
+    "text": "Your visit"
+  },
+  {
+    "key": "recent.crumb.label",
+    "text": "Breadcrumb"
+  },
+  {
+    "key": "recent.order",
+    "text": "Newest first"
+  },
+  {
+    "key": "recent.filter.label",
+    "text": "Filter viewed pieces by category"
+  },
+  {
+    "key": "recent.filter.all",
+    "text": "All"
+  },
+  {
+    "key": "recent.from",
+    "text": "From"
+  },
+  {
+    "key": "recent.strip.all",
+    "text": "See all viewed"
+  },
+  {
+    "key": "recent.remove.aria",
+    "text": "Remove {name} from recently viewed"
+  },
+  {
+    "key": "recent.removed",
+    "text": "{name} removed from this visit."
+  },
+  {
+    "key": "recent.undo",
+    "text": "Undo"
+  },
+  {
+    "key": "recent.restored",
+    "text": "Restored to recently viewed."
+  },
+  {
+    "key": "recent.clear",
+    "text": "Clear viewing history"
+  },
+  {
+    "key": "recent.clear.heading",
+    "text": "Clear viewing history?"
+  },
+  {
+    "key": "recent.clear.body.one",
+    "text": "This removes the 1 piece you viewed. Your wishlist and bag stay unchanged."
+  },
+  {
+    "key": "recent.clear.body.other",
+    "text": "This removes all {n} viewed pieces, including those outside the current filter. Your wishlist and bag stay unchanged."
+  },
+  {
+    "key": "recent.clear.cancel",
+    "text": "Cancel"
+  },
+  {
+    "key": "recent.clear.confirm",
+    "text": "Clear all"
+  },
+  {
+    "key": "recent.cleared",
+    "text": "Viewing history cleared."
+  },
+  {
+    "key": "recent.empty.heading",
+    "text": "No pieces viewed yet"
+  },
+  {
+    "key": "recent.empty.body",
+    "text": "Open a product and it will appear here for this visit."
+  },
+  {
+    "key": "recent.empty.cta",
+    "text": "Explore the collection"
+  },
+  {
+    "key": "recent.loading",
+    "text": "Loading your viewed pieces"
+  },
+  {
+    "key": "recent.error.heading",
+    "text": "We could not load your viewed pieces"
+  },
+  {
+    "key": "recent.error.body",
+    "text": "Your list is still here. Please try again."
+  },
+  {
+    "key": "recent.error.retry",
+    "text": "Try again"
+  },
+  {
+    "key": "footer.faq",
+    "text": "FAQs",
+    "href": "/help/faq"
+  },
+  {
+    "key": "footer.terms",
+    "text": "Terms and Conditions",
+    "href": "/terms"
+  },
+  {
+    "key": "after.help.faq.all",
+    "text": "See all questions and answers",
+    "href": "/help/faq"
+  },
+  {
+    "key": "checkout.terms.link",
+    "text": "Read the Terms and Conditions (opens in a new tab)"
+  },
+  {
+    "key": "faq.title",
+    "text": "Frequently asked questions"
+  },
+  {
+    "key": "faq.eyebrow",
+    "text": "Help centre"
+  },
+  {
+    "key": "faq.crumb",
+    "text": "FAQs"
+  },
+  {
+    "key": "faq.crumb.help",
+    "text": "Help"
+  },
+  {
+    "key": "faq.description",
+    "text": "Answers about products, custom orders, payment, delivery, returns, your account and AI features."
+  },
+  {
+    "key": "faq.search.label",
+    "text": "Search questions and answers"
+  },
+  {
+    "key": "faq.search.placeholder",
+    "text": "What would you like to know?"
+  },
+  {
+    "key": "faq.search.submit",
+    "text": "Search"
+  },
+  {
+    "key": "faq.popular",
+    "text": "Popular searches"
+  },
+  {
+    "key": "faq.popular.track",
+    "text": "Track my order"
+  },
+  {
+    "key": "faq.popular.return",
+    "text": "Return window"
+  },
+  {
+    "key": "faq.popular.colour",
+    "text": "Custom colour"
+  },
+  {
+    "key": "faq.topics",
+    "text": "Browse topics"
+  },
+  {
+    "key": "faq.topic.all",
+    "text": "All questions"
+  },
+  {
+    "key": "faq.topic.craft",
+    "text": "Products and craft"
+  },
+  {
+    "key": "faq.topic.custom",
+    "text": "Customisation"
+  },
+  {
+    "key": "faq.topic.pay",
+    "text": "Orders and payments"
+  },
+  {
+    "key": "faq.topic.delivery",
+    "text": "Delivery and gifting"
+  },
+  {
+    "key": "faq.topic.returns",
+    "text": "Returns and refunds"
+  },
+  {
+    "key": "faq.topic.account",
+    "text": "Account and rewards"
+  },
+  {
+    "key": "faq.topic.ai",
+    "text": "AI and photo privacy"
+  },
+  {
+    "key": "faq.topic.support",
+    "text": "Customer support"
+  },
+  {
+    "key": "faq.results",
+    "text": "Search results"
+  },
+  {
+    "key": "faq.count.one",
+    "text": "{n} question"
+  },
+  {
+    "key": "faq.count.other",
+    "text": "{n} questions"
+  },
+  {
+    "key": "faq.expand",
+    "text": "Expand all"
+  },
+  {
+    "key": "faq.collapse",
+    "text": "Collapse all"
+  },
+  {
+    "key": "faq.reset",
+    "text": "Clear search"
+  },
+  {
+    "key": "faq.none.title",
+    "text": "No matching questions"
+  },
+  {
+    "key": "faq.none.body",
+    "text": "Try a shorter phrase, such as “refund”, or browse all topics."
+  },
+  {
+    "key": "faq.none.reset",
+    "text": "Show all questions"
+  },
+  {
+    "key": "faq.support.title",
+    "text": "Still need help?"
+  },
+  {
+    "key": "faq.support.body",
+    "text": "Sign in to discuss your order, request a person in chat or open a support ticket."
+  },
+  {
+    "key": "faq.support.cta",
+    "text": "Get support"
+  },
+  {
+    "key": "faq.terms",
+    "text": "Terms and Conditions"
+  },
+  {
+    "key": "faq.item.track.q",
+    "text": "How do I track my order?"
+  },
+  {
+    "key": "faq.item.track.a",
+    "text": "Sign in, open My Orders and select your order to see its current stage. For help with a particular item, open Customer Support from that order."
+  },
+  {
+    "key": "faq.item.track.k",
+    "text": "tracking shipment status parcel"
+  },
+  {
+    "key": "faq.item.invoice.q",
+    "text": "Where do I find my invoice?"
+  },
+  {
+    "key": "faq.item.invoice.a",
+    "text": "Sign in, open My Orders and select the order. Use the invoice link on the order page."
+  },
+  {
+    "key": "faq.item.invoice.k",
+    "text": "bill receipt download"
+  },
+  {
+    "key": "faq.item.passport.q",
+    "text": "How can I check where a piece was woven?"
+  },
+  {
+    "key": "faq.item.passport.a",
+    "text": "Open the craft passport on the product page. It shows the origin, weave, technique, materials and maker where these are known. After you buy, the passport is also kept with your order. Our weavers are fictional and no certificates are claimed."
+  },
+  {
+    "key": "faq.item.passport.k",
+    "text": "authenticity provenance weaver artisan handloom"
+  },
+  {
+    "key": "faq.item.care.q",
+    "text": "How should I wash and store my handloom?"
+  },
+  {
+    "key": "faq.item.care.a",
+    "text": "Read the care instructions on the product page or in its craft passport. Follow the guidance for that particular fibre and finish, especially before washing or dry cleaning."
+  },
+  {
+    "key": "faq.item.care.k",
+    "text": "care storage silk cotton"
+  },
+  {
+    "key": "faq.item.blouse.q",
+    "text": "Does a saree include the blouse shown?"
+  },
+  {
+    "key": "faq.item.blouse.a",
+    "text": "Check the product description for what comes with the saree. A styled blouse in a photograph may be shown separately. An unstitched blouse piece is different from a finished blouse."
+  },
+  {
+    "key": "faq.item.blouse.k",
+    "text": "sari included"
+  },
+  {
+    "key": "faq.item.colour.q",
+    "text": "Can I choose a custom colour?"
+  },
+  {
+    "key": "faq.item.colour.a",
+    "text": "On eligible pieces, choose a shade or use the colour picker. A custom colour adds 25% to the product price and 15 days to delivery, and the piece is made to order."
+  },
+  {
+    "key": "faq.item.colour.k",
+    "text": "color customisation dye"
+  },
+  {
+    "key": "faq.item.stitching.q",
+    "text": "What does blouse stitching cost?"
+  },
+  {
+    "key": "faq.item.stitching.a",
+    "text": "Stitching costs ₹799 or 10% of the saree price, whichever is higher. It adds 7 days to delivery and the piece is made to order. You give your measurements at checkout and they are saved with your order."
+  },
+  {
+    "key": "faq.item.stitching.k",
+    "text": "measurements size fit tailoring price"
+  },
+  {
+    "key": "faq.item.sizes.q",
+    "text": "Can I order the same design with two sets of measurements?"
+  },
+  {
+    "key": "faq.item.sizes.a",
+    "text": "Yes. Add each piece to your bag. Different measurement sets stay on separate lines, and stitching is charged for each stitched saree."
+  },
+  {
+    "key": "faq.item.sizes.k",
+    "text": "different sizes two blouses"
+  },
+  {
+    "key": "faq.item.payment.q",
+    "text": "Which payment methods can I use?"
+  },
+  {
+    "key": "faq.item.payment.a",
+    "text": "Choose UPI, a card or net banking at checkout. Cash on delivery is unavailable. This is a demo store, so payment is simulated and no money is taken."
+  },
+  {
+    "key": "faq.item.payment.k",
+    "text": "cod debit credit pay"
+  },
+  {
+    "key": "faq.item.failed.q",
+    "text": "What if my payment failed?"
+  },
+  {
+    "key": "faq.item.failed.a",
+    "text": "Your bag is kept. Return to checkout and try again. If you are not sure whether the order was placed, check My Orders before paying again."
+  },
+  {
+    "key": "faq.item.failed.k",
+    "text": "money debited charged twice retry pending"
+  },
+  {
+    "key": "faq.item.offer.q",
+    "text": "How do I use an offer code?"
+  },
+  {
+    "key": "faq.item.offer.a",
+    "text": "Enter the code at checkout and check the discount in your order total. Only the largest eligible offer applies to an order. Stitching and custom colour are never discounted."
+  },
+  {
+    "key": "faq.item.offer.k",
+    "text": "promo coupon voucher discount"
+  },
+  {
+    "key": "faq.item.cost.q",
+    "text": "How much does delivery cost?"
+  },
+  {
+    "key": "faq.item.cost.a",
+    "text": "Delivery is free. Enter your PIN code on the product page to see the expected date."
+  },
+  {
+    "key": "faq.item.cost.k",
+    "text": "shipping charges postage pincode"
+  },
+  {
+    "key": "faq.item.gift.q",
+    "text": "Can I send a gift without showing the price?"
+  },
+  {
+    "key": "faq.item.gift.a",
+    "text": "At checkout, choose complimentary gift wrapping, add a message and select the option to hide prices on the package. Your invoice still shows prices."
+  },
+  {
+    "key": "faq.item.gift.k",
+    "text": "free wrap gifting"
+  },
+  {
+    "key": "faq.item.billing.q",
+    "text": "Can I use a different billing address?"
+  },
+  {
+    "key": "faq.item.billing.a",
+    "text": "Yes. At checkout, choose the option for a billing address that differs from the delivery address."
+  },
+  {
+    "key": "faq.item.billing.k",
+    "text": "shipping pin code"
+  },
+  {
+    "key": "faq.item.request.q",
+    "text": "How do I request a return or exchange?"
+  },
+  {
+    "key": "faq.item.request.a",
+    "text": "Open the item in My Orders and choose the return or exchange action. Select a reason and add a photo when the form asks for one. You can follow the request on the Returns page."
+  },
+  {
+    "key": "faq.item.request.k",
+    "text": "wrong item defect replacement damaged"
+  },
+  {
+    "key": "faq.item.browse.q",
+    "text": "Do I need an account to browse?"
+  },
+  {
+    "key": "faq.item.browse.a",
+    "text": "You can browse the collection, search by words and read these answers as a guest. Sign in to use the wishlist, bag, checkout, personal stylist or virtual try-on, or to get private order help."
+  },
+  {
+    "key": "faq.item.browse.k",
+    "text": "login register guest"
+  },
+  {
+    "key": "faq.item.password.q",
+    "text": "How do I reset or change my password?"
+  },
+  {
+    "key": "faq.item.password.a",
+    "text": "If you cannot sign in, select “Forgot your password?” on the sign-in page and follow the reset link. If you are signed in, open My Account and use Change password."
+  },
+  {
+    "key": "faq.item.password.k",
+    "text": "forgotten login"
+  },
+  {
+    "key": "faq.item.membership.q",
+    "text": "Where can I see my membership benefits?"
+  },
+  {
+    "key": "faq.item.membership.a",
+    "text": "Open Membership to read about the programme and join. Once you have joined, it shows your tier, your points and when they expire."
+  },
+  {
+    "key": "faq.item.membership.k",
+    "text": "loyalty rewards tier"
+  },
+  {
+    "key": "faq.item.points.q",
+    "text": "How do I redeem loyalty points?"
+  },
+  {
+    "key": "faq.item.points.a",
+    "text": "At checkout, choose the points you want to use from your balance. Each point is worth ₹1. Pieces with a discount cannot also use points."
+  },
+  {
+    "key": "faq.item.points.k",
+    "text": "rewards membership"
+  },
+  {
+    "key": "faq.item.quota.q",
+    "text": "How many AI requests can I make?"
+  },
+  {
+    "key": "faq.item.quota.a",
+    "text": "Signed-in shoppers have 20 messages a day, shared between support chat, the personal stylist, image search and colour previews. Virtual try-on has a separate limit of 5 previews a day. Both reset at midnight India time. Failed attempts do not count."
+  },
+  {
+    "key": "faq.item.quota.k",
+    "text": "quota limit daily chat"
+  },
+  {
+    "key": "faq.item.tryon.q",
+    "text": "Who can use virtual try-on?"
+  },
+  {
+    "key": "faq.item.tryon.a",
+    "text": "Sign in. Your date of birth must show you are at least 18. On an eligible product, give consent and upload a suitable photo. The result is an illustration of the saree and colour only."
+  },
+  {
+    "key": "faq.item.tryon.k",
+    "text": "try on age adult"
+  },
+  {
+    "key": "faq.item.photo.q",
+    "text": "What happens to my try-on photo?"
+  },
+  {
+    "key": "faq.item.photo.a",
+    "text": "HandloomHaat does not save your photo or previews. Google processes the images with request storage turned off. Paid-service uploads are not used to train its products, but Google may keep abuse-monitoring logs for a limited time. Copies you download or share are under your control."
+  },
+  {
+    "key": "faq.item.photo.k",
+    "text": "privacy data images delete"
+  },
+  {
+    "key": "faq.item.manual.q",
+    "text": "Can I shop without using AI?"
+  },
+  {
+    "key": "faq.item.manual.a",
+    "text": "Yes. Browse categories, use search and filters, and choose the available options yourself. Photo consent is optional."
+  },
+  {
+    "key": "faq.item.manual.k",
+    "text": "decline manual"
+  },
+  {
+    "key": "faq.item.guest.q",
+    "text": "Can I get help with an order as a guest?"
+  },
+  {
+    "key": "faq.item.guest.a",
+    "text": "You can read these answers without signing in. To protect your information, sign in to the account used for the order before discussing a payment, delivery, return or refund."
+  },
+  {
+    "key": "faq.item.guest.k",
+    "text": "login privacy"
+  },
+  {
+    "key": "faq.item.attachment.q",
+    "text": "What if a support attachment fails to upload?"
+  },
+  {
+    "key": "faq.item.attachment.a",
+    "text": "Your description stays in the form. Check the file is a JPG, PNG, WebP or PDF of up to 3 MB and try again."
+  },
+  {
+    "key": "faq.item.attachment.k",
+    "text": "ticket evidence file"
+  },
+  {
+    "key": "faq.item.ship.k",
+    "text": "dispatch delivery time delay"
+  },
+  {
+    "key": "faq.item.cancel.k",
+    "text": "cancellation canceling cancel order"
+  },
+  {
+    "key": "faq.item.return.k",
+    "text": "return window 7 days replacement"
+  },
+  {
+    "key": "faq.item.refund.k",
+    "text": "refunds money back"
+  },
+  {
+    "key": "faq.item.human.k",
+    "text": "human agent person contact assistance"
+  },
+  {
+    "key": "terms.title",
+    "text": "Terms and Conditions"
+  },
+  {
+    "key": "terms.crumb",
+    "text": "Terms and Conditions"
+  },
+  {
+    "key": "terms.subtitle",
+    "text": "Shopping, custom orders and care after delivery"
+  },
+  {
+    "key": "terms.effective",
+    "text": "Effective 1 January 2026"
+  },
+  {
+    "key": "terms.description",
+    "text": "Terms for shopping at HandloomHaat: custom orders, payment, delivery, cancellations, returns and refunds."
+  },
+  {
+    "key": "terms.eyebrow",
+    "text": "Customer policies"
+  },
+  {
+    "key": "terms.print",
+    "text": "Print or save as PDF"
+  },
+  {
+    "key": "terms.contents",
+    "text": "On this page"
+  },
+  {
+    "key": "terms.top",
+    "text": "Back to top"
+  },
+  {
+    "key": "terms.faq",
+    "text": "Frequently asked questions"
+  },
+  {
+    "key": "terms.privacy",
+    "text": "Privacy notice"
+  },
+  {
+    "key": "terms.support",
+    "text": "Customer support"
+  },
+  {
+    "key": "terms.returns",
+    "text": "Returns"
+  },
+  {
+    "key": "terms.before.title",
+    "text": "Before you order"
+  },
+  {
+    "key": "terms.before.body",
+    "text": "Check the measurements and delivery estimate for each piece. Made-to-order pieces have different cancellation and return conditions."
+  },
+  {
+    "key": "terms.before.custom",
+    "text": "Custom colour charges"
+  },
+  {
+    "key": "terms.before.cancel",
+    "text": "Cancellations"
+  },
+  {
+    "key": "terms.before.returns",
+    "text": "Seven-day returns"
+  },
+  {
+    "key": "terms.contacts.title",
+    "text": "Business and grievance contacts"
+  },
+  {
+    "key": "terms.contacts.body",
+    "text": "Customer Support handles business enquiries and grievances. Sign in, then ask for a person in chat or raise a ticket. Payment, safety and legal complaints are treated as high priority."
+  },
+  {
+    "key": "terms.contacts.cta",
+    "text": "Contact Customer Support"
+  },
+  {
+    "key": "terms.s.scope.title",
+    "text": "Shopping with HandloomHaat"
+  },
+  {
+    "key": "terms.s.scope.p1",
+    "text": "These terms describe purchases through the HandloomHaat store. Read them with the product description, the options you choose and the order summary at checkout. Keep your confirmation and invoice."
+  },
+  {
+    "key": "terms.s.scope.p2",
+    "text": "About this demo: payment and delivery are simulated. No money is collected and no goods are dispatched. Makers are fictional."
+  },
+  {
+    "key": "terms.s.account.title",
+    "text": "Your account"
+  },
+  {
+    "key": "terms.s.account.p1",
+    "text": "You can browse, search by words and read public help without signing in. Sign in to save pieces, use your bag, place orders or get private support. Give accurate delivery and contact details."
+  },
+  {
+    "key": "terms.s.account.p2",
+    "text": "Keep your password private. If you think someone else has used your account, change your password and contact support. Use only accounts, order records and measurements you have permission to use."
+  },
+  {
+    "key": "terms.s.account.p3",
+    "text": "If you close your account, its email address cannot be registered again and all its data is deleted after 8 years. Reviews you wrote stay, shown as “Former customer”."
+  },
+  {
+    "key": "terms.s.craft.title",
+    "text": "Products and craftsmanship"
+  },
+  {
+    "key": "terms.s.craft.p1",
+    "text": "Check the material, dimensions, included pieces and care instructions before ordering. The craft passport gives the available details about origin, technique and maker. A styled photograph may include accessories or a stitched blouse that are not part of the piece."
+  },
+  {
+    "key": "terms.s.craft.p2",
+    "text": "Handwoven pieces can vary slightly in texture and pattern, and screens can show colours differently. If a piece is damaged, defective or materially different from its description, see Returns and exchanges."
+  },
+  {
+    "key": "terms.s.custom.title",
+    "text": "Custom colours and stitching"
+  },
+  {
+    "key": "terms.s.custom.p1",
+    "text": "Where offered, a custom colour adds 25% of the product price and 15 days to the delivery estimate. For example, the colour charge on a ₹4,000 piece is ₹1,000."
+  },
+  {
+    "key": "terms.s.custom.p2",
+    "text": "Blouse stitching costs ₹799 or 10% of the saree price, whichever is higher, adds 7 days and needs your measurements. Percentage charges are rounded to the nearest rupee."
+  },
+  {
+    "key": "terms.s.custom.p3",
+    "text": "Pieces with stitching or a custom colour are made to order. The cancellation rules for them differ from those for ready pieces."
+  },
+  {
+    "key": "terms.s.orders.title",
+    "text": "Prices, orders and payments"
+  },
+  {
+    "key": "terms.s.orders.p1",
+    "text": "Prices are in Indian rupees and include tax, which the invoice shows separately. Check quantities, extras, discounts, points and the final amount before you confirm. Saving a piece in your wishlist or bag does not reserve it or lock its price."
+  },
+  {
+    "key": "terms.s.orders.p2",
+    "text": "Checkout accepts UPI, cards and net banking. Cash on delivery is unavailable. If payment fails you can try again. If you are not sure whether an order was placed, check My Orders before paying again."
+  },
+  {
+    "key": "terms.s.orders.p3",
+    "text": "After confirmation, your order number and invoice are in My Orders. Keep the number handy for support."
+  },
+  {
+    "key": "terms.s.delivery.title",
+    "text": "Delivery and gifts"
+  },
+  {
+    "key": "terms.s.delivery.p1",
+    "text": "Delivery is free. Ready pieces take about 5 days, plus 7 days for stitching and 15 days for a custom colour. Check the expected date before you pay. An order with a made-to-order piece waits until that piece is ready before the whole order ships. Track progress in My Orders."
+  },
+  {
+    "key": "terms.s.delivery.p2",
+    "text": "Gift wrapping is complimentary. You can add a message and hide prices on the package. The invoice still shows prices."
+  },
+  {
+    "key": "terms.s.cancellation.title",
+    "text": "Cancellations"
+  },
+  {
+    "key": "terms.s.cancellation.p1",
+    "text": "Cancel an eligible ready piece in My Orders before packing starts. Packing starts 10 minutes after you confirm, unless the order also has a made-to-order piece. Made-to-order pieces cannot be cancelled."
+  },
+  {
+    "key": "terms.s.cancellation.p2",
+    "text": "If you cannot find the cancellation option or there is a problem with your order, contact Customer Support."
+  },
+  {
+    "key": "terms.s.returns.title",
+    "text": "Returns and exchanges"
+  },
+  {
+    "key": "terms.s.returns.p1",
+    "text": "Request a return or a same-product exchange within seven calendar days after delivery. Open the item in My Orders, choose the action and a reason, and give the details asked for. Add a photo for damage or an incorrect item."
+  },
+  {
+    "key": "terms.s.returns.p2",
+    "text": "Under the store policy, made-to-order pieces qualify only when damaged, defective or incorrect."
+  },
+  {
+    "key": "terms.s.returns.p3",
+    "text": "These store policies do not limit any rights or remedies available to you under applicable law. If the seven days have passed and you believe there is a problem, contact us."
+  },
+  {
+    "key": "terms.s.refunds.title",
+    "text": "Refunds"
+  },
+  {
+    "key": "terms.s.refunds.p1",
+    "text": "Once a refund is confirmed, money goes back to the original payment method. Any gift coupon value goes back to the coupon. Check the amount and status in your return or order details. If the amount looks wrong, contact support with your order number."
+  },
+  {
+    "key": "terms.s.rewards.title",
+    "text": "Offers and membership"
+  },
+  {
+    "key": "terms.s.rewards.p1",
+    "text": "Check each offer’s eligibility, dates and conditions. Only the largest eligible offer applies to an order. You can redeem points from your available balance. Pieces with a discount neither earn nor use points. A failed payment does not use your rewards."
+  },
+  {
+    "key": "terms.s.rewards.p2",
+    "text": "See Membership for your tier, benefits and expiry dates. You do not need to join to read a product’s craft passport."
+  },
+  {
+    "key": "terms.s.privacy.title",
+    "text": "AI services and photo privacy"
+  },
+  {
+    "key": "terms.s.privacy.p1",
+    "text": "AI shopping features are optional. Signed-in customers share 20 messages a day between support chat, the personal stylist, image search and colour previews. Virtual try-on has a separate limit of 5 previews a day. Both reset at midnight India time. Failed requests do not count."
+  },
+  {
+    "key": "terms.s.privacy.p2",
+    "text": "Virtual try-on needs a signed-in customer aged 18 or over and separate consent. Use your own photo. A preview illustrates the saree and colour; it does not show stitching or guarantee fit. You can decline and keep shopping."
+  },
+  {
+    "key": "terms.s.privacy.p3",
+    "text": "HandloomHaat does not save try-on photos or previews. Google processes them with request storage turned off. Paid-service uploads are not used to train its products, but Google may keep abuse-monitoring logs for a limited time. Copies you download or share are under your control."
+  },
+  {
+    "key": "terms.s.privacy.p4",
+    "text": "Using the store does not sign you up for marketing or give permission to process a photo. Each permission is asked for separately."
+  },
+  {
+    "key": "terms.s.reviews.title",
+    "text": "Reviews and uploads"
+  },
+  {
+    "key": "terms.s.reviews.p1",
+    "text": "Keep reviews about your purchase. Upload only material you have permission to use. Keep phone numbers, addresses, order numbers and payment details out of public reviews and photos. Send evidence about an order through Customer Support or a return request."
+  },
+  {
+    "key": "terms.s.help.title",
+    "text": "Support and complaints"
+  },
+  {
+    "key": "terms.s.help.p1",
+    "text": "For an order issue, sign in and open Customer Support. Ask for a person in chat or raise a ticket directly, even if you have reached the chat limit. Keep your ticket reference. Never send a password, OTP or payment PIN."
+  },
+  {
+    "key": "terms.s.versions.title",
+    "text": "Updates to these terms"
+  },
+  {
+    "key": "terms.s.versions.p1",
+    "text": "Published revisions will show the date they take effect. Keep a copy of the terms and order details shown when you buy."
+  },
   {
     "key": "listing.sort.relevance",
     "text": "Relevance"
@@ -6208,7 +6867,7 @@
   },
   {
     "key": "search.image.left",
-    "text": "{left} of {limit} AI messages left today, shared with support chat and the stylist."
+    "text": "{left} of {limit} AI messages left today, shared with support chat, the stylist and colour previews."
   },
   {
     "key": "search.image.limit",
@@ -7394,174 +8053,773 @@
     "key": "support.chat.aiConsentSave",
     "text": "That choice could not be saved. Please try again."
   },
-  { "key": "after.help.intro.member", "text": "Chat with the assistant, raise a ticket or read the answers to common questions." },
-  { "key": "acct.order.meta", "text": "Placed {date} · {items} · {total}" },
-  { "key": "acct.order.view", "text": "View order" },
-  { "key": "after.track.all", "text": "All orders ({n})" },
-  { "key": "acct.orders.filter.label", "text": "Search and filter your orders" },
-  { "key": "acct.orders.filter.search", "text": "Search orders" },
-  { "key": "acct.orders.filter.search.hint", "text": "Order number or product name" },
-  { "key": "acct.orders.filter.status", "text": "Status" },
-  { "key": "acct.orders.filter.from", "text": "Placed from" },
-  { "key": "acct.orders.filter.to", "text": "Placed until" },
-  { "key": "acct.orders.filter.apply", "text": "Apply filters" },
-  { "key": "acct.orders.filter.clear", "text": "Clear filters" },
-  { "key": "acct.orders.status.all", "text": "All orders" },
-  { "key": "acct.orders.status.active", "text": "In progress" },
-  { "key": "acct.orders.status.delivered", "text": "Delivered" },
-  { "key": "acct.orders.status.cancelled", "text": "Cancelled" },
-  { "key": "acct.orders.count", "text": "Showing {shown} of {total} matching orders ({all} in all)" },
-  { "key": "acct.orders.none", "text": "No orders match these filters." },
-  { "key": "acct.orders.pages", "text": "Order pages" },
-  { "key": "acct.orders.prev", "text": "← Newer orders" },
-  { "key": "acct.orders.next", "text": "Older orders →" },
-  { "key": "acct.orders.page", "text": "Page {page} of {pages}" },
-  { "key": "after.line.price", "text": "Item price" },
-  { "key": "after.line.paid", "text": "You paid" },
-  { "key": "after.line.deduct.offer", "text": "Offer discount" },
-  { "key": "after.line.deduct.points", "text": "Points used" },
-  { "key": "after.line.deduct.coupon", "text": "Gift coupon" },
-  { "key": "after.line.returnExpired", "text": "Return window closed: ask support" },
-  { "key": "returns.group.delivered", "text": "Delivered {date}" },
-  { "key": "returns.bucket.eligible", "text": "Can be returned or exchanged now" },
-  { "key": "returns.bucket.requested", "text": "Existing requests" },
-  { "key": "returns.bucket.expired", "text": "Not eligible: return window closed or item cancelled" },
-  { "key": "returns.bucket.expired.summary", "text": "Not eligible ({n}): window closed or cancelled" },
-  { "key": "returns.filter.label", "text": "Filter returns and exchanges" },
-  { "key": "returns.filter.show", "text": "Show" },
-  { "key": "returns.filter.show.all", "text": "All items" },
-  { "key": "returns.filter.show.eligible", "text": "Eligible now" },
-  { "key": "returns.filter.show.requested", "text": "With a request" },
-  { "key": "returns.filter.show.expired", "text": "Not eligible" },
-  { "key": "returns.filter.refund", "text": "Refund status" },
-  { "key": "returns.filter.refund.all", "text": "Any refund status" },
-  { "key": "returns.filter.refund.none", "text": "No refund yet" },
-  { "key": "returns.filter.refund.pending", "text": "Refund in progress" },
-  { "key": "returns.filter.refund.completed", "text": "Refunded" },
-  { "key": "returns.filter.refund.declined", "text": "Refund declined" },
-  { "key": "returns.filter.apply", "text": "Apply filters" },
-  { "key": "returns.filter.clear", "text": "Clear filters" },
-  { "key": "returns.filter.count", "text": "Showing {shown} of {total} items" },
-  { "key": "returns.filter.none", "text": "No items match these filters." },
-  { "key": "membership.filter.from", "text": "From" },
-  { "key": "membership.filter.to", "text": "To" },
-  { "key": "membership.filter.type", "text": "Type" },
-  { "key": "membership.filter.type.all", "text": "All activity" },
-  { "key": "membership.filter.apply", "text": "Apply filters" },
-  { "key": "membership.filter.clear", "text": "Clear filters" },
-  { "key": "membership.filter.none", "text": "No points activity matches these filters." },
-  { "key": "acct.profile.correction.title", "text": "Need to correct your email or date of birth?" },
-  { "key": "acct.profile.correction.body", "text": "These two are checked against your identity, so you cannot change them here. Raise a support ticket, tell us which one is wrong and what it should be, and we will verify it with you before changing it." },
-  { "key": "acct.profile.correction.cta", "text": "Raise a support ticket" },
-  { "key": "acct.addresses.label.Home", "text": "Home" },
-  { "key": "acct.addresses.label.Office", "text": "Office" },
-  { "key": "acct.addresses.label.Other", "text": "Other" },
-  { "key": "acct.addresses.label", "text": "Address label" },
-  { "key": "acct.measurements.unit.label", "text": "Show measurements in" },
-  { "key": "acct.measurements.unit.name.in", "text": "Inches" },
-  { "key": "acct.measurements.unit.name.cm", "text": "Centimetres" },
-  { "key": "acct.measurements.unit.in", "text": "(in)" },
-  { "key": "acct.measurements.unit.cm", "text": "(cm)" },
-  { "key": "acct.measurements.unit.cm.note", "text": "Saved to the nearest quarter inch, as tailors work." },
-  { "key": "acct.measurements.unit.saved", "text": "Saved as {inches} in" },
-  { "key": "acct.measurements.range.cm", "text": "{min}–{max} cm" },
-  { "key": "acct.measurements.summary.cm", "text": "Bust {bust} cm · Waist {waist} cm · Shoulder {shoulder} cm" },
-  { "key": "acct.measurements.guide.title", "text": "How to measure" },
-  { "key": "acct.measurements.guide.intro", "text": "Wear a fitted top, stand straight and keep the tape snug but not tight. The numbers on the picture match the numbered fields." },
-  { "key": "acct.measurements.guide.alt", "text": "Front view of a blouse with ten numbered lines showing where each measurement is taken." },
-  { "key": "acct.measurements.guide.tip", "text": "Ask someone to help for the back and shoulder. Measure twice. If you are between sizes, use the larger number." },
-  { "key": "acct.measurements.guide.bust", "text": "Around the fullest part of the chest, tape level at the back." },
-  { "key": "acct.measurements.guide.underbust", "text": "Around the ribcage just below the bust." },
-  { "key": "acct.measurements.guide.waist", "text": "Around the narrowest part of the waist." },
-  { "key": "acct.measurements.guide.shoulder", "text": "Across the back from one shoulder tip to the other." },
-  { "key": "acct.measurements.guide.armhole", "text": "Around the arm where the sleeve will join, from the top of the shoulder under the arm and back up." },
-  { "key": "acct.measurements.guide.sleeveLength", "text": "From the shoulder tip down the arm to where you want the sleeve to end." },
-  { "key": "acct.measurements.guide.upperArm", "text": "Around the fullest part of the upper arm." },
-  { "key": "acct.measurements.guide.frontNeckDepth", "text": "From the base of the neck at the shoulder down to where the front neckline should dip." },
-  { "key": "acct.measurements.guide.backNeckDepth", "text": "From the base of the neck at the back down to where the back neckline should dip (dashed line)." },
-  { "key": "acct.measurements.guide.blouseLength", "text": "From the top of the shoulder beside the neck down to where you want the hem." },
-  { "key": "acct.security.danger", "text": "Danger zone" },
-  { "key": "support.tickets.all", "text": "View all tickets" },
-  { "key": "support.history.crumb", "text": "Ticket history" },
-  { "key": "support.history.title", "text": "Ticket history" },
-  { "key": "support.history.intro", "text": "Every ticket you have raised with HandloomHaat, newest first." },
-  { "key": "support.history.back", "text": "← Back to support" },
-  { "key": "support.history.filter", "text": "Filter tickets by status" },
-  { "key": "support.history.filter.ALL", "text": "All" },
-  { "key": "support.history.filter.OPEN", "text": "Open" },
-  { "key": "support.history.filter.WAITING_CUSTOMER", "text": "Waiting for you" },
-  { "key": "support.history.filter.CLOSED", "text": "Closed" },
-  { "key": "support.history.count", "text": "Showing {shown} of {total} tickets" },
-  { "key": "support.history.none", "text": "No tickets with this status." },
-  { "key": "support.history.created", "text": "Raised on" },
-  { "key": "cart.summary.discount", "text": "Offer: {name}" },
-  { "key": "cart.summary.discountAuto", "text": "Automatic offer" },
-  { "key": "cart.summary.saved", "text": "You save {amount} with an automatic offer." },
-  { "key": "cart.summary.payable", "text": "Estimated total payable" },
-  { "key": "cart.summary.gst", "text": "Includes GST of {tax}" },
-  { "key": "cart.summary.offersLater", "text": "Offer codes and loyalty points can be added at checkout." },
-  { "key": "checkout.progress.label", "text": "Checkout progress" },
-  { "key": "checkout.progress.bag", "text": "Bag" },
-  { "key": "checkout.progress.delivery", "text": "Delivery" },
-  { "key": "checkout.progress.payment", "text": "Payment" },
-  { "key": "checkout.progress.confirmation", "text": "Confirmation" },
-  { "key": "checkout.progress.done", "text": "completed" },
-  { "key": "checkout.progress.current", "text": "current step" },
-  { "key": "checkout.step.continue", "text": "Continue to payment" },
-  { "key": "checkout.step.back", "text": "Back to delivery details" },
-  { "key": "checkout.summary.giftHeading", "text": "Gifting" },
-  { "key": "checkout.summary.giftWrap", "text": "Gift wrapping included" },
-  { "key": "checkout.summary.giftMessage", "text": "Gift message: “{message}”" },
-  { "key": "checkout.summary.giftMessageNone", "text": "No gift message" },
-  { "key": "checkout.summary.giftHide", "text": "Prices hidden on the package" },
-  { "key": "checkout.summary.payable", "text": "Total payable" },
-  { "key": "checkout.review.heading", "text": "Review your order" },
-  { "key": "checkout.review.intro", "text": "Check these details, then pay. You can change anything before you pay." },
-  { "key": "checkout.review.address", "text": "Delivering to" },
-  { "key": "checkout.review.billing", "text": "Billing address" },
-  { "key": "checkout.review.billingSame", "text": "Same as the delivery address" },
-  { "key": "checkout.review.method", "text": "Paying by" },
-  { "key": "checkout.review.gift", "text": "Gifting" },
-  { "key": "checkout.review.giftNone", "text": "No gift wrapping" },
-  { "key": "checkout.review.change", "text": "Change" },
-  { "key": "checkout.review.changeAria", "text": "Change {what}" },
-  { "key": "checkout.review.items", "text": "Items" },
-  { "key": "checkout.review.itemCount", "text": "{n} items" },
-  { "key": "checkout.mock.notice", "text": "This is a demonstration payment screen. Use fictional details only. Nothing you type here is sent or saved." },
-  { "key": "checkout.mock.fill", "text": "Fill demo details" },
-  { "key": "checkout.mock.upi.id", "text": "UPI ID" },
-  { "key": "checkout.mock.upi.help", "text": "A fictional ID such as demo.shopper@upi. In a real store you would approve the request in your UPI app." },
-  { "key": "checkout.mock.card.number", "text": "Card number" },
-  { "key": "checkout.mock.card.number.help", "text": "A fictional test number, for example 4111 1111 1111 1111." },
-  { "key": "checkout.mock.card.name", "text": "Name on card" },
-  { "key": "checkout.mock.card.expiry", "text": "Expiry (MM/YY)" },
-  { "key": "checkout.mock.card.cvv", "text": "CVV" },
-  { "key": "checkout.mock.bank.label", "text": "Choose your bank" },
-  { "key": "checkout.mock.bank.choose", "text": "Choose a bank" },
-  { "key": "checkout.mock.bank.help", "text": "These banks are fictional. In a real store you would be sent to your bank to sign in." },
-  { "key": "checkout.mock.err.required", "text": "Enter this detail to continue." },
-  { "key": "checkout.mock.err.upiId.format", "text": "Enter a UPI ID such as name@bank." },
-  { "key": "checkout.mock.err.cardNumber.format", "text": "Enter all 16 digits of the card number." },
-  { "key": "checkout.mock.err.expiry.format", "text": "Enter a month and year that have not passed, such as 12/35." },
-  { "key": "checkout.mock.err.cvv.format", "text": "Enter the 3-digit CVV." },
-  { "key": "checkout.mock.err.bank.required", "text": "Choose a bank to continue." },
-  { "key": "checkout.demo.heading", "text": "Demo controls" },
-  { "key": "checkout.demo.note", "text": "For this demonstration only; a real store would not show this. It decides whether the simulated payment succeeds or fails." },
-  { "key": "confirm.title", "text": "Order confirmation" },
-  { "key": "confirm.crumb", "text": "Order confirmation" },
-  { "key": "confirm.heading", "text": "Order {number} is confirmed" },
-  { "key": "confirm.eta", "text": "Expected delivery by {date}" },
-  { "key": "confirm.items", "text": "Your items" },
-  { "key": "confirm.address", "text": "Delivering to" },
-  { "key": "confirm.payment", "text": "Payment" },
-  { "key": "confirm.payment.paid", "text": "{method} · Paid {amount}" },
-  { "key": "confirm.payment.none", "text": "Nothing was left to pay on this order." },
-  { "key": "confirm.gift.heading", "text": "Gifting" },
-  { "key": "confirm.gift.none", "text": "No gift wrapping was chosen." },
-  { "key": "confirm.continue", "text": "Continue shopping" },
-  { "key": "confirm.track", "text": "Track this order" },
-  { "key": "confirm.next", "text": "What happens next" },
-  { "key": "confirm.next.body", "text": "We will pack your order and keep you updated. You can follow every step on the tracking page." },
-  { "key": "after.summary.totalPaid", "text": "Total paid" },
-  { "key": "after.summary.totalOrder", "text": "Order total" }
+  {
+    "key": "after.help.intro.member",
+    "text": "Chat with the assistant, raise a ticket or read the answers to common questions."
+  },
+  {
+    "key": "acct.order.meta",
+    "text": "Placed {date} · {items} · {total}"
+  },
+  {
+    "key": "acct.order.view",
+    "text": "View order"
+  },
+  {
+    "key": "after.track.all",
+    "text": "All orders ({n})"
+  },
+  {
+    "key": "acct.orders.filter.label",
+    "text": "Search and filter your orders"
+  },
+  {
+    "key": "acct.orders.filter.search",
+    "text": "Search orders"
+  },
+  {
+    "key": "acct.orders.filter.search.hint",
+    "text": "Order number or product name"
+  },
+  {
+    "key": "acct.orders.filter.status",
+    "text": "Status"
+  },
+  {
+    "key": "acct.orders.filter.from",
+    "text": "Placed from"
+  },
+  {
+    "key": "acct.orders.filter.to",
+    "text": "Placed until"
+  },
+  {
+    "key": "acct.orders.filter.apply",
+    "text": "Apply filters"
+  },
+  {
+    "key": "acct.orders.filter.clear",
+    "text": "Clear filters"
+  },
+  {
+    "key": "acct.orders.status.all",
+    "text": "All orders"
+  },
+  {
+    "key": "acct.orders.status.active",
+    "text": "In progress"
+  },
+  {
+    "key": "acct.orders.status.delivered",
+    "text": "Delivered"
+  },
+  {
+    "key": "acct.orders.status.cancelled",
+    "text": "Cancelled"
+  },
+  {
+    "key": "acct.orders.count",
+    "text": "Showing {shown} of {total} matching orders ({all} in all)"
+  },
+  {
+    "key": "acct.orders.none",
+    "text": "No orders match these filters."
+  },
+  {
+    "key": "acct.orders.pages",
+    "text": "Order pages"
+  },
+  {
+    "key": "acct.orders.prev",
+    "text": "← Newer orders"
+  },
+  {
+    "key": "acct.orders.next",
+    "text": "Older orders →"
+  },
+  {
+    "key": "acct.orders.page",
+    "text": "Page {page} of {pages}"
+  },
+  {
+    "key": "after.line.price",
+    "text": "Item price"
+  },
+  {
+    "key": "after.line.paid",
+    "text": "You paid"
+  },
+  {
+    "key": "after.line.deduct.offer",
+    "text": "Offer discount"
+  },
+  {
+    "key": "after.line.deduct.points",
+    "text": "Points used"
+  },
+  {
+    "key": "after.line.deduct.coupon",
+    "text": "Gift coupon"
+  },
+  {
+    "key": "after.line.returnExpired",
+    "text": "Return window closed: ask support"
+  },
+  {
+    "key": "returns.group.delivered",
+    "text": "Delivered {date}"
+  },
+  {
+    "key": "returns.bucket.eligible",
+    "text": "Can be returned or exchanged now"
+  },
+  {
+    "key": "returns.bucket.requested",
+    "text": "Existing requests"
+  },
+  {
+    "key": "returns.bucket.expired",
+    "text": "Not eligible: return window closed or item cancelled"
+  },
+  {
+    "key": "returns.bucket.expired.summary",
+    "text": "Not eligible ({n}): window closed or cancelled"
+  },
+  {
+    "key": "returns.filter.label",
+    "text": "Filter returns and exchanges"
+  },
+  {
+    "key": "returns.filter.show",
+    "text": "Show"
+  },
+  {
+    "key": "returns.filter.show.all",
+    "text": "All items"
+  },
+  {
+    "key": "returns.filter.show.eligible",
+    "text": "Eligible now"
+  },
+  {
+    "key": "returns.filter.show.requested",
+    "text": "With a request"
+  },
+  {
+    "key": "returns.filter.show.expired",
+    "text": "Not eligible"
+  },
+  {
+    "key": "returns.filter.refund",
+    "text": "Refund status"
+  },
+  {
+    "key": "returns.filter.refund.all",
+    "text": "Any refund status"
+  },
+  {
+    "key": "returns.filter.refund.none",
+    "text": "No refund yet"
+  },
+  {
+    "key": "returns.filter.refund.pending",
+    "text": "Refund in progress"
+  },
+  {
+    "key": "returns.filter.refund.completed",
+    "text": "Refunded"
+  },
+  {
+    "key": "returns.filter.refund.declined",
+    "text": "Refund declined"
+  },
+  {
+    "key": "returns.filter.apply",
+    "text": "Apply filters"
+  },
+  {
+    "key": "returns.filter.clear",
+    "text": "Clear filters"
+  },
+  {
+    "key": "returns.filter.count",
+    "text": "Showing {shown} of {total} items"
+  },
+  {
+    "key": "returns.filter.none",
+    "text": "No items match these filters."
+  },
+  {
+    "key": "membership.filter.from",
+    "text": "From"
+  },
+  {
+    "key": "membership.filter.to",
+    "text": "To"
+  },
+  {
+    "key": "membership.filter.type",
+    "text": "Type"
+  },
+  {
+    "key": "membership.filter.type.all",
+    "text": "All activity"
+  },
+  {
+    "key": "membership.filter.apply",
+    "text": "Apply filters"
+  },
+  {
+    "key": "membership.filter.clear",
+    "text": "Clear filters"
+  },
+  {
+    "key": "membership.filter.none",
+    "text": "No points activity matches these filters."
+  },
+  {
+    "key": "acct.profile.correction.title",
+    "text": "Need to correct your email or date of birth?"
+  },
+  {
+    "key": "acct.profile.correction.body",
+    "text": "These two are checked against your identity, so you cannot change them here. Raise a support ticket, tell us which one is wrong and what it should be, and we will verify it with you before changing it."
+  },
+  {
+    "key": "acct.profile.correction.cta",
+    "text": "Raise a support ticket"
+  },
+  {
+    "key": "acct.addresses.label.Home",
+    "text": "Home"
+  },
+  {
+    "key": "acct.addresses.label.Office",
+    "text": "Office"
+  },
+  {
+    "key": "acct.addresses.label.Other",
+    "text": "Other"
+  },
+  {
+    "key": "acct.addresses.label",
+    "text": "Address label"
+  },
+  {
+    "key": "acct.measurements.unit.label",
+    "text": "Show measurements in"
+  },
+  {
+    "key": "acct.measurements.unit.name.in",
+    "text": "Inches"
+  },
+  {
+    "key": "acct.measurements.unit.name.cm",
+    "text": "Centimetres"
+  },
+  {
+    "key": "acct.measurements.unit.in",
+    "text": "(in)"
+  },
+  {
+    "key": "acct.measurements.unit.cm",
+    "text": "(cm)"
+  },
+  {
+    "key": "acct.measurements.unit.cm.note",
+    "text": "Saved to the nearest quarter inch, as tailors work."
+  },
+  {
+    "key": "acct.measurements.unit.saved",
+    "text": "Saved as {inches} in"
+  },
+  {
+    "key": "acct.measurements.range.cm",
+    "text": "{min}–{max} cm"
+  },
+  {
+    "key": "acct.measurements.summary.cm",
+    "text": "Bust {bust} cm · Waist {waist} cm · Shoulder {shoulder} cm"
+  },
+  {
+    "key": "acct.measurements.guide.title",
+    "text": "How to measure"
+  },
+  {
+    "key": "acct.measurements.guide.intro",
+    "text": "Wear a fitted top, stand straight and keep the tape snug but not tight. The numbers on the picture match the numbered fields."
+  },
+  {
+    "key": "acct.measurements.guide.alt",
+    "text": "Front view of a blouse with ten numbered lines showing where each measurement is taken."
+  },
+  {
+    "key": "acct.measurements.guide.tip",
+    "text": "Ask someone to help for the back and shoulder. Measure twice. If you are between sizes, use the larger number."
+  },
+  {
+    "key": "acct.measurements.guide.bust",
+    "text": "Around the fullest part of the chest, tape level at the back."
+  },
+  {
+    "key": "acct.measurements.guide.underbust",
+    "text": "Around the ribcage just below the bust."
+  },
+  {
+    "key": "acct.measurements.guide.waist",
+    "text": "Around the narrowest part of the waist."
+  },
+  {
+    "key": "acct.measurements.guide.shoulder",
+    "text": "Across the back from one shoulder tip to the other."
+  },
+  {
+    "key": "acct.measurements.guide.armhole",
+    "text": "Around the arm where the sleeve will join, from the top of the shoulder under the arm and back up."
+  },
+  {
+    "key": "acct.measurements.guide.sleeveLength",
+    "text": "From the shoulder tip down the arm to where you want the sleeve to end."
+  },
+  {
+    "key": "acct.measurements.guide.upperArm",
+    "text": "Around the fullest part of the upper arm."
+  },
+  {
+    "key": "acct.measurements.guide.frontNeckDepth",
+    "text": "From the base of the neck at the shoulder down to where the front neckline should dip."
+  },
+  {
+    "key": "acct.measurements.guide.backNeckDepth",
+    "text": "From the base of the neck at the back down to where the back neckline should dip (dashed line)."
+  },
+  {
+    "key": "acct.measurements.guide.blouseLength",
+    "text": "From the top of the shoulder beside the neck down to where you want the hem."
+  },
+  {
+    "key": "acct.security.danger",
+    "text": "Danger zone"
+  },
+  {
+    "key": "support.tickets.all",
+    "text": "View all tickets"
+  },
+  {
+    "key": "support.history.crumb",
+    "text": "Ticket history"
+  },
+  {
+    "key": "support.history.title",
+    "text": "Ticket history"
+  },
+  {
+    "key": "support.history.intro",
+    "text": "Every ticket you have raised with HandloomHaat, newest first."
+  },
+  {
+    "key": "support.history.back",
+    "text": "← Back to support"
+  },
+  {
+    "key": "support.history.filter",
+    "text": "Filter tickets by status"
+  },
+  {
+    "key": "support.history.filter.ALL",
+    "text": "All"
+  },
+  {
+    "key": "support.history.filter.OPEN",
+    "text": "Open"
+  },
+  {
+    "key": "support.history.filter.WAITING_CUSTOMER",
+    "text": "Waiting for you"
+  },
+  {
+    "key": "support.history.filter.CLOSED",
+    "text": "Closed"
+  },
+  {
+    "key": "support.history.count",
+    "text": "Showing {shown} of {total} tickets"
+  },
+  {
+    "key": "support.history.none",
+    "text": "No tickets with this status."
+  },
+  {
+    "key": "support.history.created",
+    "text": "Raised on"
+  },
+  {
+    "key": "cart.summary.discount",
+    "text": "Offer: {name}"
+  },
+  {
+    "key": "cart.summary.discountAuto",
+    "text": "Automatic offer"
+  },
+  {
+    "key": "cart.summary.saved",
+    "text": "You save {amount} with an automatic offer."
+  },
+  {
+    "key": "cart.summary.payable",
+    "text": "Estimated total payable"
+  },
+  {
+    "key": "cart.summary.gst",
+    "text": "Includes GST of {tax}"
+  },
+  {
+    "key": "cart.summary.offersLater",
+    "text": "Offer codes and loyalty points can be added at checkout."
+  },
+  {
+    "key": "checkout.progress.label",
+    "text": "Checkout progress"
+  },
+  {
+    "key": "checkout.progress.bag",
+    "text": "Bag"
+  },
+  {
+    "key": "checkout.progress.delivery",
+    "text": "Delivery"
+  },
+  {
+    "key": "checkout.progress.payment",
+    "text": "Payment"
+  },
+  {
+    "key": "checkout.progress.confirmation",
+    "text": "Confirmation"
+  },
+  {
+    "key": "checkout.progress.done",
+    "text": "completed"
+  },
+  {
+    "key": "checkout.progress.current",
+    "text": "current step"
+  },
+  {
+    "key": "checkout.step.continue",
+    "text": "Continue to payment"
+  },
+  {
+    "key": "checkout.step.back",
+    "text": "Back to delivery details"
+  },
+  {
+    "key": "checkout.summary.giftHeading",
+    "text": "Gifting"
+  },
+  {
+    "key": "checkout.summary.giftWrap",
+    "text": "Gift wrapping included"
+  },
+  {
+    "key": "checkout.summary.giftMessage",
+    "text": "Gift message: “{message}”"
+  },
+  {
+    "key": "checkout.summary.giftMessageNone",
+    "text": "No gift message"
+  },
+  {
+    "key": "checkout.summary.giftHide",
+    "text": "Prices hidden on the package"
+  },
+  {
+    "key": "checkout.summary.payable",
+    "text": "Total payable"
+  },
+  {
+    "key": "checkout.review.heading",
+    "text": "Review your order"
+  },
+  {
+    "key": "checkout.review.intro",
+    "text": "Check these details, then pay. You can change anything before you pay."
+  },
+  {
+    "key": "checkout.review.address",
+    "text": "Delivering to"
+  },
+  {
+    "key": "checkout.review.billing",
+    "text": "Billing address"
+  },
+  {
+    "key": "checkout.review.billingSame",
+    "text": "Same as the delivery address"
+  },
+  {
+    "key": "checkout.review.method",
+    "text": "Paying by"
+  },
+  {
+    "key": "checkout.review.gift",
+    "text": "Gifting"
+  },
+  {
+    "key": "checkout.review.giftNone",
+    "text": "No gift wrapping"
+  },
+  {
+    "key": "checkout.review.change",
+    "text": "Change"
+  },
+  {
+    "key": "checkout.review.changeAria",
+    "text": "Change {what}"
+  },
+  {
+    "key": "checkout.review.items",
+    "text": "Items"
+  },
+  {
+    "key": "checkout.review.itemCount",
+    "text": "{n} items"
+  },
+  {
+    "key": "checkout.mock.notice",
+    "text": "This is a demonstration payment screen. Use fictional details only. Nothing you type here is sent or saved."
+  },
+  {
+    "key": "checkout.mock.fill",
+    "text": "Fill demo details"
+  },
+  {
+    "key": "checkout.mock.upi.id",
+    "text": "UPI ID"
+  },
+  {
+    "key": "checkout.mock.upi.help",
+    "text": "A fictional ID such as demo.shopper@upi. In a real store you would approve the request in your UPI app."
+  },
+  {
+    "key": "checkout.mock.card.number",
+    "text": "Card number"
+  },
+  {
+    "key": "checkout.mock.card.number.help",
+    "text": "A fictional test number, for example 4111 1111 1111 1111."
+  },
+  {
+    "key": "checkout.mock.card.name",
+    "text": "Name on card"
+  },
+  {
+    "key": "checkout.mock.card.expiry",
+    "text": "Expiry (MM/YY)"
+  },
+  {
+    "key": "checkout.mock.card.cvv",
+    "text": "CVV"
+  },
+  {
+    "key": "checkout.mock.bank.label",
+    "text": "Choose your bank"
+  },
+  {
+    "key": "checkout.mock.bank.choose",
+    "text": "Choose a bank"
+  },
+  {
+    "key": "checkout.mock.bank.help",
+    "text": "These banks are fictional. In a real store you would be sent to your bank to sign in."
+  },
+  {
+    "key": "checkout.mock.err.required",
+    "text": "Enter this detail to continue."
+  },
+  {
+    "key": "checkout.mock.err.upiId.format",
+    "text": "Enter a UPI ID such as name@bank."
+  },
+  {
+    "key": "checkout.mock.err.cardNumber.format",
+    "text": "Enter all 16 digits of the card number."
+  },
+  {
+    "key": "checkout.mock.err.expiry.format",
+    "text": "Enter a month and year that have not passed, such as 12/35."
+  },
+  {
+    "key": "checkout.mock.err.cvv.format",
+    "text": "Enter the 3-digit CVV."
+  },
+  {
+    "key": "checkout.mock.err.bank.required",
+    "text": "Choose a bank to continue."
+  },
+  {
+    "key": "checkout.demo.heading",
+    "text": "Demo controls"
+  },
+  {
+    "key": "checkout.demo.note",
+    "text": "For this demonstration only; a real store would not show this. It decides whether the simulated payment succeeds or fails."
+  },
+  {
+    "key": "confirm.title",
+    "text": "Order confirmation"
+  },
+  {
+    "key": "confirm.crumb",
+    "text": "Order confirmation"
+  },
+  {
+    "key": "confirm.heading",
+    "text": "Order {number} is confirmed"
+  },
+  {
+    "key": "confirm.eta",
+    "text": "Expected delivery by {date}"
+  },
+  {
+    "key": "confirm.items",
+    "text": "Your items"
+  },
+  {
+    "key": "confirm.address",
+    "text": "Delivering to"
+  },
+  {
+    "key": "confirm.payment",
+    "text": "Payment"
+  },
+  {
+    "key": "confirm.payment.paid",
+    "text": "{method} · Paid {amount}"
+  },
+  {
+    "key": "confirm.payment.none",
+    "text": "Nothing was left to pay on this order."
+  },
+  {
+    "key": "confirm.gift.heading",
+    "text": "Gifting"
+  },
+  {
+    "key": "confirm.gift.none",
+    "text": "No gift wrapping was chosen."
+  },
+  {
+    "key": "confirm.continue",
+    "text": "Continue shopping"
+  },
+  {
+    "key": "confirm.track",
+    "text": "Track this order"
+  },
+  {
+    "key": "confirm.next",
+    "text": "What happens next"
+  },
+  {
+    "key": "confirm.next.body",
+    "text": "We will pack your order and keep you updated. You can follow every step on the tracking page."
+  },
+  {
+    "key": "after.summary.totalPaid",
+    "text": "Total paid"
+  },
+  {
+    "key": "after.summary.totalOrder",
+    "text": "Order total"
+  },
+  {
+    "key": "directory.states.note",
+    "text": "Our weavers live in {artisans} states. Pieces are on sale from {shop} of them; {names} will follow."
+  },
+  {
+    "key": "regions.note",
+    "text": "These are the {shop} states with pieces on sale. Our weavers also live in {names}, where pieces are not on sale yet."
+  },
+  {
+    "key": "weaver.alternatives.heading",
+    "text": "While {name} has no pieces on sale, you may like these"
+  },
+  {
+    "key": "weaver.alternatives.all",
+    "text": "Browse all handlooms"
+  },
+  {
+    "key": "directory.placeholder.label",
+    "text": "Portrait coming soon"
+  },
+  {
+    "key": "lookbook.empty.body.shop",
+    "text": "Our stylists are putting the next looks together. Meanwhile, browse the handlooms."
+  },
+  {
+    "key": "lookbook.empty.shop",
+    "text": "Browse the handlooms",
+    "href": "/products"
+  },
+  {
+    "key": "privacy.ai.heading",
+    "text": "AI features and your data"
+  },
+  {
+    "key": "privacy.ai.body",
+    "text": "AI features are optional. They need you to sign in and agree, and you can change your choice any time in My Account, Preferences. They are the support assistant, the personal stylist, image search, colour previews and virtual try-on. What you send to them (your messages, a picture, or a colour you picked) is passed to Google’s Gemini service so it can reply. Signed-in customers share 20 AI messages a day between support chat, the stylist, image search and colour previews; virtual try-on has its own limit of 5 previews a day. The short weave stories and review summaries on product pages are labelled as AI-generated and are shown to everyone."
+  },
+  {
+    "key": "privacy.photos.heading",
+    "text": "Photos and pictures"
+  },
+  {
+    "key": "privacy.photos.body",
+    "text": "A photo you use for virtual try-on, image search or styling is used only to answer that request. HandloomHaat does not save the photo or the previews made from it, and we ask Google not to store it. Google may keep abuse-monitoring logs for a limited time. Virtual try-on is for adults aged 18 or over and needs separate consent. Please use your own photo and avoid photos of other people. Copies you download or share are under your control."
+  },
+  {
+    "key": "privacy.providers.heading",
+    "text": "Who else handles your data"
+  },
+  {
+    "key": "privacy.providers.body",
+    "text": "Google (Gemini) processes AI requests. Our database and picture storage run on Supabase, and the website is hosted on Vercel. Payment and delivery here are simulated, so no real payment details are collected. None of our cookies is used for advertising."
+  },
+  {
+    "key": "privacy.retention.heading",
+    "text": "How long we keep things"
+  },
+  {
+    "key": "privacy.retention.body",
+    "text": "Support chats and stylist conversations are not saved, unless you raise a support ticket, in which case the chat is saved with it. For the daily limit we keep a count of AI requests, not what you wrote. Photos and previews are never saved. When an account is closed, its data is deleted after 8 years. Visit records hold only a random number from the visitor cookie."
+  },
+  {
+    "key": "privacy.links.heading",
+    "text": "Related pages"
+  },
+  {
+    "key": "privacy.links.terms",
+    "text": "Terms and Conditions: AI limits, try-on rules and returns",
+    "href": "/terms"
+  },
+  {
+    "key": "privacy.links.support",
+    "text": "Customer support: ask a question about your data",
+    "href": "/help"
+  },
+  {
+    "key": "help.legal.privacy",
+    "text": "Privacy notice",
+    "href": "/privacy"
+  },
+  {
+    "key": "help.legal.terms",
+    "text": "Terms and Conditions",
+    "href": "/terms"
+  },
+  {
+    "key": "help.legal.lead",
+    "text": "Before you use the AI features, you can read how your data is handled and the daily limits:"
+  }
 ]

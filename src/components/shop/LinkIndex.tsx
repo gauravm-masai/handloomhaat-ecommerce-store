@@ -16,16 +16,28 @@ export async function LinkIndex({ titleKey, groups }: { titleKey: string; groups
       <div className="flex flex-col gap-8">
         {groups.map((group) => (
           <section key={group.heading} className="flex flex-col gap-3">
-            {group.heading ? <h2 className="type-section text-peacock">{group.heading}</h2> : null}
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {group.heading ? (
+              <h2 className="type-section text-peacock">
+                {group.headingHref ? (
+                  <Link href={group.headingHref} className="text-peacock hover:underline">
+                    {group.heading}
+                    {group.headingCount !== undefined ? <span className="type-body ml-2 font-normal">({group.headingCount})</span> : null}
+                  </Link>
+                ) : (
+                  group.heading
+                )}
+              </h2>
+            ) : null}
+            {group.links.length > 0 ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {group.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="type-body flex min-h-16 items-center rounded-panel border border-field-border bg-ivory px-4 py-3 font-semibold text-peacock no-underline hover:bg-sage">
                     {l.label}
+                    {l.count !== undefined ? <span className="ml-2 font-normal">({l.count})</span> : null}
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ul> : null}
           </section>
         ))}
       </div>

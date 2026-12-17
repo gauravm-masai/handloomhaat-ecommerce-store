@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { cn } from "@/lib/cn";
 import type { ProductCard as Card } from "@/modules/storefront/catalogue";
 import type { WeaverProfile } from "@/modules/storefront/weaver";
-import { MakerCard } from "./DirectorySections";
+import { MakerCard, MakerPlaceholder } from "./DirectorySections";
 import { ViewerButton } from "./PortfolioViewer";
 
 /** The hero: the weaver's first picture (about 53%) beside their name, place, story and techniques. */
@@ -15,7 +15,7 @@ export function WeaverHero({
   copy,
 }: {
   weaver: WeaverProfile;
-  copy: { label: string; skills: string; shop: string; portfolio: string };
+  copy: { label: string; skills: string; shop: string; portfolio: string; noPicture: string };
 }) {
   return (
     <div className="bg-sage" data-surface="sage">
@@ -24,8 +24,12 @@ export function WeaverHero({
           <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[28rem]">
             <Image src={weaver.hero.url} srcSet={weaver.hero.srcSet} alt={weaver.hero.alt} fill priority sizes="(min-width: 1024px) 53vw, 100vw" className="object-cover object-[50%_40%]" />
           </div>
-        ) : null}
-        <div className={cn("flex flex-col justify-center gap-3 px-4 py-8 sm:px-8 lg:px-12 lg:py-12", !weaver.hero && "lg:col-span-2")}>
+        ) : (
+          <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[28rem]">
+            <MakerPlaceholder name={weaver.name} caption={copy.noPicture} large />
+          </div>
+        )}
+        <div className="flex flex-col justify-center gap-3 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
           <p className="type-label font-semibold uppercase tracking-widest text-madder">
             {copy.label} / {weaver.state}
           </p>
@@ -58,7 +62,7 @@ export function WeaverHero({
   );
 }
 
-type PiecesCopy = { label: string; heading: string; count: string; none: string; from: string; view: string };
+type PiecesCopy = { label: string; heading: string; count: string; none: string; from: string; view: string; alternativesHeading: string; browseAll: string };
 
 /** Their published pieces. One or two get roomy cards; more get the shop's grid. */
 export function WeaverPieces({ weaver, copy }: { weaver: WeaverProfile; copy: PiecesCopy }) {
@@ -75,9 +79,28 @@ export function WeaverPieces({ weaver, copy }: { weaver: WeaverProfile; copy: Pi
         {n > 0 ? <p className="type-label text-muted">{copy.count}</p> : null}
       </div>
       {n === 0 ? (
-        <p className="type-body measure rounded-panel bg-sage p-6" role="status">
-          {copy.none}
-        </p>
+        <>
+          <p className="type-body measure rounded-panel bg-sage p-6" role="status">
+            {copy.none}
+          </p>
+          {weaver.alternatives.length > 0 ? (
+            <section aria-labelledby="weaver-alternatives" className="mt-8">
+              <h3 id="weaver-alternatives" className="type-section text-peacock">
+                {copy.alternativesHeading}
+              </h3>
+              <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+                {weaver.alternatives.map((card) => (
+                  <li key={card.id}>
+                    <ProductCard product={card} fromLabel={copy.from} />
+                  </li>
+                ))}
+              </ul>
+              <Link href="/products" className="type-body mt-4 inline-flex min-h-11 items-center font-semibold text-peacock underline underline-offset-4">
+                {copy.browseAll}
+              </Link>
+            </section>
+          ) : null}
+        </>
       ) : n <= 2 ? (
         <ul className={cn("grid gap-7", n === 2 && "md:grid-cols-2", n === 1 && "max-w-3xl")}>
           {weaver.products.map((card) => (

@@ -53,6 +53,19 @@ export function DirectoryIntro({
   );
 }
 
+const initialsOf = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+
+/** The same branded stand-in for every maker without a photograph: their initials on the sage ground, with a quiet caption. */
+export function MakerPlaceholder({ name, caption, large = false }: { name: string; caption: string; large?: boolean }) {
+  return (
+    <div role="img" aria-label={`${name}. ${caption}`} className="absolute inset-0 flex flex-col items-center justify-center gap-1 border border-field-border bg-sage text-center">
+      <span aria-hidden className={cn("font-serif text-peacock", large ? "text-7xl" : "text-4xl")}>{initialsOf(name)}</span>
+      <span aria-hidden className="type-label text-muted">{caption}</span>
+    </div>
+  );
+}
+
 /** One link per maker: a picture, where they are, who they are, what they weave and how many pieces. */
 export function MakerCard({ maker, list, pieces, noPicture, level = 2 }: { maker: DirectoryEntry; list: boolean; pieces: string; noPicture: string; level?: 2 | 3 }) {
   const Heading = level === 3 ? "h3" : "h2";
@@ -74,7 +87,7 @@ export function MakerCard({ maker, list, pieces, noPicture, level = 2 }: { maker
             className="object-cover"
           />
         ) : (
-          <span className="type-label absolute inset-0 flex items-center justify-center p-3 text-center text-muted">{noPicture}</span>
+          <MakerPlaceholder name={maker.name} caption={noPicture} />
         )}
       </div>
       <div className={cn("flex flex-col gap-1", !list && "mt-3")}>

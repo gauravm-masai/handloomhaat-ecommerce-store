@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { pluralise } from "@/lib/plural";
 import { getStrings } from "@/modules/content/strings";
 import { getRegions } from "@/modules/editorial/queries";
+import { getDirectoryEntries } from "@/modules/storefront/directory";
 
 // Read on every request: a product or state change shows on the next load.
 export const dynamic = "force-dynamic";
@@ -16,13 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RegionsPage() {
-  const [s, regions] = await Promise.all([getStrings(), getRegions()]);
+  const [s, regions, makers] = await Promise.all([getStrings(), getRegions(), getDirectoryEntries()]);
+  // Makers' states with no piece on sale are not regions to shop, but they are why Our Weavers counts more states.
+  const shown = new Set(regions.map((r) => r.name));
+  const quiet = [...new Set(makers.map((m) => m.state))].filter((st) => !shown.has(st)).sort();
   return (
     <Container className="pb-16">
       <Breadcrumb label={s.text("listing.crumb.label")} items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("regions.crumb") }]} />
       <Eyebrow>{s.text("regions.label")}</Eyebrow>
       <h1 className="type-page-title mt-2 text-peacock">{s.text("regions.title")}</h1>
       <p className="type-body measure mt-3">{s.text("regions.lead")}</p>
+      {quiet.length > 0 ? <p className="type-label measure mt-2 text-muted">{s.text("regions.note", { shop: regions.length, names: quiet.join(", ") })}</p> : null}
       {regions.length > 0 ? (
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {regions.map((r) => (

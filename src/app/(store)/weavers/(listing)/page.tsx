@@ -60,6 +60,11 @@ async function Directory({ query, s }: { query: DirectoryQuery; s: Strings }) {
       />
       <Container className="pb-16">
         <Breadcrumb label={s.text("listing.crumb.label")} items={crumbs} />
+        {directory.quietStates.length > 0 ? (
+          <p className="type-label mb-4 text-muted">
+            {s.text("directory.states.note", { artisans: totals.states, shop: directory.shopStates, names: directory.quietStates.join(", ") })}
+          </p>
+        ) : null}
         <DirectoryControls
           copy={{
             search: s.text("directory.search.label"),
@@ -91,7 +96,7 @@ async function Directory({ query, s }: { query: DirectoryQuery; s: Strings }) {
             list={query.view === "list"}
             label={s.text("directory.results")}
             pieces={(n) => plural(s, "directory.pieces", n)}
-            noPicture={s.text("directory.nopicture")}
+            noPicture={s.text("directory.placeholder.label")}
           />
         ) : (
           <div className="flex flex-col items-start gap-4 rounded-panel bg-sage p-6 sm:p-8" role="status">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AccountShell } from "@/components/account/AccountShell";
 import { SupportCentre } from "@/components/support/SupportCentre";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
@@ -71,6 +72,17 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
       <ButtonLink href={s.link("after.help.faq.all").href} className="mt-4">
         {s.text("after.help.faq.all")}
       </ButtonLink>
+      <p className="type-body measure mt-8">
+        {s.text("help.legal.lead")}{" "}
+        {[s.link("help.legal.privacy"), s.link("help.legal.terms")].map((l, i) => (
+          <span key={l.href}>
+            {i > 0 ? " · " : ""}
+            <Link href={l.href} className="font-semibold text-peacock underline underline-offset-4">
+              {l.label}
+            </Link>
+          </span>
+        ))}
+      </p>
     </>
   );
 

@@ -52,7 +52,7 @@ export default async function WeaverPage({ params }: { params: Promise<Params> }
       </Container>
       <WeaverHero
         weaver={weaver}
-        copy={{ label: s.text("weaver.hero.label"), skills: s.text("weaver.skills"), shop: s.text("weaver.hero.shop"), portfolio: s.text("weaver.hero.portfolio") }}
+        copy={{ label: s.text("weaver.hero.label"), skills: s.text("weaver.skills"), shop: s.text("weaver.hero.shop"), portfolio: s.text("weaver.hero.portfolio"), noPicture: s.text("directory.placeholder.label") }}
       />
       <WeaverPieces
         weaver={weaver}
@@ -63,6 +63,8 @@ export default async function WeaverPage({ params }: { params: Promise<Params> }
           none: s.text("weaver.products.none", { name: weaver.name }),
           from: s.text("common.from"),
           view: s.text("weaver.pieces.view"),
+          alternativesHeading: s.text("weaver.alternatives.heading", { name: weaver.name.split(" ")[0] }),
+          browseAll: s.text("weaver.alternatives.all"),
         }}
       />
       <WeaverCraft
@@ -88,7 +90,7 @@ export default async function WeaverPage({ params }: { params: Promise<Params> }
       <MoreWeavers
         weaver={weaver}
         pieces={piecesText}
-        noPicture={s.text("directory.nopicture")}
+        noPicture={s.text("directory.placeholder.label")}
         copy={{ heading: s.text("weaver.more.heading"), all: s.link("weaver.more.all") }}
       />
     </PortfolioViewer>

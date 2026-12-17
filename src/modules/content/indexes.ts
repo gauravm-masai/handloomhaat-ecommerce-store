@@ -14,15 +14,22 @@ export async function categoryGroups(without: string[] = []): Promise<NavColumn[
     orderBy: [{ position: "asc" }, { name: "asc" }],
     select: { id: true, parentId: true, slug: true, name: true, _count: { select: { products: { where: publicProducts } } } },
   });
-  const used = (id: string) => (rows.find((r) => r.id === id)?._count.products ?? 0) > 0;
+  const own = (id: string) => rows.find((r) => r.id === id)?._count.products ?? 0;
   return rows
     .filter((top) => !top.parentId && !without.includes(top.slug))
     .map((top) => {
-      const children = rows.filter((c) => c.parentId === top.id && used(c.id));
-      const links = children.length ? children : used(top.id) ? [top] : [];
-      return { heading: top.name, links: links.map((c) => ({ label: c.name, href: categoryHref(c.slug) })) };
+      const kids = rows.filter((c) => c.parentId === top.id && own(c.id) > 0);
+      const total = own(top.id) + kids.reduce((sum, c) => sum + own(c.id), 0);
+      const children = kids.filter((c) => c.name.toLowerCase() !== top.name.toLowerCase());
+      // A category with no subcategories is one clickable heading: it never repeats its own name as a tile (Blouses > Blouses).
+      return {
+        heading: top.name,
+        headingHref: categoryHref(top.slug),
+        headingCount: total,
+        links: children.map((c) => ({ label: c.name, href: categoryHref(c.slug), count: own(c.id) })),
+      };
     })
-    .filter((group) => group.links.length > 0);
+    .filter((group) => (group.headingCount ?? 0) > 0);
 }
 
 export async function collectionLinks(): Promise<NavColumn[]> {

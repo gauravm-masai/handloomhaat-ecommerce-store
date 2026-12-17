@@ -163,7 +163,7 @@ async function unitsSold(): Promise<Map<string, number>> {
 
 export type ListingContext = {
   /** What the page is about, when a search, collection, category or a single weave sets it. */
-  subject: { kind: "search" | "collection" | "category" | "weave"; name: string; description: string | null } | null;
+  subject: { kind: "search" | "collection" | "category" | "weave" | "fabric"; name: string; description: string | null } | null;
   /** Parent then child, for the breadcrumb. */
   categoryTrail: { slug: string; name: string }[];
 };
@@ -215,6 +215,9 @@ export async function getListing(query: ListingQuery): Promise<Listing> {
   else if (query.facets.weave.length === 1) {
     const term = await getDb().taxonomyTerm.findFirst({ where: { kind: "WEAVE", name: query.facets.weave[0] }, select: { description: true } });
     subject = { kind: "weave", name: query.facets.weave[0], description: term?.description ?? null };
+  } else if (query.facets.fabric.length === 1) {
+    // A single fabric ("Silk") gets its own heading instead of the generic one.
+    subject = { kind: "fabric", name: `${query.facets.fabric[0]} handlooms`, description: null };
   }
 
   return {

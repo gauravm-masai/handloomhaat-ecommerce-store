@@ -23,10 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const kind = parseStoryKind(await searchParams);
-  const [s, { featured, stories }] = await Promise.all([getStrings(), getStories(kind)]);
+  const [s, { featured, stories, kinds }] = await Promise.all([getStrings(), getStories(kind)]);
   const heritage = s.link("stories.list.heritage");
   const kindLabel = (k: (typeof STORY_KINDS)[number]) => s.text(`stories.kind.${k}`);
-  const filters = [{ key: "all", label: s.text("stories.filter.all"), href: "/stories", on: kind === null }, ...STORY_KINDS.map((k) => ({ key: k, label: kindLabel(k), href: `/stories?kind=${k.toLowerCase()}`, on: kind === k }))];
+  // A type with no published story gets no filter (the one being viewed stays, so it can be left). One type alone needs no filter.
+  const offered = STORY_KINDS.filter((k) => kinds.includes(k) || k === kind);
+  const filters = [{ key: "all", label: s.text("stories.filter.all"), href: "/stories", on: kind === null }, ...offered.map((k) => ({ key: k, label: kindLabel(k), href: `/stories?kind=${k.toLowerCase()}`, on: kind === k }))];
 
   return (
     <>
@@ -48,7 +50,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
             {heritage.label}
           </Link>
         </div>
-        <nav aria-label={s.text("stories.filter.label")} className="mb-6 flex flex-wrap gap-2">
+        {offered.length > 1 || kind ? <nav aria-label={s.text("stories.filter.label")} className="mb-6 flex flex-wrap gap-2">
           {filters.map((f) => (
             <Link
               key={f.key}
@@ -59,7 +61,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
               {f.label}
             </Link>
           ))}
-        </nav>
+        </nav> : null}
         <p aria-live="polite" className="sr-only">
           {pluralise({ one: s.text("stories.count.one"), other: s.text("stories.count.other") }, stories.length)}
         </p>
