@@ -3,6 +3,8 @@ import { registerShopper, removeShoppers } from "../support/shopper";
 
 // Offers blouse stitching.
 const STUDIO = "/products/nimbu-kota-doria-saree/customise";
+// Offers a custom colour.
+const COLOUR = "/products/rimjhim-kota-doria-saree/customise";
 const READY = "/products/haldi-mangalagiri-kurta"; // offers neither stitching nor a custom colour
 
 const MEASURES: Record<string, string> = {
@@ -86,7 +88,7 @@ for (const width of [1440]) {
 test("the bag's Edit dialog previews the price, blocks stitching without measurements and Cancel changes nothing", async ({ page }) => {
   made.push(await registerShopper(page, undefined, STUDIO));
   await page.goto("/products/nimbu-kota-doria-saree");
-  await page.getByRole("button", { name: /^Add to bag/ }).click();
+  await page.getByRole("button", { name: /^Add to bag/ }).first().click();
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await page.goto("/cart");
   await page.getByRole("button", { name: /^Edit choices for/ }).click();
@@ -101,4 +103,32 @@ test("the bag's Edit dialog previews the price, blocks stitching without measure
 
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText(/Blouse stitching:/)).toHaveCount(0);
+});
+
+test("an AI colour preview is asked for on purpose, labelled as AI, and dropped when the colour changes", async ({ page }) => {
+  // A fake answer: no real AI call, and nothing to pay for.
+  const pixel = "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+  await page.route("**/api/colour-preview", (route) =>
+    route.fulfill({ json: { kind: "preview", image: `data:image/jpeg;base64,${pixel}`, left: 19, limit: 20 } }),
+  );
+  made.push(await registerShopper(page, undefined, COLOUR));
+  await expect(page.getByRole("heading", { name: "Choose your shade" })).toBeVisible();
+
+  // Nothing is offered until a colour is chosen.
+  await expect(page.getByRole("button", { name: "Show an AI preview" })).toHaveCount(0);
+  const palette = page.getByRole("group", { name: "Shades from the maker" }).getByRole("button");
+  await palette.first().click();
+
+  // Asking needs the saved AI choice first.
+  await page.getByRole("button", { name: "Show an AI preview" }).click();
+  await expect(page.getByText("Tick the box to allow AI features.")).toBeVisible();
+  await page.getByLabel(/Allow AI features/).check();
+  await page.getByRole("button", { name: "Show an AI preview" }).click();
+  await expect(page.getByText("AI-generated preview in", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("19 of 20 AI messages left today.")).toBeVisible();
+  await expect(page.getByText("may not be accurate").first()).toBeVisible();
+
+  // A different colour drops the picture.
+  await palette.nth(1).click();
+  await expect(page.getByText("AI-generated preview in", { exact: false })).toHaveCount(0);
 });

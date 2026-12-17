@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Translate } from "@/lib/translate";
 import { dominantShade, isShade } from "@/modules/cart/shade";
 import { chip, linkButton } from "./styles";
@@ -19,6 +19,7 @@ export function ColourStep({
   days,
   t,
   onShade,
+  children,
 }: {
   /** The colour the piece comes in. */
   current: string;
@@ -29,6 +30,8 @@ export function ColourStep({
   days: number;
   t: Translate;
   onShade: (shade: string) => void;
+  /** Shown under the colour choices (the optional AI preview). */
+  children?: ReactNode;
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const [found, setFound] = useState("");
@@ -116,6 +119,8 @@ export function ColourStep({
           </button>
         ) : null}
       </div>
+
+      {children}
 
       <p className="type-body rounded-panel bg-sage p-4">{t("colour.note", { fee, percent, days })}</p>
     </section>

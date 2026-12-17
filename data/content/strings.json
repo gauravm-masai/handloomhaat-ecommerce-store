@@ -6407,6 +6407,62 @@
     "text": "Custom colour adds {fee} ({percent}%) and {days} days. Choosing the original colour again removes both."
   },
   {
+    "key": "studio.ai.button",
+    "text": "Show an AI preview"
+  },
+  {
+    "key": "studio.ai.pending",
+    "text": "Creating your preview. This can take up to a minute."
+  },
+  {
+    "key": "studio.ai.note",
+    "text": "An AI render to give an idea of the colour. It may not be accurate, and the real fabric may differ. It is not saved, and it uses one of your {limit} AI messages for the day."
+  },
+  {
+    "key": "studio.ai.consent",
+    "text": "Allow AI features. The catalogue photo and your chosen colour are sent to Google to make the preview. HandloomHaat does not save it. You can change this in My Account, Preferences."
+  },
+  {
+    "key": "studio.ai.left",
+    "text": "{left} of {limit} AI messages left today."
+  },
+  {
+    "key": "studio.ai.caption",
+    "text": "AI-generated preview in {shade}. It may not be accurate, and the real fabric may differ."
+  },
+  {
+    "key": "studio.ai.exists",
+    "text": "This piece already comes in {colour}. Choose that colour on the product page to see its own photographs."
+  },
+  {
+    "key": "studio.ai.error.limit",
+    "text": "You have used all {limit} AI messages for today. They reset at midnight India time."
+  },
+  {
+    "key": "studio.ai.error.unavailable",
+    "text": "AI is not available right now. You can still order this colour."
+  },
+  {
+    "key": "studio.ai.error.aiConsent",
+    "text": "Tick the box to allow AI features."
+  },
+  {
+    "key": "studio.ai.error.aiConsentSave",
+    "text": "That choice could not be saved. Please try again."
+  },
+  {
+    "key": "studio.ai.error.signin",
+    "text": "Please sign in again to continue."
+  },
+  {
+    "key": "studio.ai.error.invalid",
+    "text": "That preview could not be made. Please try again."
+  },
+  {
+    "key": "studio.ai.error.duplicate",
+    "text": "That preview could not be made. Please try again."
+  },
+  {
     "key": "studio.stitch.heading",
     "text": "Blouse stitching"
   },
@@ -6840,7 +6896,7 @@
   },
   {
     "key": "acct.nav.returns",
-    "text": "Returns & refunds"
+    "text": "Returns & exchanges"
   },
   {
     "key": "acct.nav.wishlist",
@@ -7248,7 +7304,7 @@
   },
   {
     "key": "acct.prefs.ai",
-    "text": "Allow personalised AI styling"
+    "text": "Allow AI features: personal styling, support chat, image search and colour previews"
   },
   {
     "key": "acct.prefs.tryOn",
@@ -7260,7 +7316,7 @@
   },
   {
     "key": "acct.prefs.ai.help",
-    "text": "Lets the stylist use your saved choices. Photos are still asked for each time."
+    "text": "One choice covers every AI feature that reads your messages or photos: the stylist, the AI chat on the support page, search by image and AI colour previews. Turn it off and those stop; tickets and asking for a person in chat never need it. Photos are still asked for each time."
   },
   {
     "key": "acct.prefs.tryOn.help",
@@ -7320,7 +7376,7 @@
   },
   {
     "key": "support.chat.aiConsent",
-    "text": "I agree to use the AI assistant. Your messages are sent to Google to get replies and HandloomHaat does not save them unless you create a ticket. You can change this any time in My Account, Preferences. Tickets and FAQs never need it."
+    "text": "I agree to use the AI assistant. Your messages are sent to Google to get replies and HandloomHaat does not save them unless you create a ticket. This is the same choice as “AI features” in My Account, Preferences, and you can change it there any time. Tickets and FAQs never need it."
   },
   {
     "key": "support.chat.aiConsentNeeded",
@@ -7329,5 +7385,105 @@
   {
     "key": "support.chat.aiConsentSave",
     "text": "That choice could not be saved. Please try again."
-  }
+  },
+  { "key": "after.help.intro.member", "text": "Chat with the assistant, raise a ticket or read the answers to common questions." },
+  { "key": "acct.order.meta", "text": "Placed {date} · {items} · {total}" },
+  { "key": "acct.order.view", "text": "View order" },
+  { "key": "after.track.all", "text": "All orders ({n})" },
+  { "key": "acct.orders.filter.label", "text": "Search and filter your orders" },
+  { "key": "acct.orders.filter.search", "text": "Search orders" },
+  { "key": "acct.orders.filter.search.hint", "text": "Order number or product name" },
+  { "key": "acct.orders.filter.status", "text": "Status" },
+  { "key": "acct.orders.filter.from", "text": "Placed from" },
+  { "key": "acct.orders.filter.to", "text": "Placed until" },
+  { "key": "acct.orders.filter.apply", "text": "Apply filters" },
+  { "key": "acct.orders.filter.clear", "text": "Clear filters" },
+  { "key": "acct.orders.status.all", "text": "All orders" },
+  { "key": "acct.orders.status.active", "text": "In progress" },
+  { "key": "acct.orders.status.delivered", "text": "Delivered" },
+  { "key": "acct.orders.status.cancelled", "text": "Cancelled" },
+  { "key": "acct.orders.count", "text": "Showing {shown} of {total} matching orders ({all} in all)" },
+  { "key": "acct.orders.none", "text": "No orders match these filters." },
+  { "key": "acct.orders.pages", "text": "Order pages" },
+  { "key": "acct.orders.prev", "text": "← Newer orders" },
+  { "key": "acct.orders.next", "text": "Older orders →" },
+  { "key": "acct.orders.page", "text": "Page {page} of {pages}" },
+  { "key": "after.line.price", "text": "Item price" },
+  { "key": "after.line.paid", "text": "You paid" },
+  { "key": "after.line.deduct.offer", "text": "Offer discount" },
+  { "key": "after.line.deduct.points", "text": "Points used" },
+  { "key": "after.line.deduct.coupon", "text": "Gift coupon" },
+  { "key": "after.line.returnExpired", "text": "Return window closed: ask support" },
+  { "key": "returns.group.delivered", "text": "Delivered {date}" },
+  { "key": "returns.bucket.eligible", "text": "Can be returned or exchanged now" },
+  { "key": "returns.bucket.requested", "text": "Existing requests" },
+  { "key": "returns.bucket.expired", "text": "Not eligible: return window closed or item cancelled" },
+  { "key": "returns.bucket.expired.summary", "text": "Not eligible ({n}): window closed or cancelled" },
+  { "key": "returns.filter.label", "text": "Filter returns and exchanges" },
+  { "key": "returns.filter.show", "text": "Show" },
+  { "key": "returns.filter.show.all", "text": "All items" },
+  { "key": "returns.filter.show.eligible", "text": "Eligible now" },
+  { "key": "returns.filter.show.requested", "text": "With a request" },
+  { "key": "returns.filter.show.expired", "text": "Not eligible" },
+  { "key": "returns.filter.refund", "text": "Refund status" },
+  { "key": "returns.filter.refund.all", "text": "Any refund status" },
+  { "key": "returns.filter.refund.none", "text": "No refund yet" },
+  { "key": "returns.filter.refund.pending", "text": "Refund in progress" },
+  { "key": "returns.filter.refund.completed", "text": "Refunded" },
+  { "key": "returns.filter.refund.declined", "text": "Refund declined" },
+  { "key": "returns.filter.apply", "text": "Apply filters" },
+  { "key": "returns.filter.clear", "text": "Clear filters" },
+  { "key": "returns.filter.count", "text": "Showing {shown} of {total} items" },
+  { "key": "returns.filter.none", "text": "No items match these filters." },
+  { "key": "membership.filter.from", "text": "From" },
+  { "key": "membership.filter.to", "text": "To" },
+  { "key": "membership.filter.type", "text": "Type" },
+  { "key": "membership.filter.type.all", "text": "All activity" },
+  { "key": "membership.filter.apply", "text": "Apply filters" },
+  { "key": "membership.filter.clear", "text": "Clear filters" },
+  { "key": "membership.filter.none", "text": "No points activity matches these filters." },
+  { "key": "acct.profile.correction.title", "text": "Need to correct your email or date of birth?" },
+  { "key": "acct.profile.correction.body", "text": "These two are checked against your identity, so you cannot change them here. Raise a support ticket, tell us which one is wrong and what it should be, and we will verify it with you before changing it." },
+  { "key": "acct.profile.correction.cta", "text": "Raise a support ticket" },
+  { "key": "acct.addresses.label.Home", "text": "Home" },
+  { "key": "acct.addresses.label.Office", "text": "Office" },
+  { "key": "acct.addresses.label.Other", "text": "Other" },
+  { "key": "acct.addresses.label", "text": "Address label" },
+  { "key": "acct.measurements.unit.label", "text": "Show measurements in" },
+  { "key": "acct.measurements.unit.name.in", "text": "Inches" },
+  { "key": "acct.measurements.unit.name.cm", "text": "Centimetres" },
+  { "key": "acct.measurements.unit.in", "text": "(in)" },
+  { "key": "acct.measurements.unit.cm", "text": "(cm)" },
+  { "key": "acct.measurements.unit.cm.note", "text": "Saved to the nearest quarter inch, as tailors work." },
+  { "key": "acct.measurements.unit.saved", "text": "Saved as {inches} in" },
+  { "key": "acct.measurements.range.cm", "text": "{min}–{max} cm" },
+  { "key": "acct.measurements.summary.cm", "text": "Bust {bust} cm · Waist {waist} cm · Shoulder {shoulder} cm" },
+  { "key": "acct.measurements.guide.title", "text": "How to measure" },
+  { "key": "acct.measurements.guide.intro", "text": "Wear a fitted top, stand straight and keep the tape snug but not tight. The numbers on the picture match the numbered fields." },
+  { "key": "acct.measurements.guide.alt", "text": "Front view of a blouse with ten numbered lines showing where each measurement is taken." },
+  { "key": "acct.measurements.guide.tip", "text": "Ask someone to help for the back and shoulder. Measure twice. If you are between sizes, use the larger number." },
+  { "key": "acct.measurements.guide.bust", "text": "Around the fullest part of the chest, tape level at the back." },
+  { "key": "acct.measurements.guide.underbust", "text": "Around the ribcage just below the bust." },
+  { "key": "acct.measurements.guide.waist", "text": "Around the narrowest part of the waist." },
+  { "key": "acct.measurements.guide.shoulder", "text": "Across the back from one shoulder tip to the other." },
+  { "key": "acct.measurements.guide.armhole", "text": "Around the arm where the sleeve will join, from the top of the shoulder under the arm and back up." },
+  { "key": "acct.measurements.guide.sleeveLength", "text": "From the shoulder tip down the arm to where you want the sleeve to end." },
+  { "key": "acct.measurements.guide.upperArm", "text": "Around the fullest part of the upper arm." },
+  { "key": "acct.measurements.guide.frontNeckDepth", "text": "From the base of the neck at the shoulder down to where the front neckline should dip." },
+  { "key": "acct.measurements.guide.backNeckDepth", "text": "From the base of the neck at the back down to where the back neckline should dip (dashed line)." },
+  { "key": "acct.measurements.guide.blouseLength", "text": "From the top of the shoulder beside the neck down to where you want the hem." },
+  { "key": "acct.security.danger", "text": "Danger zone" },
+  { "key": "support.tickets.all", "text": "View all tickets" },
+  { "key": "support.history.crumb", "text": "Ticket history" },
+  { "key": "support.history.title", "text": "Ticket history" },
+  { "key": "support.history.intro", "text": "Every ticket you have raised with HandloomHaat, newest first." },
+  { "key": "support.history.back", "text": "← Back to support" },
+  { "key": "support.history.filter", "text": "Filter tickets by status" },
+  { "key": "support.history.filter.ALL", "text": "All" },
+  { "key": "support.history.filter.OPEN", "text": "Open" },
+  { "key": "support.history.filter.WAITING_CUSTOMER", "text": "Waiting for you" },
+  { "key": "support.history.filter.CLOSED", "text": "Closed" },
+  { "key": "support.history.count", "text": "Showing {shown} of {total} tickets" },
+  { "key": "support.history.none", "text": "No tickets with this status." },
+  { "key": "support.history.created", "text": "Raised on" }
 ]

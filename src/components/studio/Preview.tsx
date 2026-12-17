@@ -12,7 +12,7 @@ const MAX_WIDTH = 900;
  * tint drawn in this browser; the picture is never uploaded or saved. If the browser
  * will not let the photo be read, the plain photograph stays and says so.
  */
-export function Preview({ src, alt, shade, t, original }: { src: string; alt: string; shade: string; t: Translate; original: string }) {
+export function Preview({ src, alt, shade, t, original, ai }: { src: string; alt: string; shade: string; t: Translate; original: string; ai: string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pixels, setPixels] = useState<ImageData | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -55,6 +55,7 @@ export function Preview({ src, alt, shade, t, original }: { src: string; alt: st
     context.putImageData(show, 0, 0);
   }, [pixels, shade, tinted, showOriginal]);
 
+  const aiShown = ai !== null && !showOriginal;
   const changed = tinted && !showOriginal && !blocked;
   return (
     <div className="lg:sticky lg:top-24">
@@ -63,7 +64,9 @@ export function Preview({ src, alt, shade, t, original }: { src: string; alt: st
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {blocked ? <img src={src} alt={alt} className="size-full object-contain" /> : null}
         <canvas ref={canvas} role="img" aria-label={alt} className={blocked ? "hidden" : "size-full object-contain"} />
-        {tinted && !blocked ? (
+        {/* eslint-disable-next-line @next/next/no-img-element -- an AI picture held only in this tab, never stored */}
+        {aiShown ? <img src={ai} alt={t("ai.caption", { shade: shade.toUpperCase() })} className="absolute inset-0 size-full bg-sage object-contain" /> : null}
+        {(tinted && !blocked) || ai !== null ? (
           <button
             type="button"
             onClick={() => setShowOriginal((v) => !v)}
@@ -75,7 +78,7 @@ export function Preview({ src, alt, shade, t, original }: { src: string; alt: st
         ) : null}
       </div>
       <p className="type-label mt-3 text-muted" aria-live="polite">
-        {blocked && tinted ? t("preview.blocked") : changed ? t("preview.approx") : t("preview.original", { colour: original })}
+        {aiShown ? t("ai.caption", { shade: shade.toUpperCase() }) : blocked && tinted ? t("preview.blocked") : changed ? t("preview.approx") : t("preview.original", { colour: original })}
       </p>
     </div>
   );

@@ -9,5 +9,5 @@ export type SupportOrder = { id: string; number: string; stage: Stage; lines: { 
 export async function getSupportOrders(customerId: string): Promise<SupportOrder[]> {
   const orders = (await listOrders(customerId)).slice(0, 20);
   const items = await getDb().orderItem.findMany({ where: { orderId: { in: orders.map((o) => o.id) }, order: { customerId } }, orderBy: { lineNumber: "asc" }, select: { id: true, orderId: true, productName: true } });
-  return orders.map((o) => ({ ...o, lines: items.filter((i) => i.orderId === o.id).map((i) => ({ id: i.id, name: i.productName })) }));
+  return orders.map((o) => ({ id: o.id, number: o.number, stage: o.stage, lines: items.filter((i) => i.orderId === o.id).map((i) => ({ id: i.id, name: i.productName })) }));
 }

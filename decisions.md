@@ -1114,3 +1114,20 @@ When a product listing (PLP) shows more than one category, the default "Featured
 - A category not in the list goes after Stoles, until you place it.
 - Where it lives: `CATEGORY_ORDER` in `src/modules/storefront/listing-query.ts`. Change the order there.
 
+
+
+## 17 Dec 2026: AI colour preview built (B01)
+
+### My decisions
+
+| Topic | Decision |
+|---|---|
+| AI colour preview | Built as approved (option A). |
+
+### Claude's note
+
+- In the Customisation Studio, once a custom colour is chosen, a "Show an AI preview" button appears. The instant in-browser tint stays as the free approximation; the AI picture is optional and replaces it only while that colour and size stay chosen.
+- Needs sign-in (the studio already does) and the saved AI choice (a tick box on the spot, the same switch as My Account, Preferences). One AI message of the shared 20 a day is used per picture; the button says so. A used request key cannot be replayed to get free pictures.
+- Server side (`src/modules/studio/colour-preview.ts`, route `/api/colour-preview`): the server picks the product's own catalogue photo (the browser sends no picture, only the product, size and colour), asks Gemini with `store: false`, and returns the picture to the browser. Nothing is saved in the database, storage or a log. Consent is checked again after the AI answers. On any failure the message is given back and the shopper sees "AI is not available right now. You can still order this colour."
+- If the piece already comes in the chosen colour, no AI is used and the shopper is told to pick that colour on the product page (its own photographs are the preview).
+- The page labels the picture "AI-generated ... may not be accurate". Production needs `npm run seed:content` for the new `studio.ai.*` strings.

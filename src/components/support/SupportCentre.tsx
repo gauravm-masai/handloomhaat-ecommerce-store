@@ -204,6 +204,9 @@ export function SupportCentre({
               </li>
             ))}
           </ul>
+          {tickets.length > 0 ? (
+            <Link href="/help/tickets" className="type-body mt-2 inline-flex min-h-11 items-center text-peacock underline underline-offset-4">{copy["tickets.all"]}</Link>
+          ) : null}
         </section>
       </aside>
 

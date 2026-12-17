@@ -28,8 +28,9 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         <p className="type-body measure mb-5">{s.text("acct.security.intro")}</p>
         <PasswordForm copy={copy} />
       </section>
-      <section aria-labelledby="close" className="mt-10 border-t border-field-border pt-8">
-        <h2 id="close" className="type-section mb-5 text-peacock">
+      <section aria-labelledby="close" className="mt-12 rounded-panel border-2 border-error bg-parchment p-6">
+        <p className="type-label font-semibold uppercase tracking-wider text-error">{s.text("acct.security.danger")}</p>
+        <h2 id="close" className="type-section mb-3 mt-1 text-error">
           {s.text("auth.account.close.title")}
         </h2>
         <p className="type-body measure mb-5">{s.text("auth.account.close.warning", { years })}</p>

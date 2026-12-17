@@ -10,6 +10,7 @@ import { formatInr } from "@/lib/money";
 import { getShopperId } from "@/lib/session";
 import { getStrings } from "@/modules/content/strings";
 import { getReturnLines, type RequestView, type ReturnLine } from "@/modules/returns/service";
+import { ELIGIBILITY_FILTERS, filterReturnLines, groupByOrder, readReturnsQuery, REFUND_FILTERS, type Eligibility } from "@/modules/returns/view";
 
 // Private: each shopper sees only their own lines, read on every request.
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export const metadata: Metadata = { title: "Returns & exchanges" };
 
 const CODE = /^RET-[0-9A-F]{6}$/;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+const field = "type-body min-h-11 rounded-control border border-field-border bg-ivory px-3 py-2 text-ink";
+const BUCKETS: Eligibility[] = ["eligible", "requested", "expired"];
 
 function step(r: RequestView): "REVIEW" | "REJECTED" | "REQUESTED" | "PICKED_UP" | "RECEIVED" | "REMEDY" {
   if (r.waiting) return "REVIEW";
@@ -29,6 +32,10 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
   const customerId = await getShopperId();
   if (!customerId) redirect("/login?next=/account/returns");
   const [s, lines] = await Promise.all([getStrings(), getReturnLines(customerId)]);
+  const query = readReturnsQuery(q);
+  const shown = filterReturnLines(lines, query);
+  const groups = groupByOrder(shown);
+  const filtered = query.show !== "all" || query.refund !== "all";
 
   const done = one(q.done);
   const existing = one(q.existing);
@@ -77,37 +84,8 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
     );
   };
 
-  return (
-    <div>
-      <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("returns.eyebrow")}</p>
-      <h2 className="type-section text-peacock">{s.text("returns.title")}</h2>
-      <p className="type-body measure mt-2">{s.text("returns.intro")}</p>
-      {notice ? (
-        <p role="status" className="type-body mt-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
-          {notice}
-        </p>
-      ) : null}
-      <LiveOrder
-        stage={lines.map((l) => l.request?.status ?? "").join(",")}
-        finished={!active}
-        announcement={active ? s.text("returns.live", { code: active.code, status: stepLabel(active) }) : ""}
-        offline={s.text("after.offline")}
-      />
-
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)] lg:items-start">
-        <div>
-          {lines.length === 0 ? (
-            <div className="rounded-panel bg-sage p-8">
-              <h2 className="type-section text-peacock">{s.text("returns.empty.heading")}</h2>
-              <p className="type-body measure mt-2">{s.text("returns.empty.body")}</p>
-              <ButtonLink href={s.link("returns.empty.cta").href} className="mt-5">
-                {s.text("returns.empty.cta")}
-              </ButtonLink>
-            </div>
-          ) : (
-            <ul className="flex flex-col divide-y divide-sage border-y border-sage">
-              {lines.map((l) => (
-                <li key={l.itemId} id={`line-${l.itemId}`} aria-current={focus === l.itemId ? "true" : undefined} className="grid grid-cols-[6rem_1fr] gap-4 py-5 sm:grid-cols-[8rem_1fr] sm:gap-5">
+  const renderLine = (l: ReturnLine) => (
+    <li key={l.itemId} id={`line-${l.itemId}`} aria-current={focus === l.itemId ? "true" : undefined} className="grid grid-cols-[6rem_1fr] gap-4 py-5 sm:grid-cols-[8rem_1fr] sm:gap-5">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-control bg-sage">
                     {l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="8rem" className="object-cover" /> : null}
                   </div>
@@ -151,8 +129,93 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
                     </div>
                   </div>
                 </li>
+  );
+
+  return (
+    <div>
+      <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("returns.eyebrow")}</p>
+      <h2 className="type-section text-peacock">{s.text("returns.title")}</h2>
+      <p className="type-body measure mt-2">{s.text("returns.intro")}</p>
+      {notice ? (
+        <p role="status" className="type-body mt-4 rounded-control border border-peacock bg-sage p-3 text-peacock">
+          {notice}
+        </p>
+      ) : null}
+      <LiveOrder
+        stage={lines.map((l) => l.request?.status ?? "").join(",")}
+        finished={!active}
+        announcement={active ? s.text("returns.live", { code: active.code, status: stepLabel(active) }) : ""}
+        offline={s.text("after.offline")}
+      />
+
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)] lg:items-start">
+        <div>
+          {lines.length === 0 ? (
+            <div className="rounded-panel bg-sage p-8">
+              <h2 className="type-section text-peacock">{s.text("returns.empty.heading")}</h2>
+              <p className="type-body measure mt-2">{s.text("returns.empty.body")}</p>
+              <ButtonLink href={s.link("returns.empty.cta").href} className="mt-5">
+                {s.text("returns.empty.cta")}
+              </ButtonLink>
+            </div>
+          ) : (
+            <>
+            <form action="/account/returns" method="get" role="search" aria-label={s.text("returns.filter.label")} className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3">
+              <div className="flex flex-col">
+                <label htmlFor="r-show" className="type-label mb-1 font-medium">{s.text("returns.filter.show")}</label>
+                <select id="r-show" name="show" defaultValue={query.show} className={field}>
+                  {ELIGIBILITY_FILTERS.map((k) => (
+                    <option key={k} value={k}>{s.text(`returns.filter.show.${k}`)}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label htmlFor="r-refund" className="type-label mb-1 font-medium">{s.text("returns.filter.refund")}</label>
+                <select id="r-refund" name="refund" defaultValue={query.refund} className={field}>
+                  {REFUND_FILTERS.map((k) => (
+                    <option key={k} value={k}>{s.text(`returns.filter.refund.${k}`)}</option>
+                  ))}
+                </select>
+              </div>
+              <button type="submit" className="type-body min-h-11 rounded-control bg-peacock px-5 text-ivory">{s.text("returns.filter.apply")}</button>
+              {filtered ? <Link href="/account/returns" className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">{s.text("returns.filter.clear")}</Link> : null}
+            </form>
+            <p role="status" className="type-label mb-2 text-muted">{s.text("returns.filter.count", { shown: shown.length, total: lines.length })}</p>
+            {shown.length === 0 ? (
+              <p className="type-body rounded-panel bg-sage p-6">{s.text("returns.filter.none")}</p>
+            ) : (
+            <ul className="flex flex-col divide-y divide-sage border-y border-sage">
+              {groups.map((g) => (
+                <li key={g.orderId} className="py-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h3 className="type-body text-lg font-semibold text-peacock">{g.orderNumber}</h3>
+                    <p className="type-label text-muted">{s.text("returns.group.delivered", { date: g.deliveredLabel })}</p>
+                  </div>
+                  {BUCKETS.map((bucket) => {
+                    const items = g.buckets[bucket];
+                    if (items.length === 0) return null;
+                    const list = <ul className="flex flex-col divide-y divide-sage">{items.map(renderLine)}</ul>;
+                    return (
+                      <section key={bucket} aria-label={s.text(`returns.bucket.${bucket}`)} className="mt-3">
+                        {bucket === "expired" && query.show !== "expired" && !items.some((l) => l.itemId === focus) ? (
+                          <details>
+                            <summary className="type-label min-h-11 cursor-pointer py-3 font-semibold text-muted">{s.text("returns.bucket.expired.summary", { n: items.length })}</summary>
+                            {list}
+                          </details>
+                        ) : (
+                          <>
+                            <h4 className="type-label font-semibold uppercase tracking-wider text-madder">{s.text(`returns.bucket.${bucket}`)}</h4>
+                            {list}
+                          </>
+                        )}
+                      </section>
+                    );
+                  })}
+                </li>
               ))}
             </ul>
+            )}
+            </>
           )}
         </div>
         <aside className="flex flex-col gap-5">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccountShell } from "@/components/account/AccountShell";
 import { SupportCentre } from "@/components/support/SupportCentre";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { ButtonLink } from "@/components/ui/Button";
@@ -30,14 +31,11 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
   const chosen = orders.find((o) => o.id === text(query.order));
   const line = chosen?.lines.find((l) => l.id === text(query.line));
 
-  return (
-    <Container className="pb-16">
-      <Breadcrumb
-        label={s.text("order.crumb.label")}
-        items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("after.help.crumb") }]}
-      />
+  const body = (
+    <>
       <h1 className="type-page-title text-peacock">{s.text("support.title")}</h1>
-      <p className="type-body measure mt-2">{s.text("after.help.intro")}</p>
+      {/* A signed-in shopper is not told to sign in. */}
+      <p className="type-body measure mt-2">{s.text(customerId ? "after.help.intro.member" : "after.help.intro")}</p>
 
       {customerId ? (
         <SupportCentre
@@ -73,6 +71,18 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
       <ButtonLink href={s.link("after.help.faq.all").href} className="mt-4">
         {s.text("after.help.faq.all")}
       </ButtonLink>
+    </>
+  );
+
+  // A signed-in shopper keeps the My Account menu; a guest sees the plain page.
+  if (customerId) return <AccountShell current={s.text("after.help.crumb")}>{body}</AccountShell>;
+  return (
+    <Container className="pb-16">
+      <Breadcrumb
+        label={s.text("order.crumb.label")}
+        items={[{ label: s.text("listing.crumb.home"), href: s.link("listing.crumb.home").href }, { label: s.text("after.help.crumb") }]}
+      />
+      {body}
     </Container>
   );
 }

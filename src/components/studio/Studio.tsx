@@ -12,6 +12,7 @@ import { checkMeasurements, MEASUREMENT_FIELDS } from "@/modules/checkout/contra
 import { quoteProduct, type QuoteResult } from "@/modules/pricing/actions";
 import { quote as priceOf } from "@/modules/pricing/quote";
 import { sizesOf } from "@/modules/storefront/variants";
+import { AiColour, type AiPicture } from "./AiColour";
 import { ColourStep } from "./ColourStep";
 import { Preview } from "./Preview";
 import { ReviewStep } from "./ReviewStep";
@@ -28,7 +29,7 @@ type Ok = Extract<QuoteResult, { ok: true }>;
  * delivery date always come from the server; a late answer is thrown away. Nothing
  * is saved until the shopper confirms on the last step, and leaving changes nothing.
  */
-export function Studio({ product, draft: initial, lineId, profiles, policy, copy, measureCopy, initialQuote }: StudioProps & { initialQuote: Ok }) {
+export function Studio({ product, draft: initial, lineId, profiles, policy, copy, measureCopy, ai, initialQuote }: StudioProps & { initialQuote: Ok }) {
   const t = useMemo(() => makeTranslate(copy), [copy]);
   const tm = useMemo(() => makeTranslate(measureCopy), [measureCopy]);
   const router = useRouter();
@@ -42,6 +43,7 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
   const [failed, setFailed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
+  const [aiPicture, setAiPicture] = useState<AiPicture | null>(null);
   const [saving, setSaving] = useState(false);
   const latest = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -52,6 +54,8 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
     ? product.variants.filter((v) => v.colour === variant.colour && v.size).map((v) => ({ sku: v.sku, size: v.size }))
     : [];
   const hasShade = draft.shade !== "";
+  // An AI picture belongs to one colour on one size; any other choice drops it.
+  const aiImage = aiPicture && aiPicture.shade === draft.shade && aiPicture.sku === draft.sku ? aiPicture.image : null;
   const photo = product.photos.find((p) => p.variantId === variant.id) ?? product.photos.find((p) => p.variantId === null) ?? product.photos[0];
 
   // Ask the server for the price of this exact configuration. Only the newest answer is kept.
@@ -149,6 +153,7 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
         src={photo?.url ?? ""}
         alt={photo?.alt || product.name}
         shade={draft.shade}
+        ai={aiImage}
         original={variant.colour}
         t={t}
       />
@@ -190,7 +195,11 @@ export function Studio({ product, draft: initial, lineId, profiles, policy, copy
             days={policy.customColourDays}
             t={t}
             onShade={(shade) => change({ shade })}
-          />
+          >
+            {draft.shade ? (
+              <AiColour key={`${draft.sku}|${draft.shade}`} slug={product.slug} sku={draft.sku} shade={draft.shade} aiConsent={ai.consent} available={ai.available} limit={ai.limit} t={t} onPicture={setAiPicture} />
+            ) : null}
+          </ColourStep>
         ) : null}
         {step === "stitching" && product.stitching ? (
           <StitchStep offered={product.stitching} draft={draft} profiles={profiles} errors={errors} fee={stitchFee} days={policy.stitchingDays} t={t} tm={tm} onChange={change} />

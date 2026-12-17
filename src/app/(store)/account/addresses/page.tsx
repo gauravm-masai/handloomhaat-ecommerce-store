@@ -50,9 +50,12 @@ export default async function AddressesPage({ searchParams }: { searchParams: Pr
       <p className="type-body measure mb-5">{s.text("acct.addresses.intro")}</p>
       {addresses.length === 0 ? <p className="type-body mb-5 rounded-panel bg-sage p-6">{s.text("acct.addresses.empty")}</p> : null}
       <ul>
-        {addresses.map((a, i) => (
+        {addresses.map((a) => (
           <li key={a.id} className="border-b border-field-border py-5">
-            <p className="type-label text-tobacco">{a.isDefault ? s.text("acct.addresses.default") : s.text("acct.addresses.other", { n: i + 1 })}</p>
+            <p className="type-label text-tobacco">
+              {s.text(`acct.addresses.label.${a.label}`)}
+              {a.isDefault ? ` · ${s.text("acct.addresses.default")}` : ""}
+            </p>
             <h3 className="type-body font-semibold text-peacock">{a.recipientName}</h3>
             <p className="type-body">{[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(", ")}</p>
             <p className="type-body">{a.phone}</p>

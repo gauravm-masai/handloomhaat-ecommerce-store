@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { checkMeasurements } from "@/modules/checkout/contracts";
-import { MAX_ADDRESSES, MAX_PROFILES, addressInput, cleanProfileName, consentChanges, sameName, type Consents } from "./rules";
+import { MAX_ADDRESSES, MAX_PROFILES, addressInput, addressLabelOf, type AddressLabel, cleanProfileName, consentChanges, sameName, type Consents } from "./rules";
 
 // What the My Account pages read and change. Every function takes the shopper's
 // ID from the session (never from the browser) and touches only that shopper's rows.
@@ -11,6 +11,7 @@ import { MAX_ADDRESSES, MAX_PROFILES, addressInput, cleanProfileName, consentCha
 
 export type SavedAddress = {
   id: string;
+  label: AddressLabel;
   version: number;
   isDefault: boolean;
   recipientName: string;
@@ -25,7 +26,7 @@ export type SavedAddress = {
 /** The shopper's own addresses, the default first. */
 export async function listAddresses(customerId: string): Promise<SavedAddress[]> {
   const rows = await getDb().address.findMany({ where: { customerId }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] });
-  return rows.map((r) => ({ ...r, line2: r.line2 ?? "" }));
+  return rows.map((r) => ({ ...r, label: addressLabelOf(r.label), line2: r.line2 ?? "" }));
 }
 
 export type AddressOutcome = { ok: true } | { ok: false; reason: "invalid" | "limit" | "stale" | "not_found"; errors?: Record<string, string> };
@@ -39,7 +40,7 @@ export async function saveAddress(customerId: string, id: string | null, raw: un
     return { ok: false, reason: "invalid", errors };
   }
   const { version, ...data } = parsed.data;
-  const values = { ...data, line2: data.line2 || null, label: data.city };
+  const values = { ...data, line2: data.line2 || null };
   const db = getDb();
   return db.$transaction(async (tx): Promise<AddressOutcome> => {
     // The shopper's row is held, so two saves at once cannot both pass the limit or both become the default.

@@ -7,6 +7,8 @@ import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { getShopperId } from "@/lib/session";
 import { getStudioLine, listProfiles } from "@/modules/cart/studio";
+import { hasAiConsent } from "@/modules/ai/consent";
+import { getSharedLimit } from "@/modules/ai/quota";
 import { getStrings } from "@/modules/content/strings";
 import { isMember } from "@/modules/loyalty/membership";
 import { quoteProduct } from "@/modules/pricing/actions";
@@ -43,7 +45,7 @@ export default async function CustomisePage({ params, searchParams }: { params: 
   const line = lineId ? await getStudioLine(customerId, lineId) : null;
   if (lineId && (!line || line.slug !== slug)) notFound();
 
-  const [s, policy, profiles] = await Promise.all([getStrings(), getPolicy(), listProfiles(customerId)]);
+  const [s, policy, profiles, aiConsent, aiLimit] = await Promise.all([getStrings(), getPolicy(), listProfiles(customerId), hasAiConsent(customerId), getSharedLimit()]);
   const config = line?.config;
   const choice = initialChoice(product.variants, line?.sku ?? variantParam);
   const sku = quotedVariant(product.variants, choice.colour, choice.size).sku;
@@ -96,6 +98,7 @@ export default async function CustomisePage({ params, searchParams }: { params: 
         policy={policy}
         copy={copy}
         measureCopy={s.group("checkout")}
+        ai={{ consent: aiConsent, available: Boolean(process.env.GEMINI_API_KEY), limit: aiLimit }}
         initialQuote={first}
       />
     </Container>

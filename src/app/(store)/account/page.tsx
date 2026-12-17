@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { OrderThumbs } from "@/components/orders/OrderThumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { getDb } from "@/lib/db";
+import { formatInr } from "@/lib/money";
+import { formatCount } from "@/lib/number";
+import { pluralise } from "@/lib/plural";
 import { getShopperId } from "@/lib/session";
 import { countSaved } from "@/modules/account/service";
 import { getAccountSummary } from "@/modules/auth/service";
@@ -26,9 +30,9 @@ export default async function AccountOverviewPage() {
   if (!account) redirect("/login?next=/account");
   const latest = orders[0] ?? null;
   const metrics = [
-    { href: "/account/orders", n: orders.length, label: s.text("acct.overview.metric.orders") },
-    { href: "/account/wishlist", n: saved, label: s.text("acct.overview.metric.saved") },
-    { href: "/membership", n: member?.pointsAvailable ?? 0, label: s.text("acct.overview.metric.points") },
+    { href: "/account/orders", n: formatCount(orders.length), label: s.text("acct.overview.metric.orders") },
+    { href: "/account/wishlist", n: formatCount(saved), label: s.text("acct.overview.metric.saved") },
+    { href: "/membership", n: formatCount(member?.pointsAvailable ?? 0), label: s.text("acct.overview.metric.points") },
   ];
   const link = "type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4";
 
@@ -64,10 +68,16 @@ export default async function AccountOverviewPage() {
           </Link>
         </div>
         {latest ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-field-border py-4">
-            <p className="type-body font-semibold">{s.text("after.stage.option", { number: latest.number, stage: s.text(`after.stage.${latest.stage}`) })}</p>
+          <div className="flex flex-wrap items-center gap-4 border-b border-field-border py-4">
+            <OrderThumbs thumbs={latest.thumbs} more={Math.max(0, latest.itemCount - latest.thumbs.length)} />
+            <div className="min-w-0 flex-1">
+              <p className="type-body font-semibold">{s.text("after.stage.option", { number: latest.number, stage: s.text(`after.stage.${latest.stage}`) })}</p>
+              <p className="type-label text-muted">
+                {s.text("acct.order.meta", { date: latest.placedLabel, items: pluralise({ one: s.text("common.pieces.one"), other: s.text("common.pieces.other") }, latest.itemCount), total: formatInr(latest.totalPaise) })}
+              </p>
+            </div>
             <Link href={`/account/orders/${latest.id}`} className={link}>
-              {s.text("acct.overview.order.open")}
+              {s.text(latest.stage === "DELIVERED" || latest.stage === "CANCELLED" ? "acct.order.view" : "acct.overview.order.open")}
             </Link>
           </div>
         ) : (

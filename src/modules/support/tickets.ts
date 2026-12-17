@@ -112,6 +112,9 @@ export type TicketView = {
   subject: string;
   context: string;
   createdLabel: string;
+  /** The day it was raised, in India, as YYYY-MM-DD (for sorting and filters) and as "5 Jan 2027". */
+  createdOn: string;
+  createdDate: string;
   closed: boolean;
   rating: number | null;
   attachments: string[];
@@ -121,12 +124,15 @@ export type TicketView = {
 
 const label = (d: Date) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d);
 
-/** Only this shopper's tickets, newest first, without internal notes. */
-export async function listTickets(customerId: string): Promise<TicketView[]> {
+const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+const dayLabel = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+
+/** Only this shopper's tickets, newest first, without internal notes. The support page shows the latest few; the history page asks for more. */
+export async function listTickets(customerId: string, limit = 30): Promise<TicketView[]> {
   const rows = await getDb().ticket.findMany({
     where: { customerId },
     orderBy: { createdAt: "desc" },
-    take: 30,
+    take: limit,
     include: {
       order: { select: { orderNumber: true } },
       ratings: { select: { score: true, interaction: true } },
@@ -142,6 +148,8 @@ export async function listTickets(customerId: string): Promise<TicketView[]> {
     subject: t.subject,
     context: t.order ? orderLabel(t.order.orderNumber) : "",
     createdLabel: label(t.createdAt),
+    createdOn: day.format(t.createdAt),
+    createdDate: dayLabel.format(t.createdAt),
     closed: t.status === "RESOLVED" || t.status === "CLOSED",
     rating: t.ratings.find((r) => r.interaction === t.interaction)?.score ?? null,
     attachments: t.attachments.map((a) => a.fileName),

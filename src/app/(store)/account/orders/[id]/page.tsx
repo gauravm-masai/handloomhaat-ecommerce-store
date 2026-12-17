@@ -15,6 +15,8 @@ import { getTracking, listOrders, type TrackedLine } from "@/modules/orders/serv
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Track your order" };
 
+const RECENT_ORDERS = 5;
+
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
   const [{ id }, { placed }] = await Promise.all([params, searchParams]);
   const customerId = await getShopperId();
@@ -25,6 +27,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) notFound();
 
   const stage = (key: string) => s.text(`after.stage.${key}`);
+  // A compact selector: the few newest orders (and this one, if it is older), not the whole history.
+  const recent = choices.slice(0, RECENT_ORDERS);
+  const shortlist = recent.some((c) => c.id === order.id) ? recent : [...recent, ...choices.filter((c) => c.id === order.id)];
   const method = order.payment ? s.text(`checkout.method.${order.payment.method}`) : "";
   const cancelled = order.stage === "CANCELLED";
   const waiting = order.stage === "BEING_MADE";
@@ -55,6 +60,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     passport: l.passport.map(([key, value]) => ({ label: s.text(`pdp.passport.${key}`), value })),
     measurements: l.measurements ? l.measurements.map((m) => ({ label: s.text(`checkout.m.${m.key}`), value: m.inches })) : null,
     amountPaise: l.amountPaise,
+    listPaise: l.listPaise,
+    deductions: l.deductions.map((d) => ({ label: s.text(`after.line.deduct.${d.kind}`), paise: d.paise })),
     quantityLabel: s.text("after.line.qty", { n: l.quantity }),
     imageUrl: l.imageUrl,
     badge: l.cancelled ? s.text("after.line.cancelled") : waiting && !l.customised ? s.text("after.line.waiting") : stage(order.stage),
@@ -63,7 +70,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     cancelBlock: l.cancelBlock,
     refund: refundCopy(l),
     helpHref: `/help?order=${order.id}&line=${l.id}`,
-    returnLink: l.returnAction ? { href: `/account/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : "after.line.returnStart") } : null,
+    // After the 7 days the button changes to what is still possible: asking support to review.
+    returnLink: l.returnAction
+      ? { href: `/account/returns?order=${order.id}&line=${l.id}`, label: s.text(l.returnAction === "VIEW" ? "after.line.returnView" : l.returnAction === "EXPIRED" ? "after.line.returnExpired" : "after.line.returnStart") }
+      : null,
     reviewLink: l.reviewAction
       ? l.reviewAction === "WRITE"
         ? { href: `/reviews/write?item=${l.id}`, label: s.text("reviews.order.write") }
@@ -91,11 +101,18 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <p className="type-label font-semibold uppercase tracking-wider text-madder">{s.text("after.track.eyebrow")}</p>
           <h2 className="type-section text-peacock">{s.text("after.track.title")}</h2>
         </div>
-        <OrderPicker
-          label={s.text("after.track.select")}
-          current={order.id}
-          options={choices.map((c) => ({ id: c.id, label: s.text("after.stage.option", { number: c.number, stage: stage(c.stage) }) }))}
-        />
+        <div className="flex flex-wrap items-center gap-x-4">
+          <OrderPicker
+            label={s.text("after.track.select")}
+            current={order.id}
+            options={shortlist.map((c) => ({ id: c.id, label: s.text("after.stage.option", { number: c.number, stage: stage(c.stage) }) }))}
+          />
+          {choices.length > shortlist.length ? (
+            <Link href="/account/orders" className="type-body inline-flex min-h-11 items-center text-peacock underline underline-offset-4">
+              {s.text("after.track.all", { n: choices.length })}
+            </Link>
+          ) : null}
+        </div>
       </div>
       <LiveOrder
         stage={order.stage}

@@ -17,7 +17,11 @@ export type ItemView = {
   measurements: { label: string; value: string }[] | null;
   /** The craft passport kept with the order. */
   passport: { label: string; value: string }[];
+  /** What was paid for the line. */
   amountPaise: number;
+  /** The price before any deduction, and what was taken off, so a line paid in full by a coupon reads ₹0 for a reason. */
+  listPaise: number;
+  deductions: { label: string; paise: number }[];
   quantityLabel: string;
   imageUrl: string | null;
   badge: string;
@@ -139,7 +143,27 @@ export function TrackItems({ orderId, items, canCancelAll, method, copy }: { ord
                   </dl>
                 </details>
               ) : null}
-              <p className="type-body">{formatInr(item.amountPaise)} · {item.quantityLabel}</p>
+              {item.deductions.length > 0 ? (
+                <dl className="type-body mt-1 max-w-xs">
+                  <div className="flex justify-between gap-4">
+                    <dt>{copy["line.price"]}</dt>
+                    <dd className="tabular-nums">{formatInr(item.listPaise)}</dd>
+                  </div>
+                  {item.deductions.map((d) => (
+                    <div key={d.label} className="flex justify-between gap-4 text-muted">
+                      <dt>{d.label}</dt>
+                      <dd className="tabular-nums">−{formatInr(d.paise)}</dd>
+                    </div>
+                  ))}
+                  <div className="mt-1 flex justify-between gap-4 border-t border-field-border pt-1 font-semibold">
+                    <dt>{copy["line.paid"]}</dt>
+                    <dd className="tabular-nums">{formatInr(item.amountPaise)}</dd>
+                  </div>
+                  <div className="type-label text-muted">{item.quantityLabel}</div>
+                </dl>
+              ) : (
+                <p className="type-body">{formatInr(item.amountPaise)} · {item.quantityLabel}</p>
+              )}
               <p>
                 <span className="type-label inline-block rounded-control bg-sage px-2.5 py-1 text-peacock">{item.badge}</span>
               </p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { formatInr } from "@/lib/money";
+import { formatCount } from "@/lib/number";
 import type { Translate } from "@/lib/translate";
 import type { BenefitSelection, BenefitView } from "@/modules/checkout/contracts";
 
@@ -56,7 +57,7 @@ export function BenefitsPanel({
     if (busy) return;
     const n = Number(draftPoints);
     if (!draftPoints.trim() || !Number.isInteger(n) || n < 0 || n > view.pointsLimit) {
-      setPointsError(t("benefit.points.err", { max: view.pointsLimit }));
+      setPointsError(t("benefit.points.err", { max: formatCount(view.pointsLimit) }));
       return;
     }
     setPointsError("");
@@ -125,7 +126,7 @@ export function BenefitsPanel({
               ) : (
                 <>
                   <p className="type-label text-muted">
-                    {t("benefit.points.available", { points: view.pointsAvailable, amount: formatInr(view.pointsAvailable * 100) })} {t("benefit.points.limit", { max: view.pointsLimit })}
+                    {t("benefit.points.available", { points: formatCount(view.pointsAvailable), amount: formatInr(view.pointsAvailable * 100) })} {t("benefit.points.limit", { max: formatCount(view.pointsLimit) })}
                   </p>
                   <div className="flex gap-2">
                     <label htmlFor="points-use" className="sr-only">
@@ -148,7 +149,7 @@ export function BenefitsPanel({
                 </>
               )}
               <div id="points-status" role="status" aria-live="polite" className="type-label">
-                {pointsError || rejection.points ? <p className="font-medium text-error">{pointsError || t("benefit.points.err", { max: view.pointsLimit })}</p> : null}
+                {pointsError || rejection.points ? <p className="font-medium text-error">{pointsError || t("benefit.points.err", { max: formatCount(view.pointsLimit) })}</p> : null}
                 {view.pointsUsed > 0 ? <p className="text-peacock">{t("benefit.points.applied", { points: view.pointsUsed, amount: formatInr(view.pointsPaise) })}</p> : null}
               </div>
               {selection.points > 0 ? (

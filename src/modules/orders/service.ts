@@ -10,12 +10,14 @@ import { mediaUrl } from "@/modules/content/media";
 import { advanceOrder } from "@/modules/fulfilment/service";
 import { cancelBlock, stageOf, type CancelBlock, type ShippingStatus, type Stage } from "@/modules/fulfilment/rules";
 import { advanceReturnsFor } from "@/modules/returns/advance";
-import { collectedPaise } from "@/modules/returns/rules";
+import { collectedPaise, withinWindow } from "@/modules/returns/rules";
 import { thumbnailSrcSet } from "@/modules/storefront/picture";
+import type { ListedOrder } from "./list";
 
 const IST = "Asia/Kolkata";
 const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: IST, ...opts }).format(d);
 const dateLabel = (d: Date) => fmt(d, { day: "numeric", month: "long", year: "numeric" });
+const IST_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" });
 
 export type RefundState = "REQUESTED" | "PENDING_REVIEW" | "PROCESSING" | "COMPLETED" | "DECLINED";
 
@@ -30,7 +32,12 @@ export type TrackedLine = {
   quantity: number;
   /** Saved with the order, in inches, in the order of the form. */
   measurements: { key: string; inches: string }[] | null;
+  /** What the shopper actually paid for this line, after every deduction. */
   amountPaise: number;
+  /** The price of the line before any deduction: the piece, stitching and custom colour. */
+  listPaise: number;
+  /** What was taken off the line, one entry per kind, so a line at ₹0 explains itself. */
+  deductions: { kind: "offer" | "points" | "coupon"; paise: number }[];
   imageUrl: string | null;
   imageSrcSet?: string;
   customised: boolean;
@@ -40,8 +47,8 @@ export type TrackedLine = {
   /** Null when the line can be cancelled now. */
   cancelBlock: CancelBlock | null;
   refund: { status: RefundState; amountPaise: number; code: string; reference: string } | null;
-  /** What the returns page can do for this line: start a request, or show the one that exists. */
-  returnAction: "START" | "VIEW" | null;
+  /** What the returns page can do for this line: start a request, show the one that exists, or (after the window) send the shopper to support. */
+  returnAction: "START" | "VIEW" | "EXPIRED" | null;
   /** A delivered line can be reviewed once: WRITE until it is, then VIEW. Null while it cannot be. */
   reviewAction: "WRITE" | "VIEW" | null;
   productSlug: string;
@@ -78,7 +85,7 @@ export type TrackedOrder = {
   replacementFor: string | null;
 };
 
-export type OrderChoice = { id: string; number: string; stage: Stage };
+export type OrderChoice = ListedOrder;
 
 const snapshot = z.object({ delivery: addressSchema, billing: addressSchema.nullable() });
 const offerNameOf = (policy: unknown): string | null => {
@@ -97,13 +104,30 @@ export async function listOrders(customerId: string, now: Date = new Date()): Pr
   const rows = await db.order.findMany({
     where: { customerId },
     orderBy: [{ confirmedAt: "desc" }, { id: "asc" }],
-    select: { id: true, orderNumber: true, status: true, events: { where: { type: "PACKING_STARTED" }, select: { id: true } }, items: { select: { productionJob: { select: { state: true } } } } },
+    select: {
+      id: true,
+      orderNumber: true,
+      status: true,
+      confirmedAt: true,
+      totalPaise: true,
+      events: { where: { type: "PACKING_STARTED" }, select: { id: true } },
+      items: { orderBy: { lineNumber: "asc" }, select: { productName: true, quantity: true, cancelledQuantity: true, productSnapshot: true, productionJob: { select: { state: true } } } },
+    },
     take: 100,
   });
   return rows.map((o) => ({
     id: o.id,
     number: orderLabel(o.orderNumber),
     stage: stageOf({ status: o.status as ShippingStatus, packingStarted: o.events.length > 0, jobs: o.items.flatMap((i) => (i.productionJob ? [i.productionJob.state] : [])) }),
+    placedOn: IST_DAY.format(o.confirmedAt),
+    placedLabel: dateLabel(o.confirmedAt),
+    itemCount: o.items.reduce((n, i) => n + i.quantity, 0),
+    totalPaise: Number(o.totalPaise),
+    names: o.items.map((i) => i.productName),
+    thumbs: o.items.slice(0, 3).flatMap((i) => {
+      const product = itemProduct.safeParse(i.productSnapshot);
+      return product.success && product.data.imageKey ? [{ url: mediaUrl(product.data.imageKey), name: i.productName }] : [];
+    }),
   }));
 }
 
@@ -144,6 +168,13 @@ export async function getTracking(customerId: string, orderId: string, now: Date
     const measured = config.success ? config.data.measurements : null;
     const product = itemProduct.safeParse(item.productSnapshot);
     const refund = item.refundLines[0];
+    const deductions = (
+      [
+        ["offer", item.discountPaise],
+        ["points", item.pointsPaise],
+        ["coupon", item.couponPaise],
+      ] as const
+    ).flatMap(([kind, paise]) => (paise > 0n ? [{ kind, paise: Number(paise) }] : []));
     return {
       id: item.id,
       name: item.productName,
@@ -154,13 +185,22 @@ export async function getTracking(customerId: string, orderId: string, now: Date
       quantity: item.quantity,
       measurements: measured ? MEASUREMENT_FIELDS.filter((f) => f.key in measured).map((f) => ({ key: f.key, inches: (measured[f.key] / 4).toString() })) : null,
       amountPaise: Number(collectedPaise(item)),
+      listPaise: Number(item.unitPricePaise) * item.quantity + Number(item.stitchingPaise) + Number(item.colourPaise),
+      deductions,
       imageUrl: product.success && product.data.imageKey ? mediaUrl(product.data.imageKey) : null,
       imageSrcSet: product.success && product.data.imageKey ? thumbnailSrcSet(product.data.imageKey) : undefined,
       customised: item.customised,
       passport: passportRows(purchasedPassport(item.productSnapshot, item)),
       cancelled: item.cancelledQuantity >= item.quantity,
       cancelBlock: cancelBlock(facts, item, now),
-      returnAction: item.returnRequests.length > 0 ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "START" : null,
+      returnAction:
+        item.returnRequests.length > 0
+          ? "VIEW"
+          : status === "DELIVERED" && item.cancelledQuantity < item.quantity
+            ? delivered && !withinWindow(delivered.occurredAt, now)
+              ? "EXPIRED"
+              : "START"
+            : null,
       // Only a delivered line that was not cancelled can be reviewed, and only once.
       reviewAction: item.review ? "VIEW" : status === "DELIVERED" && item.cancelledQuantity < item.quantity ? "WRITE" : null,
       productSlug: item.product.slug,

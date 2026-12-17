@@ -22,14 +22,14 @@ async function shopper(next: string): Promise<string> {
   return id;
 }
 
-const ADDRESS_KEYS = ["recipientName", "phone", "line1", "line2", "city", "state", "pincode"] as const;
+const ADDRESS_KEYS = ["label", "recipientName", "phone", "line1", "line2", "city", "state", "pincode"] as const;
 const READ_ADDRESS = (data: FormData) => Object.fromEntries(ADDRESS_KEYS.map((k) => [k, text(data, k)]));
 
 export async function saveAddressAction(_: FormState, data: FormData): Promise<FormState> {
   const customerId = await shopper("/account/addresses");
   const id = text(data, "id") || null;
   const typed = READ_ADDRESS(data);
-  const result = await saveAddress(customerId, id, { ...typed, version: numberOrUndefined(text(data, "version")) });
+  const result = await saveAddress(customerId, id, { ...typed, label: typed.label || undefined, version: numberOrUndefined(text(data, "version")) });
   if (!result.ok) {
     if (result.reason === "invalid") return { status: "error", fields: Object.fromEntries(Object.entries(result.errors ?? {}).map(([k, v]) => [k, v])), values: typed };
     return { status: "error", message: `address.${result.reason}`, values: typed };

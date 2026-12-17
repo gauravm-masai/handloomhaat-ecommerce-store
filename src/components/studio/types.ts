@@ -40,4 +40,6 @@ export type StudioProps = {
   /** The studio's own strings, and the measurement labels shared with checkout. */
   copy: Record<string, string>;
   measureCopy: Record<string, string>;
+  /** The shopper's saved AI choice, whether the AI is set up, and the day's shared allowance. */
+  ai: { consent: boolean; available: boolean; limit: number };
 };
