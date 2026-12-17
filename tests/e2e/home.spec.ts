@@ -21,10 +21,19 @@ test("skip link is the first focusable element", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
 });
 
-test("a first visit opens on the fallback hero stored in the database", async ({ page }) => {
-  const fallback = await testDb().heroSlide.findFirstOrThrow({ where: { fallback: true } });
+test("a first visit opens on the stored brand hero, with a brand line from the database", async ({ page }) => {
+  const db = testDb();
+  const fallback = await db.heroSlide.findFirstOrThrow({ where: { fallback: true }, include: { product: true } });
+  const lines = (await db.heroTagline.findMany({ where: { paused: false } })).map((l) => l.headline);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fallback.headline);
+  // The words are a brand line drawn for this hour; with none stored, the slide's own headline.
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toBeVisible();
+  const text = (await heading.textContent())?.trim() ?? "";
+  expect(lines.length > 0 ? lines : [fallback.headline]).toContain(text);
+  // The slide shows the product in its picture, so it offers "Shop this look".
+  expect(fallback.product).not.toBeNull();
+  await expect(page.getByRole("link", { name: "Shop this look" }).first()).toHaveAttribute("href", `/products/${fallback.product!.slug}`);
 });
 
 test("hero can be stepped, paused and played from the keyboard", async ({ page }) => {
@@ -109,7 +118,7 @@ test("the header never makes the page scroll sideways at desktop widths", async 
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${width}px` }).toBeLessThanOrEqual(0);
     const header = page.locator("header").first();
     await expect(header.getByRole("link", { name: /bag/i })).toBeVisible();
-    await expect(width < 1280 ? header.locator("summary").first() : header.getByRole("button", { name: "More" })).toBeVisible();
+    await expect(width < 1280 ? header.locator("summary").first() : header.getByRole("button", { name: "Sarees" })).toBeVisible();
     // No menu label wraps: every control in the row is one line tall (60px, as in the homepage wireframe).
     if (width >= 1280) {
       const tallest = await header.getByRole("navigation").locator("ul > li > *").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().height)));

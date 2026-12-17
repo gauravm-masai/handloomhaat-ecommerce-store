@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type TabItem = { id: string; label: string; panel: ReactNode; /** In the "line" variant, shown at the right of the heading row while this tab is open. */ trail?: ReactNode; /** A small picture shown beside the label, such as a colour swatch. */ thumbnail?: string };
@@ -11,7 +11,7 @@ export type TabItem = { id: string; label: string; panel: ReactNode; /** In the 
  * is shown, so switching is instant and needs no request. Arrow keys, Home and
  * End move between tabs.
  */
-export function Tabs({ items, label, className, initial, selected: controlled, onSelect, variant = "pills", lead, trail }: { items: TabItem[]; label: string; className?: string; initial?: string; /** "line": underlined tabs in one row with `lead` (a heading) and `trail` (a link). "swatch": round chips with a picture. */ variant?: "pills" | "line" | "swatch"; lead?: ReactNode; trail?: ReactNode; /** With `onSelect`, the caller decides which tab is open. */ selected?: string; onSelect?: (id: string) => void }) {
+export function Tabs({ items, label, className, initial, selected: controlled, onSelect, variant = "pills", lead, trail, hashes }: { items: TabItem[]; label: string; className?: string; initial?: string; /** "line": underlined tabs in one row with `lead` (a heading) and `trail` (a link). "swatch": round chips with a picture. */ variant?: "pills" | "line" | "swatch"; lead?: ReactNode; trail?: ReactNode; /** With `onSelect`, the caller decides which tab is open. */ selected?: string; onSelect?: (id: string) => void; /** Page anchors that open a tab, such as { "#weaves": "weave" }. Following one of those links, even when already there, selects the tab. */ hashes?: Record<string, string> }) {
   const base = useId();
   const [own, setOwn] = useState(items.some((i) => i.id === initial) ? initial : items[0]?.id);
   const selected = controlled ?? own;
@@ -20,6 +20,33 @@ export function Tabs({ items, label, className, initial, selected: controlled, o
     onSelect?.(id);
   };
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  });
+
+  // A link elsewhere on the page (the hero's buttons) can ask for a tab. A click is watched as well as the
+  // address, because following a link to the address already shown changes nothing and fires no event.
+  const hashKey = JSON.stringify(hashes ?? {});
+  useEffect(() => {
+    const map: Record<string, string> = JSON.parse(hashKey);
+    if (Object.keys(map).length === 0) return;
+    const open = (hash: string | null) => {
+      const id = hash ? map[hash] : undefined;
+      if (id) {
+        setOwn(id);
+        onSelectRef.current?.(id);
+      }
+    };
+    const onClick = (e: MouseEvent) => open((e.target as Element).closest?.('a[href^="#"]')?.getAttribute("href") ?? null);
+    const onHash = () => open(window.location.hash);
+    document.addEventListener("click", onClick);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [hashKey]);
 
   if (items.length === 0) return null;
 
@@ -41,7 +68,7 @@ export function Tabs({ items, label, className, initial, selected: controlled, o
     <div
       role="tablist"
       aria-label={label}
-      className={cn("flex flex-wrap", variant === "line" ? "gap-[25px]" : variant === "swatch" ? "mb-6 gap-3" : "gap-2")}
+      className={cn("flex flex-wrap", variant === "line" ? "gap-[25px]" : variant === "swatch" ? "mb-6 gap-3 lg:flex-nowrap lg:overflow-hidden" : "gap-2")}
     >
       {items.map((item, index) => {
         const on = item.id === selected;
@@ -64,7 +91,7 @@ export function Tabs({ items, label, className, initial, selected: controlled, o
               variant === "line" &&
                 cn("border-b-2 py-[7px] text-[15px]", on ? "border-peacock font-semibold text-peacock" : "border-transparent text-taupe hover:text-madder"),
               variant === "swatch" &&
-                cn("rounded-full border px-[15px] py-[9px] text-[15px] text-peacock", on ? "border-peacock bg-sage" : "border-tobacco/25 hover:bg-sage"),
+                cn("shrink-0 whitespace-nowrap rounded-full border px-[15px] py-[9px] text-[15px] text-peacock", on ? "border-peacock bg-sage" : "border-tobacco/25 hover:bg-sage"),
               variant === "pills" &&
                 cn(
                   "type-body min-h-11 gap-2 rounded-control border px-4 py-2 font-medium",

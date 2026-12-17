@@ -36,6 +36,7 @@
     "testdata:rehearse": "tsx --conditions=react-server scripts/import-test-data-run.ts rehearse",
     "testdata:import": "tsx --conditions=react-server scripts/import-test-data-run.ts import",
     "seed:content": "tsx --conditions=react-server scripts/seed-content.ts",
+    "seed:taglines": "tsx --conditions=react-server scripts/seed-hero-taglines.ts",
     "seed:offers": "tsx --conditions=react-server scripts/seed-offers.ts",
     "seed:editorial": "tsx --conditions=react-server scripts/seed-editorial.ts"
   },

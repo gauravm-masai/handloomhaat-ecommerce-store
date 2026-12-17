@@ -32,6 +32,10 @@
           "source": "CATEGORY"
         },
         {
+          "label": "Weaves",
+          "source": "WEAVE"
+        },
+        {
           "label": "Fabric",
           "source": "FABRIC"
         },
@@ -43,30 +47,26 @@
       "image": "heroes/10-HH-KUR-013.png"
     },
     {
-      "label": "Weaves",
-      "href": "/weaves"
-    },
-    {
-      "label": "Regions",
-      "href": "/regions"
-    },
-    {
-      "label": "Collections",
-      "href": "/collections",
+      "label": "Craft",
+      "href": "/weaves",
       "children": [
         {
-          "label": "Collections",
-          "source": "COLLECTION"
+          "label": "Weaves",
+          "source": "WEAVE"
         },
         {
-          "label": "Occasions",
-          "source": "OCCASION"
+          "label": "Regions",
+          "source": "STATE"
+        },
+        {
+          "label": "Fabrics",
+          "source": "FABRIC"
         }
       ],
       "image": "heroes/17-HH-SAR-007.png"
     },
     {
-      "label": "Our Weavers",
+      "label": "Makers",
       "href": "/weavers",
       "children": [
         {
@@ -142,19 +142,6 @@
         {
           "label": "Returns and exchanges",
           "href": "/help/returns"
-        }
-      ]
-    },
-    {
-      "label": "Account",
-      "children": [
-        {
-          "label": "My account",
-          "href": "/account"
-        },
-        {
-          "label": "Sign in",
-          "href": "/login"
         }
       ]
     }

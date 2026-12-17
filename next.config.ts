@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     { source: "/returns", destination: "/account/returns", permanent: false },
     { source: "/wishlist", destination: "/account/wishlist", permanent: false },
   ],
+  // No Next.js badge over the storefront during the demo.
+  devIndicators: false,
   // CLAUDE.md holds the agent rules; stop `next dev` writing AGENTS.md.
   agentRules: false,
   experimental: { agentUpgrade: false },

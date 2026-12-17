@@ -5,7 +5,7 @@ import { productHref, resolveLink } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
 import { hiddenContent } from "@/modules/marketing/visibility";
 import { getStrings } from "@/modules/content/strings";
-import { selectHero, type Story } from "./hero-select";
+import { pickLines, selectHero, type Story } from "./hero-select";
 
 export type HeroLink = { label: string; href: string };
 export type HeroSlideView = {
@@ -22,11 +22,13 @@ export type HeroSlideView = {
 };
 
 /**
- * The hero for this visit. A slide whose product or maker is no longer on sale
+ * The hero for this visit. The words on each slide are brand lines about
+ * HandloomHaat, not the product: a few are drawn from the stored list and drawn
+ * again every hour, so the page looks new even when a picture stays. A slide whose product or maker is no longer on sale
  * is left out, so the hero never points at something withdrawn.
  */
 export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<HeroSlideView[]> {
-  const [rows, strings, hidden] = await Promise.all([
+  const [rows, strings, hidden, taglines] = await Promise.all([
     getDb().heroSlide.findMany({
       include: {
         media: true,
@@ -36,6 +38,7 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
     }),
     getStrings(),
     hiddenContent(),
+    getDb().heroTagline.findMany({ where: { paused: false }, orderBy: { headline: "asc" }, select: { headline: true, body: true } }),
   ]);
 
   const sellable = rows.filter(
@@ -87,5 +90,8 @@ export async function getHeroSlides(now: Date, firstVisit: boolean): Promise<Her
     now,
     firstVisit,
   );
-  return ids.flatMap((id) => resolved.get(id) ?? []);
+  const slides = ids.flatMap((id) => resolved.get(id) ?? []);
+  // With no stored lines the slide keeps its own words.
+  const lines = pickLines(taglines.length, slides.length, now);
+  return slides.map((slide, i) => (lines.length > 0 ? { ...slide, headline: taglines[lines[i]].headline, body: taglines[lines[i]].body } : slide));
 }

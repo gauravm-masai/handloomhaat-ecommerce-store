@@ -234,11 +234,11 @@
   },
   {
     "key": "home.stylist.heading",
-    "text": "What are you dressing for?"
+    "text": "Not sure where to begin?"
   },
   {
     "key": "home.stylist.body",
-    "text": "Start with an occasion, a fabric or a budget. Find a shortlist of pieces that work together."
+    "text": "Tell our AI stylist your budget, fabric or mood and get a shortlist of pieces that work together."
   },
   {
     "key": "home.stylist.cta",
@@ -1735,6 +1735,134 @@
   {
     "key": "auth.signin.title",
     "text": "Sign in"
+  },
+  {
+    "key": "auth.reason.bag.signin",
+    "text": "Sign in to see your bag and check out."
+  },
+  {
+    "key": "auth.reason.bag.register",
+    "text": "Create an account to save your bag and check out."
+  },
+  {
+    "key": "auth.reason.checkout.signin",
+    "text": "Sign in to complete your purchase."
+  },
+  {
+    "key": "auth.reason.checkout.register",
+    "text": "Create an account to complete your purchase."
+  },
+  {
+    "key": "auth.reason.wishlist.signin",
+    "text": "Sign in to see the pieces you have saved."
+  },
+  {
+    "key": "auth.reason.wishlist.register",
+    "text": "Create an account to save the pieces you love."
+  },
+  {
+    "key": "auth.reason.orders.signin",
+    "text": "Sign in to track your orders and delivery."
+  },
+  {
+    "key": "auth.reason.orders.register",
+    "text": "Create an account to track your orders and delivery."
+  },
+  {
+    "key": "auth.reason.returns.signin",
+    "text": "Sign in to start or follow a return or exchange."
+  },
+  {
+    "key": "auth.reason.returns.register",
+    "text": "Create an account to manage returns and exchanges."
+  },
+  {
+    "key": "auth.reason.addresses.signin",
+    "text": "Sign in to manage your delivery addresses."
+  },
+  {
+    "key": "auth.reason.addresses.register",
+    "text": "Create an account to save your delivery addresses."
+  },
+  {
+    "key": "auth.reason.measurements.signin",
+    "text": "Sign in to see your saved blouse measurements."
+  },
+  {
+    "key": "auth.reason.measurements.register",
+    "text": "Create an account to save your blouse measurements."
+  },
+  {
+    "key": "auth.reason.settings.signin",
+    "text": "Sign in to change your account settings."
+  },
+  {
+    "key": "auth.reason.settings.register",
+    "text": "Create an account to manage your details and preferences."
+  },
+  {
+    "key": "auth.reason.account.signin",
+    "text": "Sign in to open your account."
+  },
+  {
+    "key": "auth.reason.account.register",
+    "text": "Create an account to keep your details, bag and orders in one place."
+  },
+  {
+    "key": "auth.reason.membership.signin",
+    "text": "Sign in to see your membership tier and benefits."
+  },
+  {
+    "key": "auth.reason.membership.register",
+    "text": "Create an account to join the membership and earn rewards."
+  },
+  {
+    "key": "auth.reason.offers.signin",
+    "text": "Sign in to see the offers made for you."
+  },
+  {
+    "key": "auth.reason.offers.register",
+    "text": "Create an account to unlock offers made for you."
+  },
+  {
+    "key": "auth.reason.stylist.signin",
+    "text": "Sign in to chat with your AI stylist."
+  },
+  {
+    "key": "auth.reason.stylist.register",
+    "text": "Create an account to get styling help from our AI stylist."
+  },
+  {
+    "key": "auth.reason.tryon.signin",
+    "text": "Sign in to try a saree on virtually."
+  },
+  {
+    "key": "auth.reason.tryon.register",
+    "text": "Create an account to try sarees on virtually."
+  },
+  {
+    "key": "auth.reason.customise.signin",
+    "text": "Sign in to customise this piece and add it to your bag."
+  },
+  {
+    "key": "auth.reason.customise.register",
+    "text": "Create an account to customise this piece and add it to your bag."
+  },
+  {
+    "key": "auth.reason.reviews.signin",
+    "text": "Sign in to share your review."
+  },
+  {
+    "key": "auth.reason.reviews.register",
+    "text": "Create an account to review the pieces you have bought."
+  },
+  {
+    "key": "auth.reason.help.signin",
+    "text": "Sign in so we can see your orders and help you faster."
+  },
+  {
+    "key": "auth.reason.help.register",
+    "text": "Create an account so we can help you faster next time."
   },
   {
     "key": "auth.signin.intro",

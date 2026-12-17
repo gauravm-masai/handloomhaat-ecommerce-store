@@ -69,7 +69,7 @@ export async function seedEditorial(db: PrismaClient, input: EditorialInput) {
 
   // Stories and the lookbook join the menus beside the weavers. Added once, by address.
   const additions = [
-    { menu: "HEADER" as const, group: "Our Weavers", items: [{ label: "Stories", href: "/stories" }, { label: "Lookbook", href: "/lookbook" }] },
+    { menu: "HEADER" as const, group: "Makers", items: [{ label: "Stories", href: "/stories" }, { label: "Lookbook", href: "/lookbook" }] },
     { menu: "FOOTER" as const, group: "Discover", items: [{ label: "Stories", href: "/stories" }, { label: "Lookbook", href: "/lookbook" }] },
   ];
   for (const { menu, group, items } of additions) {

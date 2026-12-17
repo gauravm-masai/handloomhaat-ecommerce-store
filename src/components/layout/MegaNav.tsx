@@ -7,12 +7,12 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import type { NavEntry } from "@/modules/content/nav";
 
+// How long a menu stays open after the pointer leaves it, so the pointer can cross to the panel.
+const CLOSE_DELAY_MS = 300;
+
 const linkClass = "type-body rounded-control px-2 py-2 font-medium whitespace-nowrap text-peacock no-underline hover:underline";
 // The row follows the homepage wireframe: 12px to 16px by window width, 60px tall, a Madder line on hover.
 const rowLink = "h-[60px] text-[clamp(0.75rem,1vw,1rem)] font-medium whitespace-nowrap text-peacock no-underline transition-shadow hover:text-madder hover:shadow-[inset_0_-2px_var(--madder)]";
-
-// Not part of the approved menu order, so they sit under "More" instead of crowding the row.
-const IN_MORE = ["/membership", "/offers"];
 
 /**
  * Centred navigation with column menus. A menu opens on hover, click, Enter or
@@ -23,18 +23,13 @@ export function MegaNav({
   entries,
   label,
   menuLabel,
-  moreLabel,
   browseLabel,
-  moreLinks,
   phoneLinks,
 }: {
   entries: NavEntry[];
   label: string;
   menuLabel: string;
-  moreLabel: string;
   browseLabel: string;
-  /** Pages listed under "More" that are not part of the menu held in the database. */
-  moreLinks: { label: string; href: string }[];
   /** Header actions that leave the row on a phone and appear in the menu instead. */
   phoneLinks: { label: string; href: string }[];
 }) {
@@ -43,13 +38,19 @@ export function MegaNav({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const menu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => menu.current?.removeAttribute("open");
+  // The panel hangs below the header's edge, a few pixels from the row. A short delay lets the pointer cross that gap.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keepOpen = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const closeSoon = () => {
+    keepOpen();
+    timer.current = setTimeout(() => setOpen(null), CLOSE_DELAY_MS);
+  };
+  useEffect(() => keepOpen, []);
 
-  const extra = entries.filter((e) => e.href && IN_MORE.includes(e.href));
-  const row: NavEntry[] = entries.filter((e) => !extra.includes(e));
-  const links = [...extra.map((e) => ({ label: e.label, href: e.href as string })), ...moreLinks];
-  if (links.length > 0) {
-    row.push({ label: moreLabel, href: null, columns: [{ heading: moreLabel, links }], picture: null });
-  }
+  const row = entries;
 
   useEffect(() => {
     if (open === null) return;
@@ -71,7 +72,7 @@ export function MegaNav({
 
   return (
     <>
-      <div ref={root} className="hidden xl:block" onMouseLeave={() => setOpen(null)} onBlur={(e) => {
+      <div ref={root} className="hidden xl:block" onMouseEnter={keepOpen} onMouseLeave={closeSoon} onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
       }}>
         <nav aria-label={label}>
@@ -79,7 +80,7 @@ export function MegaNav({
             {row.map((entry, i) => {
               const hasMenu = entry.columns.length > 0;
               return (
-                <li key={entry.label} onMouseEnter={() => setOpen(hasMenu ? i : null)}>
+                <li key={entry.label} onMouseEnter={() => { keepOpen(); setOpen(hasMenu ? i : null); }}>
                   {hasMenu ? (
                     <button
                       ref={(el) => {
@@ -112,7 +113,7 @@ export function MegaNav({
               hidden={open !== i}
               className="absolute inset-x-0 top-full z-40 border-b border-gold bg-ivory shadow-float"
             >
-              <div className="mx-auto grid max-w-page grid-cols-5 gap-8 px-8 py-8">
+              <div className="mx-auto grid max-w-page grid-cols-6 gap-8 px-8 py-8">
                 {entry.columns.map((column) => (
                   <div key={column.heading} className={column.links.length > 8 ? "col-span-2" : undefined}>
                     <h2 className="type-label mb-3 font-semibold uppercase tracking-widest text-madder">{column.heading}</h2>
@@ -180,11 +181,6 @@ export function MegaNav({
                 </details>
               ) : null}
             </div>
-          ))}
-          {moreLinks.map((l) => (
-            <Link key={l.href} href={l.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center")}>
-              {l.label}
-            </Link>
           ))}
           {phoneLinks.map((l) => (
             <Link key={l.href} href={l.href} onClick={closeMenu} className={cn(linkClass, "flex min-h-11 items-center sm:hidden")}>

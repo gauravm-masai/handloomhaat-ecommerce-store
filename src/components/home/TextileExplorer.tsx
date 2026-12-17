@@ -29,6 +29,7 @@ export function TextileExplorer({ weaves, fabrics, copy }: { weaves: TextileTile
       <Tabs
         label={copy.tabsLabel}
         variant="line"
+        hashes={{ "#weaves": "weave" }}
         lead={
           <h2 id="home-textiles" className={h2}>
             {copy.heading}

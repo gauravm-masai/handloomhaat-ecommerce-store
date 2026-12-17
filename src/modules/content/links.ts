@@ -16,8 +16,12 @@ const FILTER_PARAM: Record<TermKind, string> = {
 
 export const LISTING_PATH = "/products";
 
-export function termHref(kind: TermKind, name: string): string {
-  return `${LISTING_PATH}?${FILTER_PARAM[kind]}=${encodeURIComponent(name)}`;
+/** A menu section's share of the catalogue: one category, or everything except one. */
+export type Scope = { category?: string; not?: string };
+
+export function termHref(kind: TermKind, name: string, scope: Scope = {}): string {
+  const extra = (scope.category ? `&category=${encodeURIComponent(scope.category)}` : "") + (scope.not ? `&not=${encodeURIComponent(scope.not)}` : "");
+  return `${LISTING_PATH}?${FILTER_PARAM[kind]}=${encodeURIComponent(name)}${extra}`;
 }
 
 export function categoryHref(slug: string): string {

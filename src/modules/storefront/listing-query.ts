@@ -19,6 +19,8 @@ export type SortKey = (typeof SORT_KEYS)[number];
 export type ListingQuery = {
   q: string;
   category: string | null;
+  /** Leaves out one top category and everything under it ("Ethnic wear" is everything but sarees). */
+  not: string | null;
   collection: string | null;
   facets: Record<FacetKey, string[]>;
   sort: SortKey;
@@ -99,6 +101,7 @@ export function parseListingQuery(raw: Raw): ListingQuery {
   return {
     q: (one(raw.q) ?? "").replace(/\s+/g, " "),
     category: one(raw.category),
+    not: one(raw.not),
     collection: one(raw.collection),
     facets,
     sort: (SORT_KEYS as readonly string[]).includes(sort ?? "") ? (sort as SortKey) : "featured",
@@ -113,6 +116,7 @@ export function listingHref(path: string, query: ListingQuery, withCursor = fals
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
   if (query.category) params.set("category", query.category);
+  if (query.not) params.set("not", query.not);
   if (query.collection) params.set("collection", query.collection);
   for (const key of FACET_KEYS) for (const value of query.facets[key]) params.append(key, value);
   if (query.min !== null) params.set("min", String(query.min));
@@ -124,7 +128,7 @@ export function listingHref(path: string, query: ListingQuery, withCursor = fals
 }
 
 export const hasFilters = (query: ListingQuery) =>
-  Boolean(query.q || query.category || query.collection) || query.min !== null || query.max !== null || FACET_KEYS.some((k) => query.facets[k].length > 0);
+  Boolean(query.q || query.category || query.not || query.collection) || query.min !== null || query.max !== null || FACET_KEYS.some((k) => query.facets[k].length > 0);
 
 // ── Matching ───────────────────────────────────────────────────────────────
 
@@ -192,6 +196,7 @@ export function matchingVariants(product: ListingProduct, query: ListingQuery, s
 /** Scope: the parts of a query that narrow what the facets are drawn from (words, category, collection). */
 export function inScope(product: ListingProduct, query: ListingQuery): boolean {
   if (query.category && !product.categorySlugs.includes(query.category)) return false;
+  if (query.not && product.categorySlugs.includes(query.not)) return false;
   if (query.collection && !product.collections.some((c) => c.slug === query.collection)) return false;
   const { words } = searchOf(query.q);
   if (words.length === 0) return true;
@@ -231,6 +236,7 @@ export function mismatches(product: ListingProduct, query: ListingQuery): { tota
   const ranged = !rangeInvalid(query) && (query.min !== null || query.max !== null);
   if (search.min || search.max || ranged) check({ kind: "price" }, product.variants.some((v) => priceOk(v.pricePaise, query)));
   if (query.category) check({ kind: "category" }, product.categorySlugs.includes(query.category));
+  if (query.not) check({ kind: "category" }, !product.categorySlugs.includes(query.not));
   if (query.collection) check({ kind: "collection" }, product.collections.some((c) => c.slug === query.collection));
   for (const key of FACET_KEYS) {
     const wanted = query.facets[key];

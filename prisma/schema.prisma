@@ -1787,6 +1787,19 @@ model NavItem {
   @@map("nav_item")
 }
 
+// A brand headline and hook for the homepage hero. Written ahead of time (by AI or
+// by Marketing), not tied to any product. Each hour the hero picks a few of them.
+model HeroTagline {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  headline  String   @unique
+  body      String
+  source    String   @default("AI") // AI or MANUAL
+  paused    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("hero_tagline")
+}
+
 // Order and visibility of the homepage sections after the hero.
 model HomeSection {
   key      String  @id

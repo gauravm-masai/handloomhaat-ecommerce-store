@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { istDay, selectHero, type HeroCandidate } from "@/modules/storefront/hero-select";
+import { istDay, pickLines, selectHero, type HeroCandidate } from "@/modules/storefront/hero-select";
 
 const base: Omit<HeroCandidate, "id" | "story"> = {
   pinned: false, fallback: false, paused: false, startsAt: null, endsAt: null, weave: null, state: null,
@@ -26,12 +26,12 @@ describe("selectHero", () => {
     expect(ids[1]).toMatch(/^d/);
     expect(ids[2]).toBe("c1");
   });
-  it("is stable within a day and changes across days", () => {
-    expect(selectHero(pool, NOW, false)).toEqual(selectHero(pool, new Date(NOW.getTime() + 3_600_000), false));
-    const days = new Set(
-      [0, 1, 2, 3].map((d) => selectHero(pool, new Date(NOW.getTime() + d * 86_400_000), false).join()),
+  it("is stable within an hour and changes across hours", () => {
+    expect(selectHero(pool, NOW, false)).toEqual(selectHero(pool, new Date(NOW.getTime() + 59 * 60_000), false));
+    const hours = new Set(
+      Array.from({ length: 12 }, (_, h) => selectHero(pool, new Date(NOW.getTime() + h * 3_600_000), false).join()),
     );
-    expect(days.size).toBeGreaterThan(1);
+    expect(hours.size).toBeGreaterThan(1);
   });
   it("avoids repeating a weave while there is a choice", () => {
     for (let d = 0; d < 6; d++) {
@@ -62,6 +62,15 @@ describe("selectHero", () => {
   });
   it("returns nothing when no slide is valid", () => {
     expect(selectHero([slide("i1", "INSPIRE", { paused: true })], NOW, false)).toEqual([]);
+  });
+  it("draws different brand lines for the slides, the same all hour, new lines the next", () => {
+    const first = pickLines(24, 3, NOW);
+    expect(new Set(first).size).toBe(3);
+    expect(pickLines(24, 3, new Date(NOW.getTime() + 59 * 60_000))).toEqual(first);
+    const hours = new Set(Array.from({ length: 12 }, (_, h) => pickLines(24, 3, new Date(NOW.getTime() + h * 3_600_000)).join()));
+    expect(hours.size).toBeGreaterThan(1);
+    expect(pickLines(0, 3, NOW)).toEqual([]);
+    expect(pickLines(2, 3, NOW)).toHaveLength(3);
   });
   it("changes day at midnight in India, not UTC", () => {
     expect(istDay(new Date("2026-12-15T18:29:00Z"))).toBe(istDay(new Date("2026-12-15T00:00:00Z")));

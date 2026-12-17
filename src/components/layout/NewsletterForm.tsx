@@ -22,11 +22,11 @@ export function NewsletterForm({ copy }: { copy: Copy }) {
   }, { kind: "idle" });
   const failed = state.kind === "invalid" || state.kind === "failed";
   return (
-    <form action={action} noValidate className="flex flex-col gap-2">
-      <label htmlFor="newsletter-email" className="type-label font-medium">
+    <form action={action} noValidate className="relative">
+      <label htmlFor="newsletter-email" className="sr-only">
         {copy.label}
       </label>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2">
         <input
           id="newsletter-email"
           name="email"
@@ -38,18 +38,18 @@ export function NewsletterForm({ copy }: { copy: Copy }) {
           placeholder={copy.placeholder}
           aria-invalid={failed || undefined}
           aria-describedby="newsletter-status"
-          className="min-w-0 flex-1 rounded-[2px] border border-ivory bg-ivory p-3 text-[15px] text-ink placeholder:text-muted"
+          className="w-52 min-w-0 rounded-[2px] border border-ivory bg-ivory px-3 py-1.5 text-[13px] text-ink placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={pending}
           aria-busy={pending || undefined}
-          className="type-body min-h-11 rounded-control border border-ivory bg-transparent px-5 py-2 font-semibold text-ivory hover:bg-ivory hover:text-peacock disabled:opacity-60"
+          className="rounded-control border border-ivory bg-transparent px-3 py-1.5 text-[13px] font-semibold text-ivory hover:bg-ivory hover:text-peacock disabled:opacity-60"
         >
           {pending ? copy.pending : copy.submit}
         </button>
       </div>
-      <p id="newsletter-status" role={failed ? "alert" : "status"} className="type-label min-h-5">
+      <p id="newsletter-status" role={failed ? "alert" : "status"} className="absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded-[2px] bg-peacock text-[13px] empty:hidden">
         {state.kind === "idle" ? "" : copy.messages[state.kind]}
       </p>
     </form>

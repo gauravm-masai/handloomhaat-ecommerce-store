@@ -5,6 +5,7 @@ import { publicProducts } from "@/modules/catalog/visibility";
 import { categoryHref, parseTermRef, termHref, termPageHref, weaverHref, type TermKind } from "@/modules/content/links";
 import { mediaUrl } from "@/modules/content/media";
 import { toPicture } from "./picture";
+import { chipsThatFit } from "./chips";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type CatalogueEntry, type Picture, type ProductCard } from "./catalogue";
 import { getRankedCards, type ListingCard } from "./listing";
@@ -214,12 +215,18 @@ export async function getRegions(): Promise<RegionPanel[]> {
 
 export type ColourPanel = { name: string; swatch: Picture | null; lead: ProductCard | null; leadImage: Picture | null; pieces: number; shopHref: string };
 
-const COLOUR_COUNT = 9;
+// One row of chips at the narrowest desktop width (the content is about 1,100px wide there).
+const COLOUR_ROW_PX = 1100;
 
+/** The colours with the most products, as many as fit on one line. The rest are one click away under "All colours". */
 export async function getColours(): Promise<ColourPanel[]> {
   const [terms, catalogue] = await Promise.all([withMedia("COLOUR"), getCatalogue()]);
-  return terms.slice(0, COLOUR_COUNT).map((term) => {
-    const matching = catalogue.filter((e) => e.colours.some((c) => c.name === term.name));
+  const ranked = terms
+    .map((term) => ({ term, matching: catalogue.filter((e) => e.colours.some((c) => c.name === term.name)) }))
+    .filter((c) => c.matching.length > 0)
+    .sort((a, b) => b.matching.length - a.matching.length || a.term.name.localeCompare(b.term.name));
+  const shown = ranked.slice(0, chipsThatFit(ranked.map((c) => c.term.name), COLOUR_ROW_PX));
+  return shown.map(({ term, matching }) => {
     const lead = matching[0];
     const picture = lead?.colours.find((c) => c.name === term.name)?.picture ?? null;
     return {

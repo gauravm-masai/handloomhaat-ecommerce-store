@@ -1,12 +1,12 @@
 {
   "sections": [
     "weaves",
-    "shop",
-    "categories",
+    "regions",
     "stylist",
     "occasions",
-    "regions",
+    "categories",
     "colours",
+    "shop",
     "maker"
   ],
   "placements": {
@@ -98,6 +98,7 @@
   "heroFallback": {
     "code": "handloom-edit",
     "imageFile": "01-HH-SAR-001.png",
+    "productCode": "HH-SAR-001",
     "story": "INSPIRE",
     "label": "The handloom edit",
     "headline": "Woven by hand, rooted in place.",

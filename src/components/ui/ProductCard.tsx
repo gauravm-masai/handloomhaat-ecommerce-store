@@ -19,7 +19,7 @@ type Props = {
 export function ProductCard({ product, fromLabel, action, ratingLabel, variant = "default" }: Props) {
   const home = variant === "home";
   return (
-    <article className={home ? "group" : "group flex flex-col gap-3"}>
+    <article className={home ? "group flex h-full flex-col" : "group flex h-full flex-col gap-3"}>
       <div className={home ? "relative mb-3" : "relative"}>
         <Link href={product.href} className="block no-underline" aria-label={product.name}>
           <div className={home ? "relative aspect-[4/5] overflow-hidden bg-sage" : "relative aspect-[4/5] overflow-hidden rounded-panel bg-sage"}>
@@ -46,7 +46,7 @@ export function ProductCard({ product, fromLabel, action, ratingLabel, variant =
         <HeartButton product={{ id: product.id, name: product.name }} returnTo={product.href} className={home ? "absolute right-3 top-3 size-[38px]" : "absolute right-2 top-2"} />
         {action}
       </div>
-      <div className={home ? undefined : "flex flex-col gap-1"}>
+      <div className={home ? "flex flex-1 flex-col" : "flex flex-1 flex-col gap-1"}>
         <h3 className={home ? "font-serif text-[21px] font-semibold leading-snug text-tobacco" : "type-body font-semibold"}>
           <Link href={product.href} className={home ? "text-tobacco no-underline hover:text-madder" : "text-ink no-underline hover:underline"}>
             {product.name}
@@ -63,13 +63,14 @@ export function ProductCard({ product, fromLabel, action, ratingLabel, variant =
             </>
           ) : null}
         </p>
-        <p className={home ? "text-[15px] font-semibold text-peacock" : "type-body font-semibold text-ink"}>
+        <p className={home ? "mt-auto text-[15px] font-semibold text-peacock" : "type-body mt-auto font-semibold text-ink"}>
           {product.priceFrom ? `${fromLabel} ` : ""}
           {product.price}
         </p>
-        {ratingLabel && product.rating ? (
-          <p className="type-label text-muted">
-            {ratingLabel.replace("{average}", product.rating.average.toFixed(1)).replace("{count}", String(product.rating.count))}
+        {/* The line keeps its height without a rating, so prices line up across a row. */}
+        {ratingLabel ? (
+          <p className="type-label min-h-5 text-muted">
+            {product.rating ? ratingLabel.replace("{average}", product.rating.average.toFixed(1)).replace("{count}", String(product.rating.count)) : ""}
           </p>
         ) : null}
       </div>

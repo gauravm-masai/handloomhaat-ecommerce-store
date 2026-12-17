@@ -48,3 +48,21 @@ describe("dates and emails", () => {
     expect(addYears("2028-02-29", 1).toISOString().slice(0, 10)).toBe("2029-03-01");
   });
 });
+
+describe("why a shopper is asked to sign in", () => {
+  it("follows where they were going", async () => {
+    const { signInReason } = await import("@/modules/auth/rules");
+    expect(signInReason("/cart")).toBe("bag");
+    expect(signInReason("/account/wishlist")).toBe("wishlist");
+    expect(signInReason("/account/orders/123/invoice")).toBe("orders");
+    expect(signInReason("/account")).toBe("account");
+    expect(signInReason("/products/aruna-kanjeevaram/customise?x=1")).toBe("customise");
+    expect(signInReason("/stylist")).toBe("stylist");
+    expect(signInReason("/products/aruna")).toBeNull();
+  });
+  it("lets sign-in return to the stylist, try-on, offers and membership", async () => {
+    const { safeReturnPath } = await import("@/modules/auth/rules");
+    for (const p of ["/stylist", "/try-on", "/offers", "/membership"]) expect(safeReturnPath(p)).toBe(p);
+    expect(safeReturnPath("/staff")).toBe("/account");
+  });
+});

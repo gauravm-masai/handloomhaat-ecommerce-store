@@ -27,6 +27,7 @@ export function ProductShowcase({ arrivals, picks, copy }: { arrivals: Card[]; p
       <Tabs
         label={copy.tabsLabel}
         variant="line"
+        hashes={{ "#shop": "arrivals" }}
         lead={
           <h2 id="home-shop" className={h2}>
             {copy.heading}

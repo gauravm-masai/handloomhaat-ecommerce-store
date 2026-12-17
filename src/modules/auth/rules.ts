@@ -42,7 +42,7 @@ export const isEmail = (value: string) => value.length <= 254 && EMAIL.test(valu
 
 // Where a shopper may be sent after signing in. Anything else goes to My Account,
 // so a crafted link can never carry someone to another site or a private route they did not ask for.
-const RETURN_PREFIXES = ["/products", "/cart", "/checkout", "/account/orders", "/account", "/collections", "/weavers", "/lookbook", "/stories", "/weaves", "/account/wishlist"];
+const RETURN_PREFIXES = ["/products", "/cart", "/checkout", "/account/orders", "/account", "/collections", "/weavers", "/lookbook", "/stories", "/weaves", "/account/wishlist", "/membership", "/offers", "/stylist", "/try-on", "/reviews", "/help"];
 export const DEFAULT_RETURN = "/account";
 
 /** A same-site destination from the `next` parameter, or My Account when it is missing or not allowed. */
@@ -54,6 +54,29 @@ export function safeReturnPath(next: string | null | undefined): string {
   if (path === "/") return next;
   const allowed = RETURN_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
   return allowed ? next : DEFAULT_RETURN;
+}
+
+/** Why a shopper is being asked to sign in, taken from where they were going. Each name has its own wording in the database (auth.reason.*). */
+export type SignInReason =
+  | "bag" | "checkout" | "wishlist" | "orders" | "returns" | "addresses" | "measurements" | "settings"
+  | "account" | "membership" | "offers" | "stylist" | "tryon" | "customise" | "reviews" | "help";
+
+// The first match wins, so the specific paths come before "/account".
+const REASONS: [prefix: string, reason: SignInReason][] = [
+  ["/cart", "bag"], ["/checkout", "checkout"],
+  ["/account/wishlist", "wishlist"], ["/account/orders", "orders"], ["/account/returns", "returns"],
+  ["/account/addresses", "addresses"], ["/account/measurements", "measurements"],
+  ["/account/profile", "settings"], ["/account/security", "settings"], ["/account/preferences", "settings"],
+  ["/account", "account"], ["/membership", "membership"], ["/offers", "offers"],
+  ["/stylist", "stylist"], ["/try-on", "tryon"], ["/reviews", "reviews"], ["/help", "help"],
+];
+
+/** The reason for a checked return path (see safeReturnPath), or null when the path says nothing about intent. */
+export function signInReason(path: string): SignInReason | null {
+  const clean = path.split(/[?#]/)[0];
+  if (/^\/products\/[^/]+\/customise$/.test(clean)) return "customise";
+  if (/^\/products\/[^/]+\/reviews$/.test(clean)) return "reviews";
+  return REASONS.find(([p]) => clean === p || clean.startsWith(`${p}/`))?.[1] ?? null;
 }
 
 export type BirthDateProblem = "invalid" | "future";

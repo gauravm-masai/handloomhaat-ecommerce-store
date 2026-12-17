@@ -23,7 +23,7 @@ export function HeaderLogo() {
 /** Stacked logo reversed to Warm Ivory, for the Peacock footer. */
 export function FooterLogo() {
   const { src, width, height } = ART.stackedIvory;
-  return <Image src={src} width={width} height={height} alt="HandloomHaat" sizes="160px" className="h-auto w-40" />;
+  return <Image src={src} width={width} height={height} alt="HandloomHaat" sizes="72px" className="h-auto w-[4.5rem] shrink-0" />;
 }
 
 /** Horizontal logo for the staff workspace, which does not link to the storefront. */

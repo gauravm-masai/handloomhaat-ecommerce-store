@@ -164,3 +164,16 @@ describe("the order inside a collection", () => {
     expect(sortProducts(list, parseListingQuery({})).map((p) => p.id)).toEqual(["new", "old"]);
   });
 });
+
+describe("a menu section's scope", () => {
+  const saree = product({ categorySlugs: ["sarees", "sarees-silk"], weave: "Kanjeevaram" });
+  const shawl = product({ categorySlugs: ["accessories", "accessories-shawls"], weave: "Rong Lepcha-inspired" });
+  it("keeps a weave link inside Sarees from showing other products", () => {
+    expect(filterProducts([saree, shawl], q({ category: "sarees" })).map((p) => p.id)).toEqual([saree.id]);
+  });
+  it("shows everything except sarees for Ethnic Wear, and keeps that in the address", () => {
+    const query = q({ not: "sarees", fabric: "Silk" });
+    expect(filterProducts([saree, shawl], query).map((p) => p.id)).toEqual([shawl.id]);
+    expect(listingHref("/products", query)).toBe("/products?not=sarees&fabric=Silk");
+  });
+});

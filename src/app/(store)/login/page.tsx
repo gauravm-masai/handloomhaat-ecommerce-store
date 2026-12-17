@@ -6,7 +6,7 @@ import { AuthPage } from "@/components/auth/AuthPage";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { getShopperId } from "@/lib/session";
-import { istDate, safeReturnPath } from "@/modules/auth/rules";
+import { istDate, safeReturnPath, signInReason } from "@/modules/auth/rules";
 import { ERROR_COPY } from "@/lib/error-copy";
 import { getStrings } from "@/modules/content/strings";
 
@@ -47,15 +47,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     return `/login${q ? `?${q}` : ""}`;
   };
 
+  // The wording follows what the shopper was trying to do; with no clear intent the general text stays.
+  const reason = next ? signInReason(target) : null;
+  const intro = (m: "signin" | "register") => (reason ? s.text(`auth.reason.${reason}.${m}`) : s.text(`auth.${m}.intro`));
+
   if (mode === "register") {
     return (
-      <AuthPage title={s.text("auth.register.title")} notice={notice} intro={s.text("auth.register.intro")}>
+      <AuthPage title={s.text("auth.register.title")} notice={notice} intro={intro("register")}>
         <RegisterForm copy={copy} next={target} today={istDate(new Date())} signInHref={query()} />
       </AuthPage>
     );
   }
   return (
-    <AuthPage title={s.text("auth.signin.title")} notice={notice} intro={s.text("auth.signin.intro")}>
+    <AuthPage title={s.text("auth.signin.title")} notice={notice} intro={intro("signin")}>
       <SignInForm copy={copy} next={target} registerHref={query("register")} forgotHref="/forgot-password" />
     </AuthPage>
   );

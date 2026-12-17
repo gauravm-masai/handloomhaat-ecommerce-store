@@ -45,6 +45,8 @@ export const seedFiles = {
     heroFallback: z.object({
       code: z.string(),
       imageFile: z.string(),
+      /** The product in the picture, so the slide offers "Shop this look". */
+      productCode: z.string().optional(),
       story: z.enum(["INSPIRE", "DISCOVER", "CONNECT"]),
       label: z.string(),
       headline: z.string(),
@@ -175,9 +177,10 @@ export async function seedContent(db: PrismaClient, input: SeedInput) {
     if (!media) {
       warnings.push(`fallback hero: run import:heroes first, picture ${f.imageFile} is not loaded yet`);
     } else {
+      const product = f.productCode ? await db.product.findUnique({ where: { code: f.productCode }, select: { id: true } }) : null;
       await db.heroSlide.create({
         data: {
-          code: f.code, story: f.story, mediaId: media.id, fallback: true,
+          code: f.code, productId: product?.id ?? null, story: f.story, mediaId: media.id, fallback: true,
           label: f.label, headline: f.headline, body: f.body,
           primaryLabel: f.primaryLabel, primaryKind: f.primaryKind, primaryRef: f.primaryRef,
           secondaryLabel: f.secondaryLabel, secondaryKind: f.secondaryKind, secondaryRef: f.secondaryRef,
