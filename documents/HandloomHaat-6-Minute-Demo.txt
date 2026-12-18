@@ -9,29 +9,29 @@ BEFORE THE CLOCK  |  Private setup, before screen sharing
 02. Open six separate browser profiles named Customer, Catalogue, Artisan, Support, Finance and Owner. For the optional Mail Outbox Q&A backup at the end, also open a seventh profile named Outbox.
 03. In PowerShell, run this line to copy the exact shared demo password privately from the project configuration.
     Set-Location 'D:\Masai\GIT Repository\handloomhaat-ecommerce-store'; node --env-file=.env -e "if(!process.env.DEMO_PASSWORD)throw Error('Missing DEMO_PASSWORD');process.stdout.write(process.env.DEMO_PASSWORD)" | Set-Clipboard
-04. In each staff profile open http://localhost:3000/internal and type the corresponding Staff email below.
+04. In each staff profile open https://handloomhaat-store.vercel.app/internal and type the corresponding Staff email below.
 05. In each Password field press Ctrl+V and click Sign in; keep each account in its own profile.
 06. Open each listed destination in that staff profile after sign-in.
 
-Catalogue  madhav.jain@handloomhaat.in     http://localhost:3000/internal/catalog/products
-Artisan    varun.sen@handloomhaat.in       http://localhost:3000/internal/artisans
-Support    mira.kumar@handloomhaat.in      http://localhost:3000/internal/support/orders
-Finance    lakshmi.sharma@handloomhaat.in  http://localhost:3000/internal/finance/invoices
-Owner      lucy.sen@handloomhaat.in        http://localhost:3000/internal/analytics
+Catalogue  madhav.jain@handloomhaat.in     https://handloomhaat-store.vercel.app/internal/catalog/products
+Artisan    varun.sen@handloomhaat.in       https://handloomhaat-store.vercel.app/internal/artisans
+Support    mira.kumar@handloomhaat.in      https://handloomhaat-store.vercel.app/internal/support/orders
+Finance    lakshmi.sharma@handloomhaat.in  https://handloomhaat-store.vercel.app/internal/finance/invoices
+Owner      lucy.sen@handloomhaat.in        https://handloomhaat-store.vercel.app/internal/analytics
 
 07. In Catalogue, click Add product in a second tab and fill every required field for the new product "Demo Jamdani Saree" (weaver, weave, state, fabric, price, image) but do NOT click Save draft. Return to tab 1. Rehearse this once beforehand, then withdraw and remove the rehearsal product so the name is free.
-08. In Customer, sign in at http://localhost:3000/login with demo.customer@example.com and the same pasted password.
+08. In Customer, sign in at https://handloomhaat-store.vercel.app/login with demo.customer@example.com and the same pasted password.
 09. In Customer's account, confirm Ananya has a date of birth of 18 or over and the shared AI consent switched on (My Account, Preferences). Without these the stylist photo features and try-on are blocked.
-10. Check http://localhost:3000/cart is empty before starting; use only Ananya's demo account.
-11. Verify http://localhost:3000/products/aruna-kanjeevaram-saree is available in Maroon at Rs 18,500, and that the blouse measurement form works (see 02:00).
+10. Check https://handloomhaat-store.vercel.app/cart is empty before starting; use only Ananya's demo account.
+11. Verify https://handloomhaat-store.vercel.app/products/aruna-kanjeevaram-saree is available in Maroon at Rs 18,500, and that the blouse measurement form works (see 02:00).
 12. Rehearse the stylist once: click Ask a stylist, send "A silk saree for a wedding under Rs 20,000" and check Aruna Kanjeevaram Saree is among the suggestions. If it is not, note the wording that brings it up. The stylist shares 20 messages a day with chat and image search; try-on allows 5 previews a day. Use at most two rehearsals each, so the live run has previews left.
 13. Sign out of the Customer profile only.
-14. Open http://localhost:3000 in Customer tab 1.
-15. Open http://localhost:3000/login in Customer tab 2.
+14. Open https://handloomhaat-store.vercel.app in Customer tab 1.
+15. Open https://handloomhaat-store.vercel.app/login in Customer tab 2.
 16. Type demo.customer@example.com in Email.
 17. Paste the shared password in Password and leave the form unsubmitted.
-18. Open http://localhost:3000/products?weave=Kanjeevaram in Customer tab 3.
-19. Open http://localhost:3000/try-on?product=aruna-kanjeevaram-saree in Customer tab 4. It needs sign-in, so sign in as Ananya in tab 2 first if the page redirects, then reload tab 4. Choose a prepared full-length photo of an adult volunteer (yours, with consent), tick "I agree to use my photo for this try-on session." and leave "Preview on me" unclicked. The photo is held only for the session and never saved; if the session expires before the demo, choose it again.
+18. Open https://handloomhaat-store.vercel.app/products?weave=Kanjeevaram in Customer tab 3.
+19. Open https://handloomhaat-store.vercel.app/try-on?product=aruna-kanjeevaram-saree in Customer tab 4. It needs sign-in, so sign in as Ananya in tab 2 first if the page redirects, then reload tab 4. Choose a prepared full-length photo of an adult volunteer (yours, with consent), tick "I agree to use my photo for this try-on session." and leave "Preview on me" unclicked. The photo is held only for the session and never saved; if the session expires before the demo, choose it again.
 20. Return to Customer tab 1 with Ctrl+1.
 21. Clear the password from the clipboard by copying the word Aruna.
 22. Keep this script visible privately and use the taskbar to switch between named profiles.
@@ -169,11 +169,11 @@ Q&A BACKUP  |  New customer and the Mail Outbox (not shown live, not timed)
 Why: email is simulated. Nothing leaves the app; messages are saved to a table that only the Mail Outbox login can read. A new customer gets a welcome message the moment they register, and a membership welcome if they choose to join.
 Setup, privately, before the demo:
 B1. The Mail Outbox login belongs to the database admin, Vikram Joshi (vikram.joshi@handloomhaat.in). Its email is SEED_OUTBOX_EMAIL in .env and its generated password is SEED_OUTBOX_PASSWORD. Do not show either on screen. For the deployed site, set both in the production environment and run npm run setup:staff against production once.
-B2. In the Outbox profile open http://localhost:3000/internal, sign in as Vikram Joshi with SEED_OUTBOX_PASSWORD (not the shared demo password). It opens http://localhost:3000/internal/mail on its own. This account can open nothing else.
+B2. In the Outbox profile open https://handloomhaat-store.vercel.app/internal, sign in as Vikram Joshi with SEED_OUTBOX_PASSWORD (not the shared demo password). It opens https://handloomhaat-store.vercel.app/internal/mail on its own. This account can open nothing else.
 Steps, if asked "what happens when a new customer registers?":
-B3. In a private window open http://localhost:3000/login?mode=register and register a fictional shopper (for example new.shopper@example.com), with a date of birth of 18 or over and a strong password.
+B3. In a private window open https://handloomhaat-store.vercel.app/login?mode=register and register a fictional shopper (for example new.shopper@example.com), with a date of birth of 18 or over and a strong password.
 B4. Switch to Outbox, type the new email in Search recipient, subject or type, click Apply, and open "Welcome to HandloomHaat". Say "This is the simulated email. Only this login can read it."
-B5. Optional: in the private window open http://localhost:3000/membership and click the join button. Say "Registration never enrols anyone; the shopper chooses to join, at Silver." Refresh Outbox to show "Welcome to HandloomHaat membership".
+B5. Optional: in the private window open https://handloomhaat-store.vercel.app/membership and click the join button. Say "Registration never enrols anyone; the shopper chooses to join, at Silver." Refresh Outbox to show "Welcome to HandloomHaat membership".
 B6. Optional: in the private window use Forgot password for the same email, then refresh Outbox to show the password-reset message and its single-use link.
 Also visible there: the order confirmation for Ananya's demo order, in the same list.
 Afterwards: the demo shopper stays in the database. Remove it, or keep it and use a different fictional email next time. Sign out of Outbox when done.
