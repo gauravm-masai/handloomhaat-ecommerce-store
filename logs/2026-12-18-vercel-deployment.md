@@ -17,6 +17,7 @@ This is a written summary of the session, not a raw `/export`. Run `/export` and
 9. Vercel import steps: the build settings, importing the old `.env`, no `TIMER_SECRET` and no `GEMINI_IMAGE_MODEL` in `.env`, the optional integrations screen, "deployment is done, what next?", and "I have not set `APP_URL`".
 10. "New Arrivals and India through its weaves do not prioritise sarees: silk sarees, silk cotton sarees, cotton sarees first."
 11. "In which repository have you changed these files?" Then: "I have committed and pushed to the deployment repo." Then: "Generate log for this session."
+12. "Help me set up the Supabase cron for the timer." Then: "Generate log for this session."
 
 ## Decisions (mine)
 
@@ -35,6 +36,7 @@ This is a written summary of the session, not a raw `/export`. Run `/export` and
 - **Data check, read-only:** `db:check` connected. `testdata:rehearse` rolled back with nothing to add, so every row in `data/test/HH-CSV` already existed. `catalog:verify` passed all 19 checks (150 products, 321 SKUs, 31 weavers).
 - **Offers:** stories (6), lookbooks (4), weave stories (31), nav items, hero slides and taglines were present. The sample offers from `seed:offers` were missing. `npm run seed:offers` added the campaign "December festive edit" and 5 offers (additive). All three collection-scoped offers are linked to their collections, which hold 59, 21 and 59 products.
 - **Vercel:** imported `handloomhaat-store`, default build settings, optional integrations skipped, environment variables taken from the old `.env` with `APP_ENV`, the seed variables and `PRODUCTION_PROJECT_REF` removed. `TIMER_SECRET` made up fresh. Deployed to `handloomhaat-store.vercel.app`. `APP_URL` was not set at first and has to match that address, followed by a redeploy.
+- **Timer setup (guidance only, nothing run by me):** steps given for Supabase: enable `pg_cron` and `pg_net`; store `TIMER_SECRET` in Vault; schedule `handloomhaat-timer` every minute to `POST https://handloomhaat-store.vercel.app/api/timer` with a bearer header read from Vault; check `net._http_response` (200 good; 401 JSON means the secrets differ; 401 or 403 HTML means Vercel protection); stop the local timer; watch seeded open orders once the timer runs.
 - **Home page order fix:** the 17 Dec category order was only used in shop listings. `src/modules/storefront/home.ts` now sorts the catalogue by it for "In the shop → New Arrivals" and for the state panels in "India, through its weaves". `categoryRank` in `listing-query.ts` now accepts any object with `categorySlugs`. Checked against live data: the first four New Arrivals are silk sarees. Copied to `handloomhaat-store`, committed and pushed by me, and redeployed by Vercel.
 
 ## Files changed
@@ -50,7 +52,7 @@ Database: 5 offers and 1 campaign added by `seed:offers`. No other writes.
 ## Open items
 
 - Set `APP_URL` to `https://handloomhaat-store.vercel.app` in Vercel and redeploy, if not done.
-- Set up the one-minute timer with Supabase Cron (`POST /api/timer`, bearer `TIMER_SECRET`) and stop the local timer.
+- Run the Supabase Cron SQL for the timer myself, confirm a 200 in `net._http_response`, and stop the local timer.
 - Smoke test the live site (login, filter, stitching charge, checkout, staff login, timer).
 - Lighthouse on the live catalogue and product pages (desktop).
 - Commit the original repository and record the shared-database decision in `decisions.md`.
