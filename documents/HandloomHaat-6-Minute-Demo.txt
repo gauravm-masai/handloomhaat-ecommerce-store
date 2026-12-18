@@ -38,11 +38,11 @@ Owner      lucy.sen@handloomhaat.in        https://handloomhaat-store.vercel.app
 23. Start screen sharing on the storefront and start the six-minute timer.
 
 00:00-00:20  |  Meet the shopper
-00:00  Say "Ananya is looking for a silk saree and wants to know who made it."
+00:00  Say "Madhu is looking for a silk saree and wants to know who made it."
 00:04  Show the rotating homepage banner.
 00:07  Scroll through the collections to Behind the Loom.
 00:11  Press Ctrl+2 to show Ananya's prepared login.
-00:14  Click Sign in.
+00:14  Click Sign in. (madhu.gupta@demo.handloomhaat.in / !Test1234)
 00:18  Wait for sign-in to finish before switching tabs.
 
 00:20-00:40  |  Filter the catalogue
@@ -82,6 +82,7 @@ Owner      lucy.sen@handloomhaat.in        https://handloomhaat-store.vercel.app
 02:20  Click Add to bag once.
 02:23  Click View bag.
 02:26  Check the bag shows one Aruna saree with Blouse stitching; leave coupons, points and gift options unused.
+bust - 36, underbust - 32, waist - 30, shoulder - 14, armhole - 16, front neck depth - 6, back neck depth - 7, blouse length - 15.25
 
 02:30-02:50  |  HIGHLIGHT: Virtual try-on (result)
 02:30  Press Ctrl+4 to return to the try-on page.

@@ -14,6 +14,8 @@ export function getDb(): PrismaClient {
 
   cache.prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
+    // Prisma stops a transaction after 5 seconds. Checkout does many queries in one, and over a remote database that is not enough.
+    transactionOptions: { maxWait: 10_000, timeout: 30_000 },
   });
   return cache.prisma;
 }
