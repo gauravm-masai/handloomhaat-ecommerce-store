@@ -11,6 +11,8 @@ This is a written summary of the session, not a raw `/export`. Run `/export`, re
 3. "Not changed: decisions.md, README.md and scripts/staff-mail.ts still say the outbox screen is not built yet. - update these"
 4. "Generate log for this session and update demo script with outbox access for user registration."
 5. "Send a welcome email on registration too. And set db admin account (DB_ADMIN_CONTACT_EMAIL=vikram.joshi@handloomhaat.in) as the account to access outbox."
+6. "Have all the changes been made to deployment repository as well?"
+7. "Generate logs for this session."
 
 ## 1. Finding: no screen existed
 
@@ -78,6 +80,12 @@ Added an untimed Q&A backup section, "New customer and the Mail Outbox", and a n
 - Not done: the deployed (production) database has no outbox account yet. Set `SEED_OUTBOX_EMAIL` and a password in the production environment and run `npm run setup:staff` against it.
 - Docs updated: `decisions.md` (two bullets), `README.md` (outbox row names the database administrator), and the demo script (Q&A backup now registers, then reads "Welcome to HandloomHaat" in the outbox as Vikram Joshi; the membership welcome is optional). Section 7 above is superseded: registration now does send a welcome email.
 - Slip: I ran a repository-wide `grep -r` that took over two minutes and moved to the background. It was read-only and finished on its own.
+
+## 9. Deployment repository check
+
+Compared every changed or new file under `src/` in the main repository with `handloomhaat-store`: 10 files, all byte-for-byte identical (the welcome email in `auth/service.ts`; the outbox page, layout, list component and `modules/mail/outbox.ts`; the four `staff-auth` files; `access/setup.ts`). Nothing changed under `prisma/` or `public/`. The deploy repository's `git status` listed only `auth/service.ts` as modified by then, so the other nine files had apparently been committed there by the owner in between. The deploy repository has no `node_modules`, so it was not type-checked or built there; the identical code type-checks and builds in the main repository.
+
+Main-repository-only by rule: `scripts/`, tests, `decisions.md`, `README.md`, the demo script and this log.
 
 ## Open items
 
