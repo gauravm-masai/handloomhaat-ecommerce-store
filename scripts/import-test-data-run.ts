@@ -94,7 +94,6 @@ async function main() {
   const oid = (k: string) => fid("order", k);
   const lid = (k: string) => fid("line", k);
   const staffByKey = new Map(staff.map((s) => [s.staff_key, s]));
-  const custByKey = new Map(customers.map((c) => [c.customer_key, c]));
   const addrByKey = new Map(addresses.map((a) => [a.address_key, a]));
   const orderByKey = new Map(orders.map((o) => [o.order_key, o]));
   const lineByKey = new Map(items.map((l) => [l.line_key, l]));
@@ -219,7 +218,6 @@ async function main() {
       for (const o of sortedOrders) {
         const a = addrByKey.get(o.address_key)!;
         const ls = linesOf.get(o.order_key)!.sort((x, y) => num(x.line_no) - num(y.line_no));
-        const customised = ls.some((l) => l.customised === "True");
         const red = redeemOf.get(o.order_key);
         const gross = newGross(o);
         const disc = num(o.discount_paise);
@@ -495,7 +493,8 @@ async function main() {
       const mailRows = mail.map((m) => {
         const key = /\bO\d{4}\b/.exec(`${m.subject} ${m.body}`)?.[0];
         const o = key ? orderByKey.get(key) : undefined;
-        let body = m.body, subject = m.subject;
+        let body = m.body;
+        const subject = m.subject;
         if (o && feeOrder.has(o.order_key)) {
           body = body.replace(`INR ${(num(o.paid_paise) / 100).toFixed(2)}`, `INR ${(newPaid(o) / 100).toFixed(2)}`).replace(o.promised_date, promised(o));
         }

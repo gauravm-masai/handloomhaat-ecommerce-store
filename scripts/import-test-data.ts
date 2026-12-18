@@ -155,7 +155,6 @@ async function main() {
     check(n(l.gross_paise) === n(l.unit_paise) * n(l.qty), "BLOCKER", "order_items", l.line_key, "gross != unit * qty");
   }
   const custLines = T.order_items.filter((l) => l.customised === "True");
-  const noFee = custLines.filter((l) => n(l.gross_paise) === n(l.unit_paise) * n(l.qty));
   say(`**Orders:** ${T.orders.length}, status ${fmt(count(T.orders, (o) => o.status))}. ${reconciled} reconcile exactly (lines to order, gross - discount - points - gift = paid). Lines ${T.order_items.length}. Gift-wrapped ${T.orders.filter((o) => o.gift_wrap === "True").length}. Shipping outside India ${T.orders.filter((o) => addr.get(o.address_key)?.country !== "IN").length}. Paid total ${sum(T.orders, (o) => n(o.paid_paise))} paise.`);
   // Customisation fees are recomputed with the app's own rule (decision of 17 Dec 2026): the CSV totals leave them out.
   const settingRows = await q<{ key: string; value: unknown }>(`select key, value from setting where key in ('pricing.customColourBps','pricing.stitchingBps','pricing.stitchingMinPaise','delivery.baseDays','delivery.customColourDays','delivery.stitchingDays')`);
