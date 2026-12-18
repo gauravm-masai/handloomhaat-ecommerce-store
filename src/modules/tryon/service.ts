@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import sharp from "sharp";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { generateImage as realGenerate, type GenerateImage, type ImageData } from "@/modules/ai/gemini";
+import { type GenerateImage, type ImageData } from "@/modules/ai/gemini";
+import { aiAvailable, generateImageFor } from "@/modules/ai/gateway";
 import { istDate, release, reserveTryOn, settle, tryOnRemaining } from "@/modules/ai/quota";
 import { isShade } from "@/modules/cart/shade";
 import { productsFor } from "@/modules/catalog/visibility";
@@ -179,7 +180,7 @@ type Deps = { generate?: GenerateImage; garment?: (url: string) => Promise<Image
  * memory: neither is written to the database, file storage or a log.
  */
 export async function createPreview(customerId: string | null, raw: unknown, photo: Buffer, deps: Deps = {}): Promise<PreviewResult> {
-  const { generate = realGenerate, garment = fetchGarment, now = new Date() } = deps;
+  const { generate = generateImageFor("try_on"), garment = fetchGarment, now = new Date() } = deps;
   const allowed = async (): Promise<"signin" | "underage" | "consent" | null> => {
     const who = await eligibility(customerId, now);
     if (who !== "ok") return who === "guest" ? "signin" : "underage";
@@ -201,6 +202,8 @@ export async function createPreview(customerId: string | null, raw: unknown, pho
   const shade = customColour && customColour !== variant.colour ? customColour : null;
   if (shade && !(found.item.customColours && (found.item.customColours.includes(shade) || isShade(shade)))) return { kind: "invalid" };
 
+  // Paused or switched off: the photo is never opened.
+  if (!(await aiAvailable("try_on"))) return { kind: "unavailable" };
   const person = await preparePhoto(photo);
   if (!person) return { kind: "photo" };
 

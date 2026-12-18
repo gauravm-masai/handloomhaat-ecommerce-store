@@ -1,0 +1,167 @@
+HANDLOOMHAAT  |  SIX-MINUTE LIVE DEMO
+Ananya asks the AI stylist for a silk saree, tries it on, buys it with blouse stitching, and we follow that same saree, maker, order and invoice. Staff then add a new product that appears in the store.
+Times are elapsed targets. Each timed line is one action or one spoken cue.
+Highlights: Ask a stylist (00:40-01:15) and Virtual try-on (01:35-02:00 and 02:30-02:50). Both use Gemini and need sign-in.
+Also proves the brief's "Done when": filter to Kanjeevaram, stitching asks for measurements and adds the charge, measurements are on the order, and a product added by staff appears in the store.
+
+BEFORE THE CLOCK  |  Private setup, before screen sharing
+01. Start the populated demo application at http://localhost:3000 with its database and Gemini key connected. (Keep the deployed Vercel address open in a spare tab as a backup.)
+02. Open six separate browser profiles named Customer, Catalogue, Artisan, Support, Finance and Owner.
+03. In PowerShell, run this line to copy the exact shared demo password privately from the project configuration.
+    Set-Location 'D:\Masai\GIT Repository\handloomhaat-ecommerce-store'; node --env-file=.env -e "if(!process.env.DEMO_PASSWORD)throw Error('Missing DEMO_PASSWORD');process.stdout.write(process.env.DEMO_PASSWORD)" | Set-Clipboard
+04. In each staff profile open http://localhost:3000/internal and type the corresponding Staff email below.
+05. In each Password field press Ctrl+V and click Sign in; keep each account in its own profile.
+06. Open each listed destination in that staff profile after sign-in.
+
+Catalogue  madhav.jain@handloomhaat.in     http://localhost:3000/internal/catalog/products
+Artisan    varun.sen@handloomhaat.in       http://localhost:3000/internal/artisans
+Support    mira.kumar@handloomhaat.in      http://localhost:3000/internal/support/orders
+Finance    lakshmi.sharma@handloomhaat.in  http://localhost:3000/internal/finance/invoices
+Owner      lucy.sen@handloomhaat.in        http://localhost:3000/internal/analytics
+
+07. In Catalogue, click Add product in a second tab and fill every required field for the new product "Demo Jamdani Saree" (weaver, weave, state, fabric, price, image) but do NOT click Save draft. Return to tab 1. Rehearse this once beforehand, then withdraw and remove the rehearsal product so the name is free.
+08. In Customer, sign in at http://localhost:3000/login with demo.customer@example.com and the same pasted password.
+09. In Customer's account, confirm Ananya has a date of birth of 18 or over and the shared AI consent switched on (My Account, Preferences). Without these the stylist photo features and try-on are blocked.
+10. Check http://localhost:3000/cart is empty before starting; use only Ananya's demo account.
+11. Verify http://localhost:3000/products/aruna-kanjeevaram-saree is available in Maroon at Rs 18,500, and that the blouse measurement form works (see 02:00).
+12. Rehearse the stylist once: click Ask a stylist, send "A silk saree for a wedding under Rs 20,000" and check Aruna Kanjeevaram Saree is among the suggestions. If it is not, note the wording that brings it up. The stylist shares 20 messages a day with chat and image search; try-on allows 5 previews a day. Use at most two rehearsals each, so the live run has previews left.
+13. Sign out of the Customer profile only.
+14. Open http://localhost:3000 in Customer tab 1.
+15. Open http://localhost:3000/login in Customer tab 2.
+16. Type demo.customer@example.com in Email.
+17. Paste the shared password in Password and leave the form unsubmitted.
+18. Open http://localhost:3000/products?weave=Kanjeevaram in Customer tab 3.
+19. Open http://localhost:3000/try-on?product=aruna-kanjeevaram-saree in Customer tab 4. It needs sign-in, so sign in as Ananya in tab 2 first if the page redirects, then reload tab 4. Choose a prepared full-length photo of an adult volunteer (yours, with consent), tick "I agree to use my photo for this try-on session." and leave "Preview on me" unclicked. The photo is held only for the session and never saved; if the session expires before the demo, choose it again.
+20. Return to Customer tab 1 with Ctrl+1.
+21. Clear the password from the clipboard by copying the word Aruna.
+22. Keep this script visible privately and use the taskbar to switch between named profiles.
+23. Start screen sharing on the storefront and start the six-minute timer.
+
+00:00-00:20  |  Meet the shopper
+00:00  Say "Ananya is looking for a silk saree and wants to know who made it."
+00:04  Show the rotating homepage banner.
+00:07  Scroll through the collections to Behind the Loom.
+00:11  Press Ctrl+2 to show Ananya's prepared login.
+00:14  Click Sign in.
+00:18  Wait for sign-in to finish before switching tabs.
+
+00:20-00:40  |  Filter the catalogue
+00:20  Press Ctrl+3 to open the Kanjeevaram results.
+00:22  Press Ctrl+R to load the results under Ananya's signed-in session.
+00:25  Point to the active Kanjeevaram filter.
+00:28  Add a State filter (Tamil Nadu) and show the list narrow.
+00:33  Add a price range and show the list narrow again.
+00:38  Say "Weave, state, fabric and price filter the real database. Or she can simply ask."
+
+00:40-01:15  |  HIGHLIGHT: Ask a stylist
+00:40  Press Ctrl+1, then click Ask a stylist in the header.
+00:43  Click the prompt "A silk saree for a wedding under Rs 20,000".
+00:46  Say "The stylist is Gemini, and it only suggests pieces from our weavers."
+00:55  Show the suggestions as they appear and point to the budget and weave in the reply.
+01:05  Click Aruna Kanjeevaram Saree in the suggestions.
+01:10  Show Maroon and the Rs 18,500 product price.
+
+01:15-01:35  |  Meet the maker
+01:15  Click the second gallery image.
+01:18  Hover over the fabric to show the weave in detail.
+01:21  Open Craft passport and show Tamil Nadu and silk; point out the AI-generated story label.
+01:27  Say "Kavitha Elango made this saree. We'll find her record in the artisan workspace."
+01:32  Return to the purchase controls.
+
+01:35-02:00  |  HIGHLIGHT: Virtual try-on (start)
+01:35  Press Ctrl+4 to open the staged try-on page with Ananya's photo and consent already set.
+01:38  Click Preview on me.
+01:41  Say "Adults only, five previews a day. The photo is never saved, and every result is labelled an AI illustration."
+01:50  Press Ctrl+1 to return to the product page while the preview is created (up to a minute).
+
+02:00-02:30  |  Add blouse stitching with measurements
+02:00  Keep Maroon, quantity 1 and standard colour.
+02:02  Tick Add blouse stitching and show the fee line in the price quote.
+02:06  Say "Stitching is 10% of the saree price, or Rs 799 if that is higher. Here it is Rs 1,850."
+02:12  Enter the prepared blouse measurements in inches and save them.
+02:20  Click Add to bag once.
+02:23  Click View bag.
+02:26  Check the bag shows one Aruna saree with Blouse stitching; leave coupons, points and gift options unused.
+
+02:30-02:50  |  HIGHLIGHT: Virtual try-on (result)
+02:30  Press Ctrl+4 to return to the try-on page.
+02:32  Show Ananya's preview and the "AI illustration" label.
+02:38  Say "Colour and drape may vary. The preview shows the saree only, not the stitched blouse."
+02:42  Click End session and show "Your photo and preview have been cleared."
+02:47  Press Ctrl+1 to return to the bag.
+
+02:50-03:35  |  Pay, fail once, then succeed
+02:50  Click Proceed to checkout.
+02:53  Select Home for Ananya Mehta, 1, Lotus Demo Lane, Hyderabad, Telangana 500001, India, 9000000010.
+02:57  Click Continue to payment.
+03:00  Select Net banking.
+03:03  Select Demo Bank of Bharat under Choose your bank.
+03:06  Select Payment fails in the demo controls.
+03:08  Click Pay once.
+03:12  Show "The payment did not go through." and say "The bag is kept."
+03:16  Select Payment succeeds on the same payment screen.
+03:18  Confirm Demo Bank of Bharat is still selected.
+03:20  Click Pay once and wait for confirmation.
+03:25  Show the confirmed order and read Total paid aloud (expect Rs 20,350 including stitching).
+03:29  Select only the new order number, including its prefix and hyphens, excluding any decorative #.
+03:31  Press Ctrl+C; keep this number on the clipboard until both staff searches are complete.
+
+03:35-03:55  |  Track and invoice
+03:35  Click Track this order and show the status and delivery timeline (5 days plus 7 for stitching).
+03:40  Click View invoice.
+03:44  Show the Blouse stitching line and the separate tax line.
+03:49  Read the invoice number and total aloud for comparison with Finance.
+
+03:55-04:25  |  Staff add a product and it appears in the store
+03:55  Switch to Catalogue, signed in as Madhav Jain.
+03:58  Click Search name, code or SKU and TYPE HH-SAR-001 without using the clipboard.
+04:03  Open Aruna Kanjeevaram Saree, show Maroon variant HH-SAR-001-MAROON at Rs 18,500 linked to Kavitha Elango, and leave it unchanged.
+04:08  Switch to the second tab with the prepared Demo Jamdani Saree form and click Save draft.
+04:12  Click Publish and show "Published. It is in the store now."
+04:16  Switch to Customer, press Ctrl+3 and search Demo Jamdani.
+04:22  Show the new product in the store; say "Added by staff, live for shoppers."
+
+04:25-04:40  |  Verify the maker
+04:25  Switch to Artisan, signed in as Varun Sen.
+04:28  Click Search name, code, state, town or craft and TYPE WV001 without using the clipboard.
+04:32  Open Kavitha Elango's profile and show her craft background and portfolio.
+04:37  Say "This is the maker Ananya saw on the product page."
+
+04:40-05:05  |  Find the order and its measurements
+04:40  Switch to Support, signed in as Mira Kumar.
+04:43  Click Search order number, customer name or email.
+04:45  Press Ctrl+V to insert the order number captured at 03:31.
+04:47  Click Apply.
+04:50  Click the matching order number.
+04:53  Show Ananya Mehta, one maroon Aruna Kanjeevaram Saree with Blouse stitching, and the saved measurements.
+04:59  Point to the current fulfilment status without changing it.
+05:02  Say "Customised orders cannot be cancelled; plain ones pack automatically after 10 minutes."
+
+05:05-05:25  |  Match the invoice
+05:05  Switch to Finance, signed in as Lakshmi Sharma.
+05:08  Click Search invoice, order or customer.
+05:10  Press Ctrl+V to reuse the same order number.
+05:12  Click Apply.
+05:15  Click the matching invoice number.
+05:19  Compare the invoice number and final total with the customer invoice shown at 03:49.
+
+05:25-06:00  |  Close with the business view
+05:25  Switch to Owner, signed in as Lucy Sen.
+05:28  Click 7 days.
+05:31  Click Booked sales to open the daily figures.
+05:36  Say "We traced Ananya's saree from the stylist to Kavitha's loom to a paid invoice, with her measurements saved on the order."
+05:48  Say "Access, marketing and loyalty are built too; happy to show any in questions."
+06:00  Stop the timer and end screen sharing.
+
+RUN NOTES
+This run creates one demo order (one failed and one successful simulated payment) and one new published product. It uses one stylist message and one try-on preview.
+Staff actions are read-only except publishing Demo Jamdani Saree. After the demo, withdraw that product.
+Use the live total and identifiers because checkout generates them. The 03:25 total of Rs 20,350 is Rs 18,500 plus Rs 1,850 stitching; confirm it in rehearsal.
+If the clipboard changes, return to the customer invoice and recopy the order number, not the invoice number.
+If AI fails: the app shows "AI is not available right now". Say so, click Kanjeevaram in tab 3 and open Aruna from there; for try-on, skip 02:30-02:50 and say it is a Gemini call that is down. Do not retry on camera.
+If the try-on preview is not ready at 02:30, keep talking through checkout and return to tab 4 at 03:35 after the invoice.
+If running late before payment, select Payment succeeds immediately and click Pay only once.
+If still late, cut in this order: the price filter (00:33), the Artisan segment (04:25-04:40), then the Finance segment (05:05-05:25).
+This script is tight: rehearse it twice with a timer.
+Q&A backups, not shown live: Access staff admin (isha.iyer@handloomhaat.in), Marketing campaigns, loyalty tiers, image search, custom colour preview.
+Not verified against the screens: the State and price filter controls, the stylist suggestion cards and whether Aruna appears, the blouse measurement form fields, the new-product required fields, and how long the try-on photo stays held in a session. Walk through them once and correct the wording.

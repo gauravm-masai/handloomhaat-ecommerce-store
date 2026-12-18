@@ -11,6 +11,14 @@ This is Evaluation 1 of the LEAP AI Residency. It must be built from scratch wit
 - **Shopper:** filters by weave and region, adds blouse stitching, buys.
 - **Staff (the brief's "admin"):** adds and edits products and weavers, sees and fulfils orders.
 
+## Two repositories
+
+- **Main repository** (`handloomhaat-ecommerce-store`): the working repository. It holds the code, tests, documents, PRDs, logs and decisions.
+- **Vercel deploy repository** (`handloomhaat-store`, a folder next to this one): the version deployed to Vercel. It holds the application code only, with no tests, documents, PRDs, logs or decisions.
+- **Every code change** (under `src/`, `prisma/`, `public/` and the build or config files) is made in both repositories, kept identical, so what is deployed matches what was built and tested.
+- **Everything else** (documents, PRDs, tests, logs, decisions, `CLAUDE.md`, `README.md`, scripts and other non-deployed files) goes only in the main repository.
+- Test and verify in the main repository. Never commit, stage or push in either repository: I make all commits.
+
 ## Sources of truth
 
 - `documents/27 HandloomHaat_ Evaluation 1 brief.docx`: what is required.

@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
-import { generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { type Generate } from "@/modules/ai/gemini";
+import { generateFor } from "@/modules/ai/gateway";
 import { checkStory, sourceKey, STORY_SYSTEM, storyPrompt } from "./rules";
 
 /**
@@ -26,7 +27,7 @@ export type MadeStory = "saved" | "exists" | "failed";
  * Failure leaves the product pages as they are, without a story.
  */
 export async function makeWeaveStory(weave: string, state: string, deps: { generate?: Generate } = {}): Promise<MadeStory> {
-  const { generate = realGenerate } = deps;
+  const { generate = generateFor("weave_story") } = deps;
   const db = getDb();
   const key = sourceKey(weave, state);
   if (await db.weaveStory.findFirst({ where: { sourceKey: key }, select: { id: true } })) return "exists";

@@ -2,7 +2,8 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { generateImage as realGenerate, type GenerateImage, type ImageData } from "@/modules/ai/gemini";
+import { type GenerateImage, type ImageData } from "@/modules/ai/gemini";
+import { aiAvailable, generateImageFor } from "@/modules/ai/gateway";
 import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { isShade } from "@/modules/cart/shade";
@@ -50,7 +51,7 @@ async function allowed(customerId: string | null): Promise<"signin" | "aiConsent
  * checked before and again after the AI answers.
  */
 export async function createColourPreview(customerId: string | null, raw: unknown, deps: Deps = {}): Promise<ColourPreviewResult> {
-  const { generate = realGenerate, photo = fetchPhoto, now = new Date() } = deps;
+  const { generate = generateImageFor("colour_preview"), photo = fetchPhoto, now = new Date() } = deps;
   const refused = await allowed(customerId);
   if (refused) return { kind: refused };
   const id = customerId!;
@@ -71,6 +72,7 @@ export async function createColourPreview(customerId: string | null, raw: unknow
   const url = picture?.fullUrl ?? picture?.url;
   if (!url) return { kind: "unavailable" };
 
+  if (!(await aiAvailable("colour_preview"))) return { kind: "unavailable" };
   const key = `colour:${requestKey}`;
   // A picture is never stored, so a used key cannot be answered again; it must not be a way round the allowance.
   const used = await getDb().aiUsage.findUnique({ where: { customerId_requestKey: { customerId: id, requestKey: key } }, select: { status: true } });

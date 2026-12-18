@@ -397,7 +397,7 @@ export const CATEGORY_ORDER: readonly (readonly string[])[] = [
 ];
 
 /** Where a product's category sits in CATEGORY_ORDER. A category not named there goes after all that are. */
-export function categoryRank(product: ListingProduct): number {
+export function categoryRank(product: Pick<ListingProduct, "categorySlugs">): number {
   const at = CATEGORY_ORDER.findIndex((slugs) => slugs.some((s) => product.categorySlugs.includes(s)));
   return at < 0 ? CATEGORY_ORDER.length : at;
 }

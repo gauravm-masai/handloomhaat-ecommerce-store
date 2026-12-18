@@ -9,7 +9,7 @@ import { chipsThatFit } from "./chips";
 import { termsInUse } from "@/modules/content/nav";
 import { getCatalogue, type CatalogueEntry, type Picture, type ProductCard } from "./catalogue";
 import { getRankedCards, type ListingCard } from "./listing";
-import { parseListingQuery } from "./listing-query";
+import { categoryRank, parseListingQuery } from "./listing-query";
 
 const SLOT = {
   weaves: "home.weaves",
@@ -23,6 +23,27 @@ const SLOT = {
 const placements = cache(async (slot: string) =>
   getDb().placement.findMany({ where: { slot, active: true }, orderBy: [{ position: "asc" }, { id: "asc" }] }),
 );
+
+/**
+ * The catalogue in the shop's category order (decisions.md, "Category order in listings"): silk sarees,
+ * silk cotton sarees, cotton sarees, then the rest. Newest first inside each group. A stable sort keeps that.
+ */
+const inCategoryOrder = cache(async (): Promise<CatalogueEntry[]> => {
+  const [catalogue, categories] = await Promise.all([
+    getCatalogue(),
+    getDb().category.findMany({ select: { id: true, slug: true, parentId: true } }),
+  ]);
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const slugsOf = (id: string | null) => {
+    const slugs: string[] = [];
+    for (let at = id ? byId.get(id) : undefined; at; at = at.parentId ? byId.get(at.parentId) : undefined) slugs.push(at.slug);
+    return slugs;
+  };
+  return catalogue
+    .map((entry) => ({ entry, rank: categoryRank({ categorySlugs: slugsOf(entry.categoryId) }) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map((r) => r.entry);
+});
 
 const coverOf = (entries: CatalogueEntry[]): Picture | null => entries.find((e) => e.card.image)?.card.image ?? null;
 
@@ -89,7 +110,7 @@ const SHOP_COUNT = 4;
 const forQuickView = (cards: ProductCard[]): Promise<ListingCard[]> => getRankedCards(cards.map((c) => c.code), parseListingQuery({}));
 
 export async function getNewArrivals(): Promise<ListingCard[]> {
-  return forQuickView((await getCatalogue()).slice(0, SHOP_COUNT).map((e) => e.card));
+  return forQuickView((await inCategoryOrder()).slice(0, SHOP_COUNT).map((e) => e.card));
 }
 
 export async function getEditorsPicks(): Promise<ListingCard[]> {
@@ -188,7 +209,7 @@ export type RegionPanel = {
 export async function getRegions(): Promise<RegionPanel[]> {
   const [terms, catalogue, weavers] = await Promise.all([
     withMedia("STATE"),
-    getCatalogue(),
+    inCategoryOrder(),
     getDb().weaver.findMany({ select: { id: true, name: true, slug: true, state: true } }),
   ]);
   return Promise.all(

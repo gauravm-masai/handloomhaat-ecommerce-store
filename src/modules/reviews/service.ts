@@ -3,7 +3,8 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
-import { generate as geminiGenerate, type Generate } from "@/modules/ai/gemini";
+import { type Generate } from "@/modules/ai/gemini";
+import { generateFor } from "@/modules/ai/gateway";
 import { productsFor } from "@/modules/catalog/visibility";
 import { mediaUrl } from "@/modules/content/media";
 import { thumbnailKey, thumbnailSrcSet } from "@/modules/storefront/picture";
@@ -223,7 +224,7 @@ export type RefreshOutcome = "written" | "removed" | "unchanged" | "stale" | "fa
  * reviews untouched and the summary hidden (never a made-up one).
  * `generate` is injectable so tests use a fixed reply.
  */
-export async function refreshSummary(productId: string, generate: Generate = geminiGenerate): Promise<RefreshOutcome> {
+export async function refreshSummary(productId: string, generate: Generate = generateFor("review_summary")): Promise<RefreshOutcome> {
   const db = getDb();
   const min = await summaryMin();
   const before = await stamp(productId);

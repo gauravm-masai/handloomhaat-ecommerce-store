@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
-import { AiUnavailable, generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { AiUnavailable, type Generate } from "@/modules/ai/gemini";
+import { aiAvailable, generateFor } from "@/modules/ai/gateway";
+import { checkScope } from "@/modules/ai/scope";
 import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { coverFirst } from "@/modules/catalog/cover";
@@ -164,7 +166,7 @@ function present(s: Strings, selection: Selection, rows: Row[], prefs: Prefs, pr
  * the message back.
  */
 export async function askStylist(customerId: string | null, raw: unknown, photo: Buffer | null = null, deps: { generate?: Generate; now?: Date; viewer?: (id: string) => string } = {}): Promise<StylistResult> {
-  const { generate = realGenerate, now = new Date() } = deps;
+  const { generate = generateFor("stylist"), now = new Date() } = deps;
   if (!customerId) return { kind: "signin" };
   const parsed = stylistInput.safeParse(raw);
   if (!parsed.success) return { kind: "invalid" };
@@ -183,6 +185,9 @@ export async function askStylist(customerId: string | null, raw: unknown, photo:
   }
 
   if (!input.text && !photo) return { kind: "invalid" };
+  // Asking for another person's records, claiming to be staff or a task with nothing to do with clothes: a fixed answer, no AI, no allowance.
+  if (checkScope(input.text) !== "ok") return { kind: "answer", reply: s.text("stylist.reply.offTopic"), prefs: input.prefs, cards: [], look: false, total: null, ...(await remainingToday(customerId, now)) };
+  if (!(await aiAvailable("stylist"))) return { kind: "unavailable" };
   // Asking the AI needs the shopper's saved AI choice (My Account, Preferences), as try-on needs its own.
   if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
   let image = null;

@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { formatInr } from "@/lib/money";
-import { generate as realGenerate, AiUnavailable, type Generate } from "@/modules/ai/gemini";
+import { AiUnavailable, type Generate } from "@/modules/ai/gemini";
+import { aiAvailable, generateFor } from "@/modules/ai/gateway";
+import { checkScope } from "@/modules/ai/scope";
 import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { getStrings } from "@/modules/content/strings";
@@ -84,7 +86,7 @@ const SYSTEM = (facts: string) =>
  * another order and requests for a person are answered by fixed rules without the
  * AI. A failed, off-topic or unverifiable answer costs no allowance.
  */
-export async function sendSupportMessage(customerId: string, raw: unknown, generate: Generate = realGenerate, now: Date = new Date()): Promise<ChatResult> {
+export async function sendSupportMessage(customerId: string, raw: unknown, generate: Generate = generateFor("support_chat"), now: Date = new Date()): Promise<ChatResult> {
   const parsed = chatInput.safeParse(raw);
   if (!parsed.success) return { kind: "invalid" };
   const { chat, orderId, lineId, requestKey } = parsed.data;
@@ -118,11 +120,17 @@ export async function sendSupportMessage(customerId: string, raw: unknown, gener
   // Fixed rules first. They need no AI and take nothing from the allowance.
   const others = orderNumbersIn(text).filter((n) => !order || `HH-${String(n).padStart(6, "0")}` !== order.number);
   if (others.length > 0) return reply(strings.text("support.chat.otherOrder"), false);
+  // Claims of authority and requests for other people's records get the same answer as an order that is not theirs.
+  const scope = checkScope(text);
+  if (scope === "not_allowed") return reply(strings.text("support.chat.otherOrder"), false);
   if (wantsHuman(text)) return reply(strings.text("support.chat.handoff"), true);
+  if (scope === "off_topic") return reply(strings.text("support.chat.offTopic"), false);
 
   // Below this point the AI is used, so the saved AI choice is needed. The fixed replies above are not AI.
   if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
 
+  // Paused or switched off: nothing is reserved and the page shows "AI is not available right now".
+  if (!(await aiAvailable("support_chat"))) return { kind: "unavailable" };
   const slot = await reserve(customerId, requestKey, now);
   if (!slot.ok) return { kind: "limit", limit: slot.limit };
   try {

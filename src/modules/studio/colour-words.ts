@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { type Generate } from "@/modules/ai/gemini";
+import { aiAvailable, generateFor } from "@/modules/ai/gateway";
 import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { cleanPhrase, parseColourReply, wordsPrompt } from "./colour-rules";
@@ -35,7 +36,7 @@ async function allowed(customerId: string | null): Promise<"signin" | "aiConsent
  * and the message is given back when no colour comes out. Nothing is saved.
  */
 export async function colourFromWords(customerId: string | null, raw: unknown, deps: Deps = {}): Promise<ColourWordsResult> {
-  const { generate = realGenerate, now = new Date() } = deps;
+  const { generate = generateFor("colour_words"), now = new Date() } = deps;
   const refused = await allowed(customerId);
   if (refused) return { kind: refused };
   const id = customerId!;
@@ -44,6 +45,7 @@ export async function colourFromWords(customerId: string | null, raw: unknown, d
   const phrase = cleanPhrase(parsed.data.words);
   if (phrase.length < 2) return { kind: "invalid" };
 
+  if (!(await aiAvailable("colour_words"))) return { kind: "unavailable" };
   const key = `words:${parsed.data.requestKey}`;
   const used = await getDb().aiUsage.findUnique({ where: { customerId_requestKey: { customerId: id, requestKey: key } }, select: { status: true } });
   if (used && used.status !== "RELEASED") return { kind: "duplicate" };

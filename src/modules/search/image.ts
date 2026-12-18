@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { AiUnavailable, generate as realGenerate, type Generate } from "@/modules/ai/gemini";
+import { AiUnavailable, type Generate } from "@/modules/ai/gemini";
+import { aiAvailable, generateFor } from "@/modules/ai/gateway";
 import { hasAiConsent } from "@/modules/ai/consent";
 import { release, remainingToday, reserve, settle } from "@/modules/ai/quota";
 import { getSearchCatalogue } from "@/modules/storefront/listing";
@@ -30,7 +31,7 @@ const active = async (customerId: string) =>
  * storage or a log. The only row is the day's allowance counter.
  */
 export async function searchByImage(customerId: string | null, raw: unknown, photo: Buffer, deps: { generate?: Generate; now?: Date } = {}): Promise<ImageSearchResult> {
-  const { generate = realGenerate, now = new Date() } = deps;
+  const { generate = generateFor("image_search"), now = new Date() } = deps;
   if (!customerId || !(await active(customerId))) return { kind: "signin" };
   if ((raw as { consent?: unknown } | null)?.consent !== "yes") return { kind: "consent" };
   const parsed = imageSearchInput.safeParse(raw);
@@ -41,6 +42,8 @@ export async function searchByImage(customerId: string | null, raw: unknown, pho
   // The saved AI choice (My Account, Preferences), on top of agreeing to use this picture.
   if (!(await hasAiConsent(customerId))) return { kind: "aiConsent" };
 
+  // Paused or switched off: the picture is never opened.
+  if (!(await aiAvailable("image_search"))) return { kind: "unavailable" };
   const image = await preparePhoto(photo);
   if (!image) return { kind: "photo" };
   const products = await getSearchCatalogue();
