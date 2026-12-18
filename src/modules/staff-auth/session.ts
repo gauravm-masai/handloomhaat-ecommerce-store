@@ -27,7 +27,8 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
       roles: { where: { role: { retiredAt: null } }, select: { role: { select: { code: true, name: true, permissions: { select: { permission: { select: { code: true } } } } } } } },
     },
   });
-  if (!user || user.status !== "ACTIVE" || user.kind !== "HUMAN") return null;
+  // The Mail Outbox account signs in here too; its only grant is reading simulated mail.
+  if (!user || user.status !== "ACTIVE" || (user.kind !== "HUMAN" && user.kind !== "OUTBOX")) return null;
   return {
     id: user.id,
     name: user.name,

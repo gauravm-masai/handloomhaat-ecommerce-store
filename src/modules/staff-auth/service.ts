@@ -32,7 +32,7 @@ export async function signInStaff(input: { email: string; password: string }, re
   const db = getDb();
   const email = canonicalEmail(input.email);
   const staff = await db.staffUser.findUnique({ where: { email }, select: { id: true, status: true, kind: true, lockedUntil: true } });
-  if (!staff || staff.status !== "ACTIVE" || staff.kind !== "HUMAN") return { ok: false };
+  if (!staff || staff.status !== "ACTIVE" || (staff.kind !== "HUMAN" && staff.kind !== "OUTBOX")) return { ok: false };
   // While paused the password is not even checked.
   if (staff.lockedUntil && staff.lockedUntil > now) return { ok: false };
 

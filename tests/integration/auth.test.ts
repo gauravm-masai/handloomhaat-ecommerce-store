@@ -56,6 +56,22 @@ describe("registration", () => {
     expect(await db.customerSession.count({ where: { userId: c.id } })).toBe(1);
   });
 
+  it("sends one welcome message to the outbox, with no link, and none when registration fails", async () => {
+    const e = email("welcome");
+    expect(await register(sheet(e), headers())).toEqual({ ok: true });
+    const mail = await db.mailMessage.findMany({ where: { recipient: e.toLowerCase(), template: "welcome" } });
+    expect(mail).toHaveLength(1);
+    expect(mail[0].subject).toBe("Welcome to HandloomHaat");
+    expect(mail[0].body).toContain("Asha Rao");
+    expect(mail[0].body).not.toMatch(/https?:\/\/|token=/i);
+    // A refused repeat adds nothing.
+    expect(await register(sheet(e), headers())).toEqual({ ok: false, problems: { email: "taken" } });
+    expect(await db.mailMessage.count({ where: { recipient: e.toLowerCase(), template: "welcome" } })).toBe(1);
+    const bad = email("welcomebad");
+    await register(sheet(bad, { confirm: "different" }), headers());
+    expect(await db.mailMessage.count({ where: { recipient: bad.toLowerCase() } })).toBe(0);
+  });
+
   it("names each problem and creates nothing", async () => {
     const e = email("bad");
     const r = await register(sheet(e, { password: "password123", confirm: "different", birthDate: "2999-01-01", name: " " }), headers());

@@ -104,6 +104,13 @@ export const WORKSPACES: Workspace[] = [
       { href: "/internal/maker/earnings", label: "My earnings", icon: "tag", permission: "artisan.earnings.own.view" },
     ],
   },
+  // Held only by the Mail Outbox account, which can open nothing else.
+  {
+    title: "Mail Outbox",
+    permission: "mail.read",
+    home: "/internal/mail",
+    tabs: [{ href: "/internal/mail", label: "Messages", icon: "box" }],
+  },
   {
     title: "Catalog management",
     permission: "catalog.view",

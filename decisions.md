@@ -526,7 +526,7 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - GST is a setting `tax.gstBps` (1800). The included tax is the order total x 18/118 to the nearest rupee, then shared across lines.
 - Order numbers read `HH-000123` and invoices `INV-2026-000123`, both from the order's own number.
 - The invoice is a web page (use Print to save a PDF). It reads only its own saved copy and is always priced, even when gift packaging hides prices.
-- The Mail Outbox gets one `order-confirmation` message per order. No screen reads it yet.
+- The Mail Outbox gets one `order-confirmation` message per order. The Mail Outbox screen at `/internal/mail` reads it (built 18 Dec 2026).
 - Not in this build: offers, codes, points, gift coupons, "Use my location", production jobs and the packing timer (orders stay "Order placed"), the order history list, PDF invoices, live updates.
 
 ## 15 Dec 2026: sign-in and My Account
@@ -544,7 +544,7 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 - Every sign-in failure reads the same: wrong password, unknown email, closed account and paused account. The message also says that ten failures pause sign-in for 15 minutes, so the pause itself gives nothing away.
 - The ten-failure pause is a count on the shopper row (`failed_sign_in_count`, `locked_until`). While paused the password is not checked. A successful sign-in or a password reset clears it.
 - The password list of "common passwords" is a short built-in list of about 70 (`src/modules/auth/rules.ts`), plus the rule against one repeated character. A bigger list can replace it later.
-- Reset links are my own single-use tokens, not Better Auth's: only a fingerprint (SHA-256) is stored, the link goes only to `mail_message` (the Mail Outbox), it expires after 30 minutes, a new request cancels older links, and use is gated by one delete so two simultaneous uses cannot both win. Using a link sets the password, ends all sessions and clears any pause. The Mail Outbox screen that reads these messages is not built yet.
+- Reset links are my own single-use tokens, not Better Auth's: only a fingerprint (SHA-256) is stored, the link goes only to `mail_message` (the Mail Outbox), it expires after 30 minutes, a new request cancels older links, and use is gated by one delete so two simultaneous uses cannot both win. Using a link sets the password, ends all sessions and clears any pause. The Mail Outbox screen at `/internal/mail` reads these messages (built 18 Dec 2026).
 - Changing a password uses Better Auth, asks for the current password and ends other sessions. A wrong current password is not counted towards the pause.
 - Closing an account re-asks the password and a tick-box, locks the shopper row, refuses while an order is placed, packed or shipped, or a return or refund is open, then sets DEACTIVATED, the erase-after date (setting `privacy.eraseAfterYears`, 8) and removes sessions. Nothing is erased.
 - After a successful password change the confirmation arrives with a redirect (`/account?notice=password`) because the renewed cookie remounts the form and would lose a message held inside it.
@@ -576,7 +576,7 @@ Request storage is now turned off. Google's documentation says abuse-monitoring 
 ### Claude's suggestions, not yet decided
 
 - Custom roles cannot hold refund processing or either settings permission, because PRD-02 J10 and PRD-07 keep those with named roles. The wireframe offered them.
-- `npm run staff:mail` shows a staff set-password message in development until the Mail Outbox screen exists.
+- `npm run staff:mail` shows a staff set-password message in development. It was a stand-in; the Mail Outbox screen at `/internal/mail` now exists (18 Dec 2026), and the script remains only as a development shortcut.
 - Assigning the Artisan / Weaver role does not yet link the login to a weaver profile; that belongs with artisan management.
 
 ### Internal addresses (my decision, 16 Dec 2026)
@@ -1211,3 +1211,17 @@ When a product listing (PLP) shows more than one category, the default "Featured
 - Campaign views and clicks were then built at the owner's request. They use a new `campaign_event` table (migration `20261228000100_campaign_events`, applied to the development database only; production needs `npm run db:migrate`) and the existing anonymous visitor cookie.
 - A view is counted when a campaign banner slide shows or a featured collection is half on screen; a click when its link is followed. One row for each visitor, campaign and kind per minute. Only running campaigns are counted. Not counted: campaign articles and lookbooks, and anything off the homepage.
 - Click-through is clicks as a share of views, shown in both marketing reports. This supersedes the "not tracked" line in PRD-05, which was updated.
+
+## 18 Dec 2026: Mail Outbox screen
+
+### My decisions
+
+- Build the Mail Outbox screen at `/internal/mail`, in both repositories.
+
+### Claude's note
+
+- The Mail Outbox is a staff account of kind `OUTBOX` holding only `mail.read`. It uses the existing staff sign-in at `/internal`, not a separate sign-in page as `engineering/Architecture.md` describes. Every other staff action still requires a `HUMAN` account, so it can open nothing else. A human given `mail.read` is refused.
+- Create it by setting `SEED_OUTBOX_EMAIL` in `.env` and running `npm run setup:staff`. A blank `SEED_OUTBOX_PASSWORD` is filled with a strong one and never printed. There is no migration.
+- The screen lists messages newest first, 20 a page, with search by recipient, subject or type. This supersedes the "Mail Outbox detail: out of scope" row above only for reading messages; it stays a simulation.
+- The Mail Outbox sign-in belongs to the database administrator (Vikram Joshi, `DB_ADMIN_CONTACT_EMAIL`). `SEED_OUTBOX_EMAIL` is set to that address in the local `.env`, and the account was created in the development database on 18 Dec 2026. It is a separate account from the Access Administrator and cannot open anything but `/internal/mail`.
+- Registration now saves one `welcome` message to the Mail Outbox (subject "Welcome to HandloomHaat", no link, unique per shopper). A failure to save it is logged and never undoes the registration. This replaces the earlier demo-script note that registration sends no email. The membership welcome is still sent only when the shopper joins.

@@ -35,6 +35,31 @@ export async function seedRoles(db: PrismaClient): Promise<void> {
   );
 }
 
+/**
+ * Creates the Mail Outbox sign-in (kind OUTBOX, only the mail.read role) when none exists with
+ * this email. An existing one is left exactly as it is, including its password.
+ */
+export async function createOutbox(db: PrismaClient, input: { email: string; passwordHash: string }): Promise<"created" | "exists"> {
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('access.setup'))`;
+      const email = input.email.trim().toLowerCase();
+      const existing = await tx.staffUser.findUnique({ where: { email }, select: { kind: true } });
+      if (existing) {
+        if (existing.kind !== "OUTBOX") throw new Error("That email already belongs to another staff account.");
+        return "exists";
+      }
+      const role = await tx.role.findUniqueOrThrow({ where: { code: ROLE_CODES.outbox }, select: { id: true } });
+      const user = await tx.staffUser.create({ data: { email, name: "Mail Outbox", kind: "OUTBOX", emailVerified: true }, select: { id: true } });
+      await tx.staffAccount.create({ data: { userId: user.id, accountId: user.id, providerId: "credential", password: input.passwordHash } });
+      await tx.staffRole.create({ data: { staffUserId: user.id, roleId: role.id } });
+      await tx.auditLog.create({ data: { actorKind: "SYSTEM", action: "staff.create_outbox", target: `staff:${user.id}`, changes: { after: { roles: [ROLE_CODES.outbox], kind: "OUTBOX" } } } });
+      return "created";
+    },
+    { timeout: 30_000 },
+  );
+}
+
 /** Creates the sole administrator when there is none. An existing one is left exactly as it is. */
 export async function createAdministrator(db: PrismaClient, input: { email: string; name: string; passwordHash: string }): Promise<"created" | "exists"> {
   return db.$transaction(

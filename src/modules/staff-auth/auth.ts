@@ -32,10 +32,10 @@ function create() {
     databaseHooks: {
       session: {
         create: {
-          // Only an active human can ever hold a staff session: never an AI identity.
+          // Only an active human, or the Mail Outbox account, can ever hold a staff session: never an AI identity.
           before: async (session) => {
             const staff = await getDb().staffUser.findUnique({ where: { id: session.userId }, select: { status: true, kind: true } });
-            if (!staff || staff.status !== "ACTIVE" || staff.kind !== "HUMAN") return false;
+            if (!staff || staff.status !== "ACTIVE" || (staff.kind !== "HUMAN" && staff.kind !== "OUTBOX")) return false;
             return { data: session };
           },
         },

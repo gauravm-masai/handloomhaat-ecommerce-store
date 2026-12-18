@@ -64,7 +64,8 @@ Copy [.env.example](.env.example) to `.env` if it does not already exist. Keep c
 | `APP_URL`, `APP_ENV` | Set to `http://localhost:3000` and `development` respectively |
 | `AUTH_SECRET`, `TIMER_SECRET` | Separate random secrets for login sessions and scheduled requests |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` | First administrator. Leave the password blank for local setup to generate one in `.env`. |
-| `SEED_SHOPPER_*`, `SEED_OUTBOX_*` | Demo shopper and simulated mail outbox credentials where needed |
+| `SEED_SHOPPER_*` | Demo shopper credentials where needed |
+| `SEED_OUTBOX_EMAIL`, `SEED_OUTBOX_PASSWORD` | The Mail Outbox sign-in. `npm run setup:staff` creates it and fills a blank password. Sign in at `/internal` to read simulated emails at `/internal/mail`. The demo uses the database administrator's address (`DB_ADMIN_CONTACT_EMAIL`) |
 | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Server-side key for AI features. Try-on and colour previews generate pictures and require billing. The image model override is optional. |
 
 ### 2. Install and initialise

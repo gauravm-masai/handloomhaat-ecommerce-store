@@ -5,8 +5,8 @@ Highlights: Ask a stylist (00:40-01:15) and Virtual try-on (01:35-02:00 and 02:3
 Also proves the brief's "Done when": filter to Kanjeevaram, stitching asks for measurements and adds the charge, measurements are on the order, and a product added by staff appears in the store.
 
 BEFORE THE CLOCK  |  Private setup, before screen sharing
-01. Start the populated demo application at http://localhost:3000 with its database and Gemini key connected. (Keep the deployed Vercel address open in a spare tab as a backup.)
-02. Open six separate browser profiles named Customer, Catalogue, Artisan, Support, Finance and Owner.
+01. Start the populated demo application at https://handloomhaat-store.vercel.app with its database and Gemini key connected. (Keep the deployed Vercel address open in a spare tab as a backup.)
+02. Open six separate browser profiles named Customer, Catalogue, Artisan, Support, Finance and Owner. For the optional Mail Outbox Q&A backup at the end, also open a seventh profile named Outbox.
 03. In PowerShell, run this line to copy the exact shared demo password privately from the project configuration.
     Set-Location 'D:\Masai\GIT Repository\handloomhaat-ecommerce-store'; node --env-file=.env -e "if(!process.env.DEMO_PASSWORD)throw Error('Missing DEMO_PASSWORD');process.stdout.write(process.env.DEMO_PASSWORD)" | Set-Clipboard
 04. In each staff profile open http://localhost:3000/internal and type the corresponding Staff email below.
@@ -164,4 +164,17 @@ If running late before payment, select Payment succeeds immediately and click Pa
 If still late, cut in this order: the price filter (00:33), the Artisan segment (04:25-04:40), then the Finance segment (05:05-05:25).
 This script is tight: rehearse it twice with a timer.
 Q&A backups, not shown live: Access staff admin (isha.iyer@handloomhaat.in), Marketing campaigns, loyalty tiers, image search, custom colour preview.
+
+Q&A BACKUP  |  New customer and the Mail Outbox (not shown live, not timed)
+Why: email is simulated. Nothing leaves the app; messages are saved to a table that only the Mail Outbox login can read. A new customer gets a welcome message the moment they register, and a membership welcome if they choose to join.
+Setup, privately, before the demo:
+B1. The Mail Outbox login belongs to the database admin, Vikram Joshi (vikram.joshi@handloomhaat.in). Its email is SEED_OUTBOX_EMAIL in .env and its generated password is SEED_OUTBOX_PASSWORD. Do not show either on screen. For the deployed site, set both in the production environment and run npm run setup:staff against production once.
+B2. In the Outbox profile open http://localhost:3000/internal, sign in as Vikram Joshi with SEED_OUTBOX_PASSWORD (not the shared demo password). It opens http://localhost:3000/internal/mail on its own. This account can open nothing else.
+Steps, if asked "what happens when a new customer registers?":
+B3. In a private window open http://localhost:3000/login?mode=register and register a fictional shopper (for example new.shopper@example.com), with a date of birth of 18 or over and a strong password.
+B4. Switch to Outbox, type the new email in Search recipient, subject or type, click Apply, and open "Welcome to HandloomHaat". Say "This is the simulated email. Only this login can read it."
+B5. Optional: in the private window open http://localhost:3000/membership and click the join button. Say "Registration never enrols anyone; the shopper chooses to join, at Silver." Refresh Outbox to show "Welcome to HandloomHaat membership".
+B6. Optional: in the private window use Forgot password for the same email, then refresh Outbox to show the password-reset message and its single-use link.
+Also visible there: the order confirmation for Ananya's demo order, in the same list.
+Afterwards: the demo shopper stays in the database. Remove it, or keep it and use a different fictional email next time. Sign out of Outbox when done.
 Not verified against the screens: the State and price filter controls, the stylist suggestion cards and whether Aruna appears, the blouse measurement form fields, the new-product required fields, and how long the try-on photo stays held in a session. Walk through them once and correct the wording.

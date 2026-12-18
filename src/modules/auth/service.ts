@@ -127,7 +127,35 @@ export async function register(raw: unknown, requestHeaders: Headers, now = new 
     if (await db.customer.findUnique({ where: { email }, select: { id: true } })) return { ok: false, problems: { email: "taken" } };
     throw error;
   }
+  await sendWelcomeMail(email, name.trim());
   return { ok: true };
+}
+
+/**
+ * One welcome message to the Mail Outbox when an account is created. It has no link and
+ * no secret, and its key is unique to the shopper, so it can never be sent twice. The
+ * account already exists by now, so a failure here is logged and never undoes it.
+ */
+async function sendWelcomeMail(email: string, name: string): Promise<void> {
+  try {
+    const db = getDb();
+    const customer = await db.customer.findUnique({ where: { email }, select: { id: true } });
+    if (!customer) return;
+    await db.mailMessage.createMany({
+      data: [
+        {
+          eventKey: `welcome:${customer.id}`,
+          recipient: email,
+          template: "welcome",
+          subject: "Welcome to HandloomHaat",
+          body: `Hello ${name},\n\nYour HandloomHaat account is ready. Explore sarees by weave, region and the weaver who made them.\n\nYou can also join our membership from your account, free, to earn points on eligible orders.`,
+        },
+      ],
+      skipDuplicates: true,
+    });
+  } catch (error) {
+    console.error("welcome mail was not saved", error instanceof Error ? error.message : "unknown error");
+  }
 }
 
 /** The mail's link base. Set APP_URL in production; local development falls back to port 3000. */

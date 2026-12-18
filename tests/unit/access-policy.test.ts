@@ -63,6 +63,13 @@ describe("where staff land", () => {
     expect(landingPath(new Set(["report.metric.view"]))).toBe("/internal/no-access");
     expect(landingPath(new Set())).toBe("/internal/no-access");
   });
+
+  it("sends the Mail Outbox to its messages and shows it only that workspace", () => {
+    const outbox = new Set(DEFAULT_ROLES.find((r) => r.code === ROLE_CODES.outbox)!.permissions.map((p) => p.code));
+    expect(landingPath(outbox)).toBe("/internal/mail");
+    expect(workspacesFor(outbox).map((w) => w.title)).toEqual(["Mail Outbox"]);
+    expect(workspacesFor(new Set(["access.staff.manage", "catalog.view"])).map((w) => w.title)).not.toContain("Mail Outbox");
+  });
 });
 
 describe("workspace tabs", () => {

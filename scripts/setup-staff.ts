@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { hashPassword } from "better-auth/crypto";
 import { getDb } from "../src/lib/db";
 import { ROLE_CODES } from "../src/modules/access/permissions";
-import { createAdministrator, seedRoles } from "../src/modules/access/setup";
+import { createAdministrator, createOutbox, seedRoles } from "../src/modules/access/setup";
 import { passwordProblem } from "../src/modules/auth/rules";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -40,6 +40,19 @@ try {
 
   const outcome = await createAdministrator(db, { email, name: process.env.SEED_ADMIN_NAME || "Access Administrator", passwordHash });
   console.log(outcome === "created" ? "Access Administrator: created" : "Access Administrator: already exists, left unchanged");
+
+  // The Mail Outbox sign-in, only when SEED_OUTBOX_EMAIL is set. It reads simulated mail and nothing else.
+  const outboxEmail = process.env.SEED_OUTBOX_EMAIL?.trim();
+  if (outboxEmail) {
+    if (!process.env.SEED_OUTBOX_PASSWORD) {
+      saveToEnv("SEED_OUTBOX_PASSWORD", randomBytes(18).toString("base64url"));
+      console.log("A new Mail Outbox password was written to .env (SEED_OUTBOX_PASSWORD).");
+    }
+    const outboxPassword = process.env.SEED_OUTBOX_PASSWORD!;
+    if (outboxPassword.length < 16 || passwordProblem(outboxPassword)) throw new Error("SEED_OUTBOX_PASSWORD must be at least 16 characters and hard to guess.");
+    const made = await createOutbox(db, { email: outboxEmail, passwordHash: await hashPassword(outboxPassword) });
+    console.log(made === "created" ? "Mail Outbox sign-in: created" : "Mail Outbox sign-in: already exists, left unchanged");
+  }
 
   if (process.argv.includes("--reset-password")) {
     const admin = await db.staffUser.findFirstOrThrow({ where: { roles: { some: { role: { code: ROLE_CODES.accessAdmin } } } }, select: { id: true } });
