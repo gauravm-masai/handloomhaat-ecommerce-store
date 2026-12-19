@@ -20,7 +20,7 @@ Finance    lakshmi.sharma@handloomhaat.in  https://handloomhaat-store.vercel.app
 Owner      lucy.sen@handloomhaat.in        https://handloomhaat-store.vercel.app/internal/analytics
 
 07. In Catalogue, click Add product in a second tab and fill every required field for the new product "Demo Jamdani Saree" (weaver, weave, state, fabric, price, image) but do NOT click Save draft. Return to tab 1. Rehearse this once beforehand, then withdraw and remove the rehearsal product so the name is free.
-08. In Customer, sign in at https://handloomhaat-store.vercel.app/login with demo.customer@example.com and the same pasted password.
+08. In Customer, sign in at https://handloomhaat-store.vercel.app/login with ananya.mehta@handloomhaat.customer.in and the same pasted password.
 09. In Customer's account, confirm Ananya has a date of birth of 18 or over and the shared AI consent switched on (My Account, Preferences). Without these the stylist photo features and try-on are blocked.
 10. Check https://handloomhaat-store.vercel.app/cart is empty before starting; use only Ananya's demo account.
 11. Verify https://handloomhaat-store.vercel.app/products/aruna-kanjeevaram-saree is available in Maroon at Rs 18,500, and that the blouse measurement form works (see 02:00).
@@ -28,7 +28,7 @@ Owner      lucy.sen@handloomhaat.in        https://handloomhaat-store.vercel.app
 13. Sign out of the Customer profile only.
 14. Open https://handloomhaat-store.vercel.app in Customer tab 1.
 15. Open https://handloomhaat-store.vercel.app/login in Customer tab 2.
-16. Type demo.customer@example.com in Email.
+16. Type ananya.mehta@handloomhaat.customer.in in Email.
 17. Paste the shared password in Password and leave the form unsubmitted.
 18. Open https://handloomhaat-store.vercel.app/products?weave=Kanjeevaram in Customer tab 3.
 19. Open https://handloomhaat-store.vercel.app/try-on?product=aruna-kanjeevaram-saree in Customer tab 4. It needs sign-in, so sign in as Ananya in tab 2 first if the page redirects, then reload tab 4. Choose a prepared full-length photo of an adult volunteer (yours, with consent), tick "I agree to use my photo for this try-on session." and leave "Preview on me" unclicked. The photo is held only for the session and never saved; if the session expires before the demo, choose it again.
